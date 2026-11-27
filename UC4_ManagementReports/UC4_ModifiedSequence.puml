@@ -1,0 +1,92 @@
+@startuml UC4_ModifiedSequence
+title Figure 4.7 — Modified Multilayer Sequence Diagram with Data Access: UC4 Produce Management Reports\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+autonumber
+skinparam shadowing false
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 10
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+
+actor "Platform Manager" as Manager
+boundary ReportDashboardForm as View
+control uc4_routes as API
+control ReportController as Ctrl
+entity ":ManagementReport" as Report
+control ReportDAO as DAO
+database "SQLite Database" as DB
+
+== 1. Load Filter Options (Includes Archived Hubs) ==
+Manager -> View : openUC4Tab()
+View -> API : GET /api/uc4/filters
+API -> Ctrl : load_report_filters()
+Ctrl -> DAO : find_all_active_and_archived_hubs()
+DAO -> DB : SELECT h.*, kc.* FROM hubs h\nLEFT JOIN kitchen_capacity kc ON h.hub_id = kc.hub_id\nORDER BY h.hub_id ASC
+DB --> DAO : all hubs (Active, Busy, Inactive, Archived)
+DAO --> Ctrl : list[Hub]
+Ctrl --> API : ReportFilterInitDTO(hubs, report_types)
+API --> View : 200 ReportFilterInitDTO
+
+== 2. Validate Criteria & Generate Report (NFR-02 & NFR-05) ==
+Manager -> View : generateUC4Report(report_type, start_date, end_date, hub_filter_id)
+View -> API : POST /api/uc4/reports (ReportCriteriaDTO)
+API -> Ctrl : generate_report(criteria)
+Ctrl -> Report : validate_criteria(start_date, end_date, today)
+
+alt INVALID_DATE_RANGE (start_date > end_date or end_date > today)
+    Report --> Ctrl : (False, "START_AFTER_END" | "END_IN_FUTURE")
+    Ctrl --> API : raise ValueError("INVALID_DATE_RANGE")
+    API --> View : 400 HTTPException(detail.error_code="INVALID_DATE_RANGE")
+else criteria valid
+    Report --> Ctrl : (True, None)
+    Ctrl -> Ctrl : _assemble_report(...)
+    Ctrl -> DAO : query_aggregated_metrics(start_date, end_date, hub_filter_id)
+    note over DAO, DB : NFR-02 (< 3.0s @ 50k rows via idx_orders_created_hub_status)\n& NFR-05 (integer xu scaling -> exact Decimal VND 0.00 delta)
+    DAO -> DB : SELECT hub_id, order_status, COUNT(*) AS order_count,\nSUM(CASE WHEN order_status='Delivered' THEN CAST(ROUND(subtotal_amount*100) AS INTEGER) ELSE 0 END) AS ...,\nSUM(CASE WHEN order_status='Delivered' THEN CAST(ROUND(final_total*100) AS INTEGER) ELSE 0 END) AS ...\nFROM orders WHERE created_at >= ? AND created_at < ? [AND hub_id = ?]\nGROUP BY hub_id, order_status
+    DB --> DAO : grouped aggregate rows
+    DAO --> Ctrl : agg (Decimal KPIs + reconciliation_delta == 0.00)
+
+    Ctrl -> DAO : query_hub_workload_snapshot(hub_filter_id)
+    DAO -> DB : SELECT h.*, kc.* FROM hubs h LEFT JOIN kitchen_capacity kc ON h.hub_id = kc.hub_id
+    DB --> DAO : hub snapshot rows
+    DAO --> Ctrl : hubs
+
+    alt total_orders_in_period > 0 (Rendered)
+        Ctrl -> Report : populate KPIs, acceptance_rate_pct, peak_utilization_pct,\ndelivery_success_rate_pct, state = Rendered
+    else total_orders_in_period == 0 (EmptyDataset)
+        Ctrl -> Report : mark_empty_dataset()\n[zeroes all KPIs safely, state = EmptyDataset,\nnotice = "No orders found for selected period"]
+    end
+
+    Ctrl -> DAO : save_report_audit_log(report)
+    DAO -> DB : BEGIN IMMEDIATE
+    DAO -> DB : INSERT INTO report_audit_logs (report_id, report_type, start_date,\nend_date, hub_filter_id, report_state, total_delivered_orders,\ngross_sales_amount, net_sales_amount, ..., generated_at)
+    DAO -> DB : COMMIT
+    Ctrl -> Ctrl : _report_cache[report_id] = dto
+    Ctrl --> API : ManagementReportDTO(reconciliation_delta=0.00, query_latency_ms)
+    API --> View : 200 ManagementReportDTO (render KPI cards + Chart.js)
+end
+
+== 3. Export Report (CSV BOM or ReportLab A4 PDF) ==
+Manager -> View : exportReport(report_id, format=CSV|PDF)
+View -> API : GET /api/uc4/reports/{report_id}/export?format={CSV|PDF}
+API -> Ctrl : export_report(report_id, fmt)
+opt report_id not in _report_cache (restart-resilient rebuild)
+    Ctrl -> Ctrl : _rebuild_report_from_audit(report_id)
+    Ctrl -> DAO : get_report_audit_by_id(report_id)
+    DAO -> DB : SELECT * FROM report_audit_logs WHERE report_id = ?
+end
+Ctrl -> DAO : update_report_state(report_id, 'Exported')
+DAO -> DB : BEGIN IMMEDIATE
+DAO -> DB : UPDATE report_audit_logs SET report_state = 'Exported' WHERE report_id = ?
+DAO -> DB : COMMIT
+
+alt format == CSV
+    Ctrl -> Ctrl : _render_csv(dto) [UTF-8 BOM \ufeff]
+    Ctrl --> API : (bytes, "text/csv; charset=utf-8", "{report_id}.csv")
+else format == PDF
+    Ctrl -> Ctrl : _render_pdf(dto) [ReportLab A4 executive PDF]
+    Ctrl --> API : (bytes, "application/pdf", "{report_id}.pdf")
+end
+API --> View : 200 Streaming File Download
+
+@enduml

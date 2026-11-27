@@ -1,5 +1,5 @@
 /**
- * SaigonBite OFDH — Frontend SPA Controller (UC1–UC4)
+ * SaigonBite Culinary OS v2.0 — Frontend SPA Controller (UC1–UC4)
  * Team A1 • Author: Le Trung Hung (522H0032)
  * Strictly aligned with docs/CONTRACTS.md and src/dto/schemas.py
  */
@@ -68,6 +68,11 @@
       item_note_placeholder: 'Special kitchen note (e.g., less chili)...',
       within_radius: 'Within',
       outside_radius: 'Exceeds',
+      step1_title: 'Quote & Distance',
+      step2_title: 'Voucher',
+      step3_title: 'Payment & Lock',
+      eligible_badge: 'Eligible',
+      oob_badge: 'Out of Radius',
     },
     vi: {
       brand_subtitle: 'Nền tảng Bếp Trung Tâm & Giao Đồ Ăn TP.HCM',
@@ -99,7 +104,7 @@
       preset_benthanh: 'Chợ Bến Thành (Q1 ~0.6 km)',
       preset_landmark81: 'Landmark 81 (Bình Thạnh ~3.9 km)',
       preset_cuchi: 'Củ Chi (> 25 km — Ngoài Bán Kính)',
-      map_hint: 'Nhấn bất kỳ vị trí nào trên TP.HCM hoặc kéo ghim màu cam để kiểm tra bán kính Haversine.',
+      map_hint: 'Nhấn bất kỳ vị trí nào trên TP.HCM hoặc kéo ghim màu đỏ cam để kiểm tra bán kính Haversine.',
       lbl_delivery_address: 'Địa Chỉ Giao Hàng',
       lbl_delivery_district: 'Quận / Huyện',
       uc1_menu_heading: '3. Thực Đơn Thương Hiệu Ảo',
@@ -126,11 +131,16 @@
       item_note_placeholder: 'Ghi chú cho bếp (VD: ít cay, tách nước)...',
       within_radius: 'Trong',
       outside_radius: 'Vượt quá',
+      step1_title: 'Báo Giá & Khoảng Cách',
+      step2_title: 'Mã Giảm Giá',
+      step3_title: 'Thanh Toán & Khóa',
+      eligible_badge: 'Hợp Lệ',
+      oob_badge: 'Ngoài Bán Kính',
     },
   };
 
   // ==========================================================================
-  // PRESET HCMC LANDMARKS
+  // PRESET HCMC LANDMARKS & PERSONA METADATA
   // ==========================================================================
   const HCMC_PRESETS = {
     benthanh: {
@@ -160,6 +170,29 @@
     'DeliveryFailed',
   ]);
 
+  const PERSONA_META = {
+    uc1: {
+      persona: 'consumer',
+      label: 'Consumer Culinary',
+      pillClass: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E54826]/15 text-[#FF9B85] border border-[#E54826]/30',
+    },
+    uc2: {
+      persona: 'ops',
+      label: 'Executive Bento Ops',
+      pillClass: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-400/30',
+    },
+    uc3: {
+      persona: 'kds',
+      label: 'Obsidian Dark KDS',
+      pillClass: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-[#38BDF8] border border-sky-400/35',
+    },
+    uc4: {
+      persona: 'ops',
+      label: 'Executive Bento BI',
+      pillClass: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30',
+    },
+  };
+
   // ==========================================================================
   // APPLICATION STATE
   // ==========================================================================
@@ -177,11 +210,13 @@
       selectedBrandId: 'ALL',
       cart: {}, // { [menu_item_id]: { item, quantity, notes } }
       activeQuote: null,
+      hasReceipt: false,
       paymentMethod: 'COD',
       pendingOrders: [],
       map: null,
       hubMarkers: [],
       radiusCircle: null,
+      distanceLine: null,
       deliveryMarker: null,
     },
     // UC2
@@ -288,6 +323,20 @@
       case 'Cancelled': return 'badge-cancelled';
       default: return 'badge-archived';
     }
+  }
+
+  function getBrandVisualMeta(item) {
+    const brandName = `${item.brand_name_en || ''} ${item.brand_name_vi || ''}`.toLowerCase();
+    if (brandName.includes('pho') || brandName.includes('phở') || item.brand_id === 1) {
+      return { color: '#DC2626', softBg: '#FEF2F2', border: '#FECACA', icon: '🍜' };
+    }
+    if (brandName.includes('banh mi') || brandName.includes('bánh mì') || item.brand_id === 2) {
+      return { color: '#D97706', softBg: '#FFFBEB', border: '#FDE68A', icon: '🥖' };
+    }
+    if (brandName.includes('green') || brandName.includes('salad') || item.brand_id === 3) {
+      return { color: '#16A34A', softBg: '#F0FDF4', border: '#BBF7D0', icon: '🥗' };
+    }
+    return { color: '#0F766E', softBg: '#F0FDFA', border: '#99F6E4', icon: '🍱' };
   }
 
   // ==========================================================================
@@ -408,8 +457,19 @@
   }
 
   // ==========================================================================
-  // LANGUAGE & TAB NAVIGATION
+  // MULTI-PERSONA THEME SWITCHER, LANGUAGE & TAB NAVIGATION
   // ==========================================================================
+  function setPersonaTheme(tabName) {
+    const meta = PERSONA_META[tabName] || PERSONA_META.uc1;
+    document.body.setAttribute('data-persona', meta.persona);
+    const pill = $('persona-pill');
+    const pillLabel = $('persona-pill-label');
+    if (pill && pillLabel) {
+      pill.className = meta.pillClass;
+      pillLabel.textContent = meta.label;
+    }
+  }
+
   function applyTranslations() {
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
@@ -427,6 +487,8 @@
 
   async function switchTab(tabName) {
     state.activeTab = tabName;
+    setPersonaTheme(tabName);
+
     document.querySelectorAll('.nav-tab').forEach((btn) => {
       const active = btn.dataset.tab === tabName;
       btn.classList.toggle('active', active);
@@ -474,12 +536,46 @@
   // ==========================================================================
   // UC1 — ORDER PLACEMENT FORM (MAP, MENU, QUOTATION, VOUCHER, PAYMENT, RETRY)
   // ==========================================================================
+  function updateUC1Stepper() {
+    const s1 = $('uc1-step-1');
+    const s2 = $('uc1-step-2');
+    const s3 = $('uc1-step-3');
+    if (!s1 || !s2 || !s3) return;
+
+    [s1, s2, s3].forEach((el) => el.classList.remove('is-active', 'is-done'));
+
+    if (state.uc1.hasReceipt) {
+      s1.classList.add('is-done');
+      s2.classList.add('is-done');
+      s3.classList.add('is-done');
+      return;
+    }
+
+    const q = state.uc1.activeQuote;
+    if (!q || !q.eligible) {
+      s1.classList.add('is-active');
+      return;
+    }
+
+    // Quote is active & eligible
+    s1.classList.add('is-done');
+    const hasVoucher = Boolean(q.voucher_code && Number(q.voucher_discount || 0) > 0);
+    if (hasVoucher) {
+      s2.classList.add('is-done');
+      s3.classList.add('is-active');
+    } else {
+      s2.classList.add('is-active');
+      s3.classList.add('is-active');
+    }
+  }
+
   function initUC1Map() {
     if (state.uc1.map || typeof L === 'undefined') return;
     const map = L.map('uc1-map', { zoomControl: true }).setView([10.7725, 106.6980], 12);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors',
+      subdomains: 'abcd',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
     }).addTo(map);
 
     const deliveryIcon = L.divIcon({
@@ -515,12 +611,16 @@
     const map = state.uc1.map;
     if (!map || typeof L === 'undefined') return;
 
-    // Clear existing hub pins and circle
+    // Clear existing hub pins, radius circle, and connecting polyline
     state.uc1.hubMarkers.forEach((m) => m.remove());
     state.uc1.hubMarkers = [];
     if (state.uc1.radiusCircle) {
       state.uc1.radiusCircle.remove();
       state.uc1.radiusCircle = null;
+    }
+    if (state.uc1.distanceLine) {
+      state.uc1.distanceLine.remove();
+      state.uc1.distanceLine = null;
     }
 
     const selectedHub = state.hubs.find((h) => h.hub_id === Number(state.uc1.selectedHubId));
@@ -528,24 +628,24 @@
     state.hubs.forEach((hub) => {
       if (hub.is_archived) return;
       let bg = '#2563EB';
-      if (hub.operating_status === 'Busy') bg = '#DC2626';
-      else if (hub.operating_status === 'Inactive') bg = '#64748B';
-      else if (hub.is_quiet_kitchen) bg = '#0D9488';
+      if (hub.operating_status === 'Busy') bg = '#E11D48';
+      else if (hub.operating_status === 'Inactive') bg = '#D97706';
+      else if (hub.is_quiet_kitchen) bg = '#0F766E';
 
       const isSelected = selectedHub && hub.hub_id === selectedHub.hub_id;
       const pinIcon = L.divIcon({
         className: '',
-        html: `<div class="hub-map-pin" style="background:${bg};${isSelected ? 'transform:scale(1.18);outline:3px solid #0F172A;' : ''}">H${hub.hub_id}</div>`,
+        html: `<div class="hub-map-pin" style="background:${bg};${isSelected ? 'transform:scale(1.18);outline:3px solid #1C1917;' : ''}">H${hub.hub_id}</div>`,
         iconSize: [28, 28],
         iconAnchor: [14, 14],
       });
 
       const m = L.marker([hub.latitude, hub.longitude], { icon: pinIcon }).addTo(map);
       m.bindPopup(`
-        <div style="font-family:Inter,sans-serif;font-size:12px;line-height:1.4;">
+        <div style="font-family:Inter,sans-serif;font-size:12px;line-height:1.45;">
           <strong>${escapeHtml(hub.hub_name)}</strong><br/>
           Status: <b>${escapeHtml(hub.operating_status)}</b> (${hub.active_orders_count}/${hub.max_concurrent_orders})<br/>
-          ${hub.is_quiet_kitchen ? '<span style="color:#0D9488;font-weight:700;">⚡ Quiet Kitchen 5% Off</span><br/>' : ''}
+          ${hub.is_quiet_kitchen ? '<span style="color:#0F766E;font-weight:700;">⚡ Quiet Kitchen 5% Off</span><br/>' : ''}
           Radius: ${hub.max_radius_km} km
         </div>
       `);
@@ -557,7 +657,7 @@
       state.uc1.hubMarkers.push(m);
     });
 
-    // Draw selected hub's service radius circle
+    // Draw selected hub's service radius circle + dashed connecting polyline
     if (selectedHub) {
       const dist = haversineKm(
         selectedHub.latitude,
@@ -566,7 +666,8 @@
         state.uc1.deliveryLng
       );
       const outOfRange = dist > selectedHub.max_radius_km;
-      const stroke = outOfRange ? '#E85D3F' : '#0D9488';
+      const stroke = outOfRange ? '#E11D48' : '#0F766E';
+
       state.uc1.radiusCircle = L.circle([selectedHub.latitude, selectedHub.longitude], {
         radius: selectedHub.max_radius_km * 1000,
         color: stroke,
@@ -575,6 +676,19 @@
         fillColor: stroke,
         fillOpacity: 0.08,
       }).addTo(map);
+
+      state.uc1.distanceLine = L.polyline(
+        [
+          [selectedHub.latitude, selectedHub.longitude],
+          [state.uc1.deliveryLat, state.uc1.deliveryLng],
+        ],
+        {
+          color: outOfRange ? '#E11D48' : '#E54826',
+          weight: 2.5,
+          dashArray: '7 7',
+          opacity: 0.9,
+        }
+      ).addTo(map);
     }
 
     if (state.uc1.deliveryMarker) {
@@ -614,6 +728,8 @@
     const valEl = $('uc1-live-distance-val');
     const stEl = $('uc1-live-distance-status');
     const quietBadge = $('uc1-hub-quiet-badge');
+    const floatBadge = $('uc1-map-floating-badge');
+    const floatText = $('uc1-map-badge-text');
     if (!selectedHub) return;
 
     const dist = haversineKm(
@@ -629,8 +745,13 @@
       ? `${t('within_radius')} ${selectedHub.max_radius_km} km`
       : `${t('outside_radius')} ${selectedHub.max_radius_km} km`;
     stEl.className = ok
-      ? 'text-xs font-sans font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700'
-      : 'text-xs font-sans font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700';
+      ? 'text-xs font-sans font-semibold px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E]'
+      : 'text-xs font-sans font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-[#E11D48]';
+
+    if (floatBadge && floatText) {
+      floatBadge.className = `map-floating-badge tabular-nums ${ok ? 'is-eligible' : 'is-oob'}`;
+      floatText.textContent = `${dist.toFixed(2)} km • ${ok ? t('eligible_badge') : t('oob_badge')}`;
+    }
 
     quietBadge.classList.toggle('hidden', !selectedHub.is_quiet_kitchen);
   }
@@ -701,6 +822,7 @@
         brands.set(m.brand_id, {
           id: m.brand_id,
           name: state.lang === 'vi' ? m.brand_name_vi : m.brand_name_en,
+          meta: getBrandVisualMeta(m),
         });
       }
     });
@@ -710,8 +832,9 @@
     ];
     brands.forEach((b) => {
       const active = String(state.uc1.selectedBrandId) === String(b.id);
+      const activeStyle = active ? `style="background:${b.meta.color};border-color:${b.meta.color};color:#FFFFFF;"` : '';
       buttons.push(
-        `<button type="button" class="brand-pill ${active ? 'active' : ''}" data-brand="${b.id}">${escapeHtml(b.name)}</button>`
+        `<button type="button" class="brand-pill ${active ? 'active' : ''}" data-brand="${b.id}" ${activeStyle}>${b.meta.icon} ${escapeHtml(b.name)}</button>`
       );
     });
     wrap.innerHTML = buttons.join('');
@@ -732,7 +855,7 @@
     );
 
     if (items.length === 0) {
-      grid.innerHTML = `<div class="col-span-2 py-8 text-center text-sm text-slate-400">No menu items found.</div>`;
+      grid.innerHTML = `<div class="col-span-2 py-8 text-center text-sm text-[#78716C]">No menu items found.</div>`;
       return;
     }
 
@@ -743,36 +866,44 @@
       const cartEntry = state.uc1.cart[m.menu_item_id];
       const qty = cartEntry ? cartEntry.quantity : 0;
       const oos = !m.is_available;
+      const brandMeta = getBrandVisualMeta(m);
 
       return `
         <div class="menu-card ${oos ? 'menu-card-oos' : ''} ${qty > 0 ? 'in-cart' : ''}">
+          <div class="brand-accent-bar" style="background:${oos ? '#CBD5E1' : brandMeta.color};"></div>
           <div>
             <div class="flex items-start justify-between gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(brand)}</span>
-              ${oos ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">${escapeHtml(t('out_of_stock'))}</span>` : `<span class="text-[10px] text-slate-400 font-mono">#${m.menu_item_id}</span>`}
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
+                    style="background:${brandMeta.softBg};color:${brandMeta.color};border-color:${brandMeta.border};">
+                <span>${brandMeta.icon}</span>
+                <span>${escapeHtml(brand)}</span>
+              </span>
+              ${oos
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-[#E11D48]">${escapeHtml(t('out_of_stock'))}</span>`
+                : `<span class="text-[10px] text-[#78716C] font-mono tabular-nums">#${m.menu_item_id}</span>`}
             </div>
-            <h3 class="font-bold text-sm text-[#0F172A] mt-1.5 leading-snug">${escapeHtml(name)}</h3>
-            <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(desc)}</p>
+            <h3 class="font-display font-bold text-[15px] text-[#1C1917] mt-2 leading-snug">${escapeHtml(name)}</h3>
+            <p class="text-xs text-[#78716C] mt-1 line-clamp-2 leading-relaxed">${escapeHtml(desc)}</p>
           </div>
 
-          <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="space-y-2 pt-2.5 border-t border-[#ECE7DF]">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-mono font-bold text-sm text-[#E85D3F]">${formatVND(m.unit_price)}</span>
+              <span class="font-mono font-bold tabular-nums text-sm text-[#E54826]">${formatVND(m.unit_price)}</span>
               ${oos
-                ? `<button type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-500 cursor-not-allowed" title="Unavailable at selected Hub">${escapeHtml(t('out_of_stock'))}</button>`
+                ? `<button type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 text-stone-500 cursor-not-allowed" title="Unavailable at selected Hub">${escapeHtml(t('out_of_stock'))}</button>`
                 : qty === 0
-                  ? `<button type="button" data-add="${m.menu_item_id}" class="btn-navy text-xs py-1.5 px-3">+ ${escapeHtml(t('add_to_cart'))}</button>`
-                  : `<div class="inline-flex items-center gap-1.5 bg-slate-100 rounded-lg p-0.5 border border-slate-200">
-                      <button type="button" data-dec="${m.menu_item_id}" class="w-7 h-7 rounded-md bg-white hover:bg-slate-200 font-bold text-slate-700 cursor-pointer">−</button>
-                      <span class="w-6 text-center font-mono text-xs font-bold">${qty}</span>
-                      <button type="button" data-inc="${m.menu_item_id}" class="w-7 h-7 rounded-md bg-[#E85D3F] hover:bg-[#C9482D] font-bold text-white cursor-pointer">+</button>
+                  ? `<button type="button" data-add="${m.menu_item_id}" class="btn-primary text-xs py-1.5 px-3.5">+ ${escapeHtml(t('add_to_cart'))}</button>`
+                  : `<div class="inline-flex items-center gap-1.5 bg-[#FAF7F2] rounded-lg p-0.5 border border-[#ECE7DF]">
+                      <button type="button" data-dec="${m.menu_item_id}" class="w-7 h-7 rounded-md bg-white hover:bg-stone-100 border border-[#ECE7DF] font-bold text-[#1C1917] cursor-pointer">−</button>
+                      <span class="w-6 text-center font-mono tabular-nums text-xs font-bold text-[#1C1917]">${qty}</span>
+                      <button type="button" data-inc="${m.menu_item_id}" class="w-7 h-7 rounded-md bg-[#E54826] hover:bg-[#C93818] font-bold text-white cursor-pointer">+</button>
                     </div>`
               }
             </div>
             ${qty > 0 && !oos ? `
               <input type="text" data-note="${m.menu_item_id}" value="${escapeHtml(cartEntry.notes || '')}"
                      placeholder="${escapeHtml(t('item_note_placeholder'))}"
-                     class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white focus:border-[#0D9488] outline-none" />
+                     class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#ECE7DF] bg-[#FAF7F2] focus:bg-white focus:border-[#0F766E] outline-none" />
             ` : ''}
           </div>
         </div>
@@ -817,7 +948,7 @@
     if (!wrap) return;
     const entries = Object.values(state.uc1.cart);
     if (entries.length === 0) {
-      wrap.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-400 text-center">${escapeHtml(t('cart_empty'))}</div>`;
+      wrap.innerHTML = `<div class="p-4 rounded-xl bg-[#FAF7F2] border border-dashed border-[#ECE7DF] text-xs text-[#78716C] text-center">${escapeHtml(t('cart_empty'))}</div>`;
       return;
     }
 
@@ -825,14 +956,14 @@
       const name = state.lang === 'vi' ? item.item_name_vi : item.item_name_en;
       const lineTotal = Number(item.unit_price) * quantity;
       return `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF7F2] border border-[#ECE7DF] text-xs">
           <div class="min-w-0 flex-1">
-            <div class="font-semibold text-[#0F172A] truncate">${quantity}× ${escapeHtml(name)}</div>
-            ${notes ? `<div class="text-[11px] text-slate-500 italic truncate">Note: ${escapeHtml(notes)}</div>` : ''}
+            <div class="font-semibold text-[#1C1917] truncate"><span class="font-mono tabular-nums">${quantity}×</span> ${escapeHtml(name)}</div>
+            ${notes ? `<div class="text-[11px] text-[#78716C] italic truncate">Note: ${escapeHtml(notes)}</div>` : ''}
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="font-mono font-bold text-slate-700">${formatVND(lineTotal)}</span>
-            <button type="button" data-remove="${item.menu_item_id}" class="text-slate-400 hover:text-red-600 font-bold" title="Remove">✕</button>
+            <span class="font-mono font-bold tabular-nums text-[#1C1917]">${formatVND(lineTotal)}</span>
+            <button type="button" data-remove="${item.menu_item_id}" class="text-[#78716C] hover:text-[#E11D48] font-bold" title="Remove">✕</button>
           </div>
         </div>
       `;
@@ -850,8 +981,10 @@
 
   function invalidateUC1Quote() {
     state.uc1.activeQuote = null;
+    state.uc1.hasReceipt = false;
     $('uc1-quote-result').classList.add('hidden');
     $('uc1-quote-error').classList.add('hidden');
+    updateUC1Stepper();
   }
 
   function setCustomerType(type) {
@@ -868,7 +1001,7 @@
     const isLocal = state.uc1.customerType === 'LOCAL';
     const allowedAll = isLocal ? ['CASH', 'VNPAY', 'MOMO'] : ['CASH', 'VISA', 'MASTERCARD'];
     $('uc1-allowed-channels-badges').innerHTML = allowedAll
-      .map((ch) => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] font-semibold text-slate-700">${ch}</span>`)
+      .map((ch) => `<span class="px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#ECE7DF] font-mono text-[11px] font-semibold text-[#1C1917]">${ch}</span>`)
       .join('');
 
     const channelSel = $('uc1-pay-channel');
@@ -932,6 +1065,7 @@
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      state.uc1.hasReceipt = false;
       $('uc1-receipt-card').classList.add('hidden');
       renderUC1Quote(quote);
     } catch (err) {
@@ -949,6 +1083,7 @@
       state.uc1.activeQuote = null;
       okBox.classList.add('hidden');
       errBox.classList.remove('hidden');
+      updateUC1Stepper();
 
       $('uc1-quote-err-code').textContent = quote.error_code || 'INELIGIBLE';
       $('uc1-quote-err-reason').textContent = quote.error_reason || 'Selected hub cannot fulfil this order.';
@@ -963,16 +1098,16 @@
         altWrap.classList.remove('hidden');
         altList.innerHTML = alts.map((h) => `
           <button type="button" data-switch-hub="${h.hub_id}"
-                  class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-teal-50 border border-slate-200 hover:border-[#0D9488] flex items-center justify-between gap-2 transition cursor-pointer">
+                  class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-[#CCFBF1]/40 border border-[#ECE7DF] hover:border-[#0F766E] flex items-center justify-between gap-2 transition cursor-pointer">
             <div>
-              <div class="text-xs font-bold text-[#0F172A]">#${h.hub_id} ${escapeHtml(h.hub_name)}</div>
-              <div class="text-[11px] text-slate-500">
+              <div class="text-xs font-bold text-[#1C1917]">#${h.hub_id} ${escapeHtml(h.hub_name)}</div>
+              <div class="text-[11px] text-[#78716C] tabular-nums">
                 ${escapeHtml(h.district)} • ${h.distance_km != null ? `${Number(h.distance_km).toFixed(2)} km` : ''} • Load ${h.active_orders_count}/${h.max_concurrent_orders}
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${h.is_quiet_kitchen ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0D9488]/10 text-[#0D9488]">Quiet -5%</span>' : ''}
-              <span class="text-xs font-bold text-[#E85D3F]">Switch →</span>
+              ${h.is_quiet_kitchen ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#CCFBF1] text-[#0F766E]">Quiet -5%</span>' : ''}
+              <span class="text-xs font-bold text-[#E54826]">Switch →</span>
             </div>
           </button>
         `).join('');
@@ -1017,6 +1152,7 @@
 
     $('uc1-q-total').textContent = formatVND(quote.final_total);
     updateAllowedChannelsUI();
+    updateUC1Stepper();
 
     showToast(`Quotation #${quote.order_id} ready (${ms} ms)`, 'success');
   }
@@ -1078,6 +1214,9 @@
   }
 
   function renderUC1Receipt(conf) {
+    state.uc1.hasReceipt = true;
+    updateUC1Stepper();
+
     const card = $('uc1-receipt-card');
     const hdr = $('uc1-receipt-header');
     card.classList.remove('hidden');
@@ -1093,8 +1232,8 @@
       card.className = 'card border-2 border-slate-400 overflow-hidden shadow-md';
       $('uc1-receipt-title').textContent = 'Order Cancelled (Payment Timeout)';
     } else {
-      hdr.className = 'px-5 py-3.5 bg-[#0D9488] text-white flex items-center justify-between';
-      card.className = 'card border-2 border-[#0D9488] overflow-hidden shadow-md';
+      hdr.className = 'px-5 py-3.5 bg-[#0F766E] text-white flex items-center justify-between';
+      card.className = 'card border-2 border-[#0F766E] overflow-hidden shadow-md';
       $('uc1-receipt-title').textContent = 'Order Confirmed & Routed to Kitchen';
     }
 
@@ -1124,7 +1263,6 @@
       $('uc1-pending-count').textContent = String(state.uc1.pendingOrders.length);
       renderUC1PendingPayments();
     } catch (err) {
-      // Soft fail on initial load if server is booting
       console.warn('PendingPayment fetch warning:', err.message);
     }
   }
@@ -1133,7 +1271,7 @@
     const container = $('uc1-pending-list');
     if (!container) return;
     if (state.uc1.pendingOrders.length === 0) {
-      container.innerHTML = `<div class="py-5 text-center text-xs text-slate-400">No orders currently waiting in PendingPayment.</div>`;
+      container.innerHTML = `<div class="py-5 text-center text-xs text-[#78716C]">No orders currently waiting in PendingPayment.</div>`;
       return;
     }
 
@@ -1141,13 +1279,13 @@
       <div class="py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-0.5">
           <div class="flex items-center gap-2">
-            <span class="font-mono font-bold text-sm text-[#0F172A]">Order #${o.order_id}</span>
+            <span class="font-mono font-bold tabular-nums text-sm text-[#1C1917]">Order #${o.order_id}</span>
             <span class="status-badge badge-pending">${escapeHtml(o.order_status)}</span>
-            <span class="text-xs font-mono font-semibold text-[#E85D3F]">${formatVND(o.final_total)}</span>
+            <span class="text-xs font-mono font-semibold tabular-nums text-[#E54826]">${formatVND(o.final_total)}</span>
           </div>
-          <div class="text-xs text-slate-500">
+          <div class="text-xs text-[#78716C]">
             ${escapeHtml(o.hub_name)} • ${escapeHtml(o.payment_channel)} •
-            <span class="font-mono text-amber-800">Retry Deadline: ${formatDateTime(o.retry_deadline)}</span>
+            <span class="font-mono tabular-nums text-amber-800">Retry Deadline: ${formatDateTime(o.retry_deadline)}</span>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -1179,7 +1317,7 @@
   }
 
   // ==========================================================================
-  // UC2 — HUB MANAGEMENT FORM (CRUD, CAPACITY GAUGES, LIFECYCLE, AUDIT LOG)
+  // UC2 — HUB MANAGEMENT FORM (BENTO + SEGMENTED KITCHEN LOAD METER)
   // ==========================================================================
   async function loadUC2Data() {
     try {
@@ -1203,19 +1341,25 @@
     const grid = $('uc2-hubs-grid');
     if (!grid) return;
     if (state.uc2.hubs.length === 0) {
-      grid.innerHTML = `<div class="col-span-2 card p-8 text-center text-sm text-slate-400">No hubs match filter "${escapeHtml(state.uc2.statusFilter)}".</div>`;
+      grid.innerHTML = `<div class="col-span-2 card bento-card p-8 text-center text-sm text-[#64748B]">No hubs match filter "${escapeHtml(state.uc2.statusFilter)}".</div>`;
       return;
     }
 
     grid.innerHTML = state.uc2.hubs.map((h) => {
       const pct = Math.min(100, Math.max(0, Number(h.utilization_pct || 0)));
-      let gaugeClass = 'gauge-active';
-      let gaugeLabel = 'Normal Load';
-      if (h.operating_status === 'Busy' || pct >= 80) {
-        gaugeClass = 'gauge-busy';
-        gaugeLabel = 'Busy / Peak';
+      let gaugeColor = '#2563EB';
+      let gaugeLabel = 'Active Load';
+      if (h.is_archived || h.operating_status === 'Archived') {
+        gaugeColor = '#64748B';
+        gaugeLabel = 'Archived';
+      } else if (h.operating_status === 'Inactive') {
+        gaugeColor = '#D97706';
+        gaugeLabel = 'Inactive (Suspended)';
+      } else if (h.operating_status === 'Busy' || pct >= 80) {
+        gaugeColor = '#E11D48';
+        gaugeLabel = 'Busy / Peak (≥80%)';
       } else if (pct <= 30 && h.operating_status === 'Active') {
-        gaugeClass = 'gauge-quiet';
+        gaugeColor = '#10B981';
         gaugeLabel = `Quiet Zone (-${Math.round(h.quiet_incentive_rate * 100)}%)`;
       }
 
@@ -1225,37 +1369,46 @@
       const isEditing = state.uc2.editingHubId === h.hub_id;
 
       return `
-        <div class="card p-4 flex flex-col justify-between gap-3 ${isEditing ? 'ring-2 ring-[#E85D3F]' : ''}">
+        <div class="card bento-card p-4 flex flex-col justify-between gap-3 ${isEditing ? 'ring-2 ring-[#2563EB]' : ''}">
           <div>
             <div class="flex items-start justify-between gap-2">
               <div>
-                <div class="flex items-center gap-1.5">
-                  <span class="font-mono text-xs font-bold text-slate-400">HUB #${h.hub_id}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono tabular-nums text-xs font-bold text-[#64748B]">HUB #${h.hub_id}</span>
                   <span class="status-badge ${statusBadgeClass(h.operating_status)}">${escapeHtml(h.operating_status)}</span>
                   ${h.is_quiet_kitchen ? '<span class="status-badge badge-quiet">⚡ Quiet -5%</span>' : ''}
                 </div>
-                <h3 class="font-bold text-base text-[#0F172A] mt-1">${escapeHtml(h.hub_name)}</h3>
+                <h3 class="font-display font-bold text-base text-[#0F172A] mt-1">${escapeHtml(h.hub_name)}</h3>
               </div>
             </div>
 
-            <p class="text-xs text-slate-500 mt-1">${escapeHtml(h.district)} • ${escapeHtml(h.address)}</p>
-            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400 mt-1.5">
+            <p class="text-xs text-[#64748B] mt-1">${escapeHtml(h.district)} • ${escapeHtml(h.address)}</p>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-mono tabular-nums text-[#64748B] mt-1.5">
               <span>GPS: ${Number(h.latitude).toFixed(4)}, ${Number(h.longitude).toFixed(4)}</span>
               <span>Radius: ${h.max_radius_km} km</span>
             </div>
-            ${h.archive_reason ? `<p class="text-[11px] text-slate-500 bg-slate-100 rounded-lg px-2.5 py-1.5 mt-2"><strong>Archive Reason:</strong> ${escapeHtml(h.archive_reason)}</p>` : ''}
+            ${h.archive_reason ? `<p class="text-[11px] text-[#475569] bg-slate-100 rounded-lg px-2.5 py-1.5 mt-2"><strong>Archive Reason:</strong> ${escapeHtml(h.archive_reason)}</p>` : ''}
           </div>
 
-          <!-- Capacity Gauge -->
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <!-- Segmented Kitchen Load Meter with 30% (Quiet) & 80% (Busy) Tick Markers -->
+          <div class="load-meter-box space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-slate-700">${gaugeLabel}</span>
-              <span class="font-mono font-bold text-[#0F172A]">${pct.toFixed(0)}%</span>
+              <span class="font-semibold text-[#0F172A] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full" style="background:${gaugeColor};"></span>
+                ${gaugeLabel}
+              </span>
+              <span class="font-mono font-bold tabular-nums text-[#0F172A]">${pct.toFixed(0)}%</span>
             </div>
-            <div class="gauge-track">
-              <div class="gauge-fill ${gaugeClass}" style="width:${pct}%"></div>
+            <div class="load-meter-track">
+              <div class="load-meter-fill" style="width:${pct}%;background:${gaugeColor};"></div>
+              <div class="load-tick" style="left:30%;" title="30% Quiet Threshold"></div>
+              <div class="load-tick" style="left:80%;" title="80% Busy Threshold"></div>
             </div>
-            <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 pt-0.5">
+            <div class="load-tick-labels tabular-nums">
+              <span class="load-tick-label-30">30% Quiet</span>
+              <span class="load-tick-label-80">80% Busy</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#64748B] pt-1 border-t border-slate-200/70">
               <span>Active: <strong class="text-[#0F172A]">${h.active_orders_count}</strong></span>
               <span>Busy: <strong>${h.busy_threshold}</strong></span>
               <span>Max: <strong>${h.max_concurrent_orders}</strong></span>
@@ -1438,23 +1591,23 @@
     const tbody = $('uc2-audit-tbody');
     if (!tbody) return;
     if (state.uc2.auditLogs.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No admin audit logs recorded yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-[#64748B]">No admin audit logs recorded yet.</td></tr>`;
       return;
     }
     tbody.innerHTML = state.uc2.auditLogs.map((log) => `
       <tr class="hover:bg-slate-50">
-        <td class="py-2.5 px-4 font-mono text-slate-400">#${log.audit_id}</td>
-        <td class="py-2.5 px-4 font-mono font-semibold text-[#0F172A]">Hub #${log.hub_id}</td>
+        <td class="py-2.5 px-4 font-mono tabular-nums text-[#64748B]">#${log.audit_id}</td>
+        <td class="py-2.5 px-4 font-mono tabular-nums font-semibold text-[#0F172A]">Hub #${log.hub_id}</td>
         <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 font-mono text-[11px] font-bold text-slate-700">${escapeHtml(log.action)}</span></td>
-        <td class="py-2.5 px-4 font-mono text-slate-600">${escapeHtml(log.actor_id)}</td>
-        <td class="py-2.5 px-4 text-slate-700">${escapeHtml(log.details)}</td>
-        <td class="py-2.5 px-4 font-mono text-slate-400 whitespace-nowrap">${formatDateTime(log.created_at)}</td>
+        <td class="py-2.5 px-4 font-mono text-[#64748B]">${escapeHtml(log.actor_id)}</td>
+        <td class="py-2.5 px-4 text-[#0F172A]">${escapeHtml(log.details)}</td>
+        <td class="py-2.5 px-4 font-mono tabular-nums text-[#64748B] whitespace-nowrap">${formatDateTime(log.created_at)}</td>
       </tr>
     `).join('');
   }
 
   // ==========================================================================
-  // UC3 — KITCHEN ORDER QUEUE FORM (PII MASKING, ATOMIC CONFIRM, FULFILMENT)
+  // UC3 — OBSIDIAN DARK KDS (PII MASKING, ATOMIC CONFIRM, FULFILMENT)
   // ==========================================================================
   function renderUC3HubSelector() {
     const sel = $('uc3-hub-select');
@@ -1503,6 +1656,13 @@
     }
   }
 
+  function getKdsLeftBorderClass(orderStatus) {
+    if (orderStatus === 'PendingKitchen') return 'status-border-pending';
+    if (orderStatus === 'Preparing') return 'status-border-preparing';
+    if (orderStatus === 'Rejected' || orderStatus === 'DeliveryFailed') return 'status-border-rejected';
+    return 'status-border-terminal';
+  }
+
   function renderUC3Queue() {
     const list = $('uc3-queue-list');
     if (!list) return;
@@ -1523,31 +1683,31 @@
     list.innerHTML = filtered.map((o) => {
       const isSelected = state.uc3.selectedOrderId === o.order_id;
       const showSla = o.sla_alert && o.order_status === 'PendingKitchen';
+      const borderCls = getKdsLeftBorderClass(o.order_status);
       return `
-        <div class="queue-card ${isSelected ? 'selected' : ''} ${showSla ? 'sla-alert-card' : ''}" data-order-id="${o.order_id}">
+        <div class="queue-card ${borderCls} ${isSelected ? 'selected' : ''} ${showSla ? 'sla-alert-card' : ''}" data-order-id="${o.order_id}">
           <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-mono font-extrabold text-sm text-[#0F172A]">#${o.order_id}</span>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="font-mono font-bold tabular-nums text-[24px] leading-none text-white">#${o.order_id}</span>
               <span class="status-badge ${statusBadgeClass(o.order_status)}">${escapeHtml(o.order_status)}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">${escapeHtml(o.customer_type)}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(o.customer_type)}</span>
             </div>
-            <span class="font-mono font-bold text-xs text-[#E85D3F]">${formatVND(o.final_total)}</span>
+            <span class="font-mono font-bold tabular-nums text-xs text-[#38BDF8]">${formatVND(o.final_total)}</span>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs text-slate-500">
-            <span>${o.item_count} item(s) • ${escapeHtml(o.payment_method)} (${escapeHtml(o.payment_status)})</span>
-            <span class="font-mono text-[11px]">⏱ ${Number(o.waiting_minutes || 0).toFixed(1)} min</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs text-slate-400">
+            <span class="tabular-nums">${o.item_count} item(s) • ${escapeHtml(o.payment_method)} (${escapeHtml(o.payment_status)})</span>
+            <span class="kds-sla-chip tabular-nums ${showSla ? 'kds-sla-alert' : 'kds-sla-normal'}">⏱ ${Number(o.waiting_minutes || 0).toFixed(1)} min</span>
           </div>
 
           ${showSla ? `
-            <div class="mt-2 flex flex-wrap items-center gap-2">
-              <span class="sla-badge">⚠ SLA &gt; 5m Alert</span>
-              <span class="text-[11px] font-medium text-amber-800">A-06 Alert only — no auto-reject</span>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <span class="sla-badge">⚠ SLA &gt; 5m • ALERT ONLY (NO AUTO-REJECT)</span>
             </div>
           ` : ''}
 
           ${o.rejection_reason ? `
-            <div class="mt-2 text-[11px] text-red-700 truncate">Reason: ${escapeHtml(o.rejection_reason)}</div>
+            <div class="mt-2 text-[11px] text-rose-300 truncate">Reason: ${escapeHtml(o.rejection_reason)}</div>
           ` : ''}
         </div>
       `;
@@ -1580,6 +1740,18 @@
     }
   }
 
+  function formatKdsPrepLine(line) {
+    const str = String(line || '');
+    const match = str.match(/^(.*?)\s+\[Note:\s*(.+?)\]\s*$/i);
+    if (!match) {
+      return `<span class="text-slate-100 font-medium">${escapeHtml(str)}</span>`;
+    }
+    return `
+      <span class="text-slate-100 font-semibold">${escapeHtml(match[1])}</span>
+      <span class="kds-note-chip">NOTE: ${escapeHtml(match[2])}</span>
+    `;
+  }
+
   function renderUC3Inspector(det) {
     $('uc3-inspector-empty').classList.add('hidden');
     $('uc3-inspector-body').classList.remove('hidden');
@@ -1589,9 +1761,14 @@
     stBadge.textContent = det.order_status;
     stBadge.className = `status-badge ${statusBadgeClass(det.order_status)}`;
     $('uc3-det-cust-type').textContent = det.customer_type;
-    $('uc3-det-wait').textContent = `Wait: ${Number(det.waiting_minutes || 0).toFixed(1)} min`;
 
     const showSla = det.sla_alert && det.order_status === 'PendingKitchen';
+    const waitEl = $('uc3-det-wait');
+    waitEl.textContent = showSla
+      ? `⏱ ${Number(det.waiting_minutes || 0).toFixed(1)} min • SLA > 5m`
+      : `⏱ Wait: ${Number(det.waiting_minutes || 0).toFixed(1)} min`;
+    waitEl.className = `kds-sla-chip font-mono tabular-nums ${showSla ? 'kds-sla-alert' : 'kds-sla-normal'}`;
+
     $('uc3-det-sla-banner').classList.toggle('hidden', !showSla);
 
     $('uc3-det-name').textContent = det.masked_customer_name || '—';
@@ -1609,9 +1786,9 @@
 
     const lines = Array.isArray(det.preparation_lines) ? det.preparation_lines : [];
     $('uc3-det-lines').innerHTML = lines.map((line) => `
-      <li class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-[#0F172A] flex items-center gap-2">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#E85D3F] shrink-0"></span>
-        <span>${escapeHtml(line)}</span>
+      <li class="px-3.5 py-2.5 rounded-xl bg-[#0B1120] border border-slate-800 text-xs flex flex-wrap items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#38BDF8] shrink-0"></span>
+        ${formatKdsPrepLine(line)}
       </li>
     `).join('');
 
@@ -1689,7 +1866,6 @@
         outcome === 'DELIVERED' ? 'success' : 'warning'
       );
       await loadUC3Queue(true);
-      // Mark UC4 report stale so switching to UC4 shows fresh sales
       state.uc4.currentReport = null;
     } catch (err) {
       showToast(`Fulfilment update failed: ${err.message}`, 'error');
@@ -1709,7 +1885,7 @@
   }
 
   // ==========================================================================
-  // UC4 — MANAGEMENT REPORTS DASHBOARD (KPIs, CHARTS, EXPORT, AUDIT LOG)
+  // UC4 — MANAGEMENT REPORTS DASHBOARD (BENTO KPIs, CHARTS, EXPORT, AUDIT LOG)
   // ==========================================================================
   async function loadUC4Filters() {
     try {
@@ -1783,7 +1959,7 @@
     $('btn-uc4-export-csv').disabled = false;
     $('btn-uc4-export-pdf').disabled = false;
 
-    // NFR Proof Strip
+    // NFR Proof Bar
     $('uc4-nfr-strip').classList.remove('hidden');
     $('uc4-nfr-latency').textContent = `${Number(rpt.query_latency_ms || 0).toFixed(1)} ms`;
     $('uc4-nfr-delta').textContent = formatVNDExact(rpt.reconciliation_delta);
@@ -1793,7 +1969,7 @@
     statePill.textContent = rpt.report_state;
     statePill.className = rpt.report_state === 'EmptyDataset'
       ? 'px-2.5 py-1 rounded-lg font-bold bg-amber-500 text-white'
-      : 'px-2.5 py-1 rounded-lg font-bold bg-[#0D9488] text-white';
+      : 'px-2.5 py-1 rounded-lg font-bold bg-[#10B981] text-white';
 
     // Empty Dataset banner
     const isEmpty = rpt.report_state === 'EmptyDataset';
@@ -1822,23 +1998,23 @@
     const tbody = $('uc4-breakdown-tbody');
     const rows = Array.isArray(rpt.hub_breakdown) ? rpt.hub_breakdown : [];
     if (rows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">No hub breakdown data for this period.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-[#64748B]">No hub breakdown data for this period.</td></tr>`;
     } else {
       tbody.innerHTML = rows.map((h) => {
         const util = Math.min(100, Math.max(0, Number(h.utilization_pct || 0)));
         const gCls = util >= 80 ? 'gauge-busy' : (util <= 30 ? 'gauge-quiet' : 'gauge-active');
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 font-semibold text-[#0F172A]">#${h.hub_id} ${escapeHtml(h.hub_name)}</td>
-            <td class="py-3 px-4 text-slate-600">${escapeHtml(h.district)}</td>
+            <td class="py-3 px-4 font-semibold text-[#0F172A] tabular-nums">#${h.hub_id} ${escapeHtml(h.hub_name)}</td>
+            <td class="py-3 px-4 text-[#64748B]">${escapeHtml(h.district)}</td>
             <td class="py-3 px-4"><span class="status-badge ${statusBadgeClass(h.operating_status)}">${escapeHtml(h.operating_status)}</span></td>
-            <td class="py-3 px-4 text-right font-mono font-bold text-[#0D9488]">${h.delivered_orders}</td>
-            <td class="py-3 px-4 text-right font-mono text-red-600">${h.rejected_orders}</td>
-            <td class="py-3 px-4 text-right font-mono font-bold text-[#0F172A]">${formatVND(h.net_sales_amount)}</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums font-bold text-[#0F766E]">${h.delivered_orders}</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums text-[#E11D48]">${h.rejected_orders}</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums font-bold text-[#0F172A]">${formatVND(h.net_sales_amount)}</td>
             <td class="py-3 px-4 min-w-[130px]">
               <div class="flex items-center gap-2">
                 <div class="gauge-track flex-1"><div class="gauge-fill ${gCls}" style="width:${util}%"></div></div>
-                <span class="font-mono text-[11px] font-semibold w-10 text-right">${util.toFixed(0)}%</span>
+                <span class="font-mono tabular-nums text-[11px] font-semibold w-10 text-right">${util.toFixed(0)}%</span>
               </div>
             </td>
           </tr>
@@ -1864,7 +2040,7 @@
     const breakdown = Array.isArray(rpt.hub_breakdown) ? rpt.hub_breakdown : [];
     const hubLabels = breakdown.map((h) => h.hub_name.replace('SaigonBite ', ''));
     const hubSales = breakdown.map((h) => Number(h.net_sales_amount || 0));
-    const barColors = ['#0F172A', '#E85D3F', '#0D9488', '#3B82F6', '#8B5CF6', '#F59E0B'];
+    const barColors = ['#0F172A', '#E54826', '#10B981', '#2563EB', '#8B5CF6', '#D97706'];
 
     state.uc4.salesChart = new Chart(salesCtx, {
       type: 'bar',
@@ -1913,11 +2089,11 @@
     const counts = rpt.status_counts || {};
     const statusEntries = Object.entries(counts).filter(([, count]) => count > 0);
     const statusColorMap = {
-      Delivered: '#0D9488',
+      Delivered: '#10B981',
       Preparing: '#2563EB',
       PendingKitchen: '#F59E0B',
       PendingPayment: '#FB923C',
-      Rejected: '#DC2626',
+      Rejected: '#E11D48',
       DeliveryFailed: '#991B1B',
       Cancelled: '#64748B',
       Archived: '#94A3B8',
@@ -1979,19 +2155,19 @@
       const tbody = $('uc4-audit-tbody');
       if (!tbody) return;
       if (state.uc4.auditLogs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">No reports executed yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-[#64748B]">No reports executed yet.</td></tr>`;
         return;
       }
       tbody.innerHTML = state.uc4.auditLogs.map((l) => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-4 font-mono font-bold text-[#0F172A]">${escapeHtml(l.report_id)}</td>
-          <td class="py-2.5 px-4 text-slate-700">${escapeHtml(l.report_type)}</td>
-          <td class="py-2.5 px-4 font-mono text-slate-600">${escapeHtml(l.start_date)} → ${escapeHtml(l.end_date)}</td>
-          <td class="py-2.5 px-4 font-mono text-slate-500">${l.hub_filter_id ? `Hub #${l.hub_filter_id}` : 'ALL'}</td>
+          <td class="py-2.5 px-4 font-mono tabular-nums font-bold text-[#0F172A]">${escapeHtml(l.report_id)}</td>
+          <td class="py-2.5 px-4 text-[#0F172A]">${escapeHtml(l.report_type)}</td>
+          <td class="py-2.5 px-4 font-mono tabular-nums text-[#64748B]">${escapeHtml(l.start_date)} → ${escapeHtml(l.end_date)}</td>
+          <td class="py-2.5 px-4 font-mono tabular-nums text-[#64748B]">${l.hub_filter_id ? `Hub #${l.hub_filter_id}` : 'ALL'}</td>
           <td class="py-2.5 px-4"><span class="status-badge ${l.report_state === 'EmptyDataset' ? 'badge-pending' : 'badge-delivered'}">${escapeHtml(l.report_state)}</span></td>
-          <td class="py-2.5 px-4 text-right font-mono font-semibold">${l.total_delivered_orders}</td>
-          <td class="py-2.5 px-4 text-right font-mono font-bold text-[#0D9488]">${formatVND(l.net_sales_amount)}</td>
-          <td class="py-2.5 px-4 font-mono text-slate-400 whitespace-nowrap">${formatDateTime(l.generated_at)}</td>
+          <td class="py-2.5 px-4 text-right font-mono tabular-nums font-semibold">${l.total_delivered_orders}</td>
+          <td class="py-2.5 px-4 text-right font-mono tabular-nums font-bold text-[#0F766E]">${formatVND(l.net_sales_amount)}</td>
+          <td class="py-2.5 px-4 font-mono tabular-nums text-[#64748B] whitespace-nowrap">${formatDateTime(l.generated_at)}</td>
         </tr>
       `).join('');
     } catch (err) {
@@ -2007,10 +2183,10 @@
     try {
       const data = await apiFetch('/api/health');
       el.textContent = `API: ${data.status || 'ok'} • ${data.team || 'Team A1'} • ${data.author || '522H0032'}`;
-      el.className = 'font-mono text-[11px] text-[#0D9488] font-semibold';
+      el.className = 'font-mono tabular-nums text-[11px] text-[#10B981] font-semibold';
     } catch {
       el.textContent = 'API: unreachable (start FastAPI server)';
-      el.className = 'font-mono text-[11px] text-red-500 font-semibold';
+      el.className = 'font-mono tabular-nums text-[11px] text-[#E11D48] font-semibold';
     }
   }
 
@@ -2028,6 +2204,7 @@
           const res = await apiFetch('/api/demo/reset', { method: 'POST' });
           state.uc1.cart = {};
           state.uc1.activeQuote = null;
+          state.uc1.hasReceipt = false;
           state.uc1.selectedHubId = 1;
           state.uc3.selectedHubId = 1;
           state.uc3.selectedOrderId = null;
@@ -2196,9 +2373,11 @@
   }
 
   async function bootstrap() {
+    setPersonaTheme('uc1');
     bindEvents();
     updateAllowedChannelsUI();
     applyTranslations();
+    updateUC1Stepper();
     checkApiHealth();
 
     await refreshHubsCache();

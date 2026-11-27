@@ -11,7 +11,7 @@
 
 1. **Terminal (Start FastAPI + SQLite WAL Server)**:
    ```bash
-   cd /Users/hung123/.gemini/antigravity/scratch/SaigonBite-OFDH-TeamA1
+   cd SaigonBite-OFDH-TeamA1
    source .venv/bin/activate
    uvicorn src.main:app --host 127.0.0.1 --port 8000
    ```
@@ -22,7 +22,7 @@
    - **Tab 2**: `http://127.0.0.1:8000/docs` → Open and scroll to **`UC3 - Confirm or Reject an Incoming Order`** so **`GET /api/uc3/orders/{order_id}/details`** is 1 click away for the NFR-04 PII proof trick.
 4. **PowerPoint Ready**: Open `submission/TeamA1_Presentation_for_SaigonBite.pptx` in Slide Show mode, or keep `docs/demo_screenshots/` open in Finder/Preview as instant backup.
 
-> **Offline Wi-Fi Note**: If classroom Wi-Fi is offline, Leaflet CartoDB map tiles will show a blank tile grid while **Haversine pins, radius circles, and connecting lines still draw and calculate accurately**. Switch immediately to `docs/demo_screenshots/` only if browser crashes.
+> **Offline Wi-Fi Note**: If classroom Wi-Fi is offline, Leaflet OpenStreetMap tiles will show a blank tile grid while **Haversine pins, radius circles, and connecting lines still draw and calculate accurately**. Switch immediately to `docs/demo_screenshots/` only if browser crashes.
 
 ---
 
@@ -56,7 +56,7 @@
 2. Point at the **Segmented Kitchen Load Meter** (`30% Quiet` & `80% Busy` ticks):
    - **Hub #1 (`Ben Thanh`)**: `2 / 20` (`10%`) → green **`⚡ Quiet -5%`** badge.
    - **Hub #3 (`Phu My Hung`)**: `16 / 20` (`80%`) → red **`Busy`** status (auto-blocks UC1 orders).
-3. **Demo Archive Guard**: On **Hub #1**, click **`Archive`** → enter any reason (e.g., `"Demo guard check"`) → click **`Archive Hub`** → point at red error toast **`400 ACTIVE_ORDERS_EXIST`** (*protects hub with 2 active preparing orders*).
+3. **Demo Archive Guard**: On **Hub #1**, click **`Archive`** → enter any reason (e.g., `"Demo guard check"`) → click **`Archive Hub`** → point at the red guard toast: **`"Cannot archive Hub 'SaigonBite Hub Q1 - Ben Thanh' while 2 active order(s) exist (FR-09)."`** (*returned by `HTTP 400 ACTIVE_ORDERS_EXIST`*). Optionally archive **Hub #4 (`Inactive`, 0 load)** if asked to prove zero-load archiving succeeds.
 4. **Demo Create Hub**: On right panel **`Create New Hub`**, enter:
    - Hub Name: `SaigonBite Hub Binh Thanh` | District: `Binh Thanh` | Address: `208 Nguyen Huu Canh, Binh Thanh, HCMC` (default lat `10.7950`, lng `106.7218`, max `20`, busy `16`, quiet `0.05` are already pre-filled!)
    - Click **`Create Hub`** → verify new Hub card appears at `0 / 20` (`Active`, `Quiet -5%`) and **`CREATE_HUB`** row appears in **`Admin Change Audit Log`**.
@@ -71,10 +71,9 @@
    - Ensure Hub `#1 SaigonBite Hub Q1 - Ben Thanh` is selected.
    - Scroll slightly to `3. Virtual Brand & Menu Browser`: point out item `#9 Fresh Orange & Carrot Cold-Press` shows **`Out of Stock`**.
    - Click **`+ Add`** on **`#1 Special Rare & Brisket Beef Pho`** (`75,000 VND`) and **`+ Add`** on **`#7 Grilled Chicken Quinoa Salad`** (`85,000 VND`) → Cart subtotal = **`160,000 VND`**.
-4. **Map Out-of-Radius Guard & 1-Click Switch**:
-   - Under `Quick HCMC Demo Landmarks`, click **`Cu Chi (> 25 km — Out of Radius)`** → Map pin jumps & floating badge turns red (`> 25 km • Out of Radius`).
-   - Click **`1. Request Quotation`** → Red panel shows **`OUT_OF_RADIUS`** plus **`Alternative Quiet / Available Hubs`**!
-   - Now click **`Ben Thanh Market (Q1 ~0.6 km)`** → Map badge turns green (`~0.64 km • Eligible`).
+4. **Map Out-of-Radius Guard, Busy Hub Alternative Switch & Valid Quote**:
+   - Under `Quick HCMC Demo Landmarks`, click **`Cu Chi (> 25 km — Out of Radius)`** → Map pin jumps & floating badge turns red (`> 25 km • Out of Radius`) → click **`1. Request Quotation`** → red guard displays **`OUT_OF_RADIUS`** (all HCMC hubs are `> 25 km` from Cu Chi, blocking delivery).
+   - Now click **`Ben Thanh Market (Q1 ~0.6 km)`** → Map badge turns green (`~0.64 km • Eligible`), temporarily select **Hub #3 (`Phu My Hung`, `Busy 16/20`)**, and click **`1. Request Quotation`** → **`HUB_OVERLOADED`** appears with **`Alternative Quiet / Available Hubs` (`#1 Hub Q1`, `#4 Binh Thanh`, `#2 Hub Q3`)** → click **1-Click Switch → `#1 SaigonBite Hub Q1 - Ben Thanh`**!
    - Click **`1. Request Quotation`** → Draft Order `#1013` appears with **`NFR-01` latency pill** (`< 20 ms`), `Subtotal: 160,000 VND`, `Delivery Fee: 15,000 VND`, **`Quiet-Kitchen Incentive (5%): -8,000 VND`**.
 5. **Voucher Rules & Online Payment**:
    - Click **`OLD2025 (Expired)`** pill → toast rejects expired voucher without altering total.
@@ -100,22 +99,22 @@
 
 ### Minute 7:15 – 8:00 (45s) — UC4: Executive BI, NFR Proof Bar & CSV/PDF Exports
 1. Click top tab **`UC4 Manager Reports`**.
-2. Click **`Generate Report`** (default `2026-11-01` to `2026-11-27`, `All Hubs`).
+2. Click **`Generate Report`** (default `2026-11-01` to dynamic **today (`2026-11-30`)**, `All Hubs`).
 3. Point at the dark **`NFR Proof Bar`**:
    - **`Query Latency`** (`~2–6 ms`, well under `3000 ms • NFR-02`).
    - **`Reconciliation Delta: VND 0.00`** (**NFR-05**).
    - Point at **`Net Sales (Delivered)`** (`932,000 VND`, `6 delivered` = original `785,000` + our just-delivered `#1013` `147,000 VND`!).
 4. Click **`Demo EmptyDataset (2025-01-01 → 2025-01-02)`** → Show graceful **`EmptyDataset`** banner and `0.0%` KPIs with zero division-by-zero errors.
-5. Click **`Nov 2026 Active Period (2026-11-01 → 2026-11-27)`** to restore data, then click **`⬇ Export CSV`** and **`⬇ Export PDF`** to show live downloadable reports.
+5. Click **`Nov 2026 Active Period (2026-11-01 → Today)`** to restore data, then click **`⬇ Export CSV`** and **`⬇ Export PDF`** to show live downloadable reports.
 
 ---
 
 ## 5. Part C — Slides 9–14 Closing (`8:00 – 10:00`)
 
-- **Slide 9 (0:25 — 20/20 Post-Conditions & E2E)**: Summarize `T-01`–`T-20` (5 tests/UC, `28/28 PASS`) + `0.212s` automated E2E test (`132,750.00 VND`).
-- **Slide 10 (0:30 — 5/5 NFR Benchmarks)**: Call out the headline measurements: **`p95 = 5.80 ms`** (200 quotes), **`149.92 ms`** (50,012 orders), **fault-injection rollback PASS**, **0 PII leaks**, **`VND 0.00` delta**.
+- **Slide 9 (0:25 — 20/20 Post-Conditions & E2E)**: Summarize `T-01`–`T-20` (5 tests/UC, `28/28 PASS`) + `0.102s` automated E2E test (`132,750.00 VND`).
+- **Slide 10 (0:30 — 5/5 NFR Benchmarks)**: Call out the headline measurements: **`p95 = 6.80 ms`** (200 quotes), **`154.39 ms`** (50,012 orders), **fault-injection rollback PASS**, **0 PII leaks**, **`VND 0.00` delta**.
 - **Slide 11 (0:20 — Deployment & GitHub `v1.0`)**: 3 commands (`venv`, `pip install`, `uvicorn`), SQLite WAL self-init, GitHub Release `v1.0`.
-- **Slide 12 (0:15 — Sprint 2 Burndown)**: 40 pts burned to 0 ahead of review, 100% tasks done, 16+ commits (`522H0032`).
+- **Slide 12 (0:15 — Sprint 2 Burndown)**: Sprint 2 `64 hrs` burned to `0` (`21/21` story points Done, alongside Sprint 1 `40 hrs -> 0` / `18 pts`), 100% tasks done, 17+ commits (`522H0032`).
 - **Slide 13 (0:20 — Retro & Sprint 3)**: Highlight UC4 cache fix & Decimal scaling; outline Sprint 3 roadmap to **07 Dec 2026** (Part 2 figure sync, Executive Summary/Conclusions, MarkingSheet, 15-min Final Video + transcript).
 - **Slide 14 (0:10 — Thank You & Q&A)**: Invite lecturer questions.
 
@@ -129,7 +128,7 @@ If local server or browser stalls during demo, immediately display these pre-cap
 3. **UC3 Dark KDS Screen**: [`docs/demo_screenshots/03_live_uc3_dark_kds.png`](../docs/demo_screenshots/03_live_uc3_dark_kds.png)
 4. **UC4 Executive BI Screen**: [`docs/demo_screenshots/04_live_uc4_executive_bi.png`](../docs/demo_screenshots/04_live_uc4_executive_bi.png)
 5. **Swagger `/docs` Screen**: [`docs/demo_screenshots/05_live_swagger_api_docs.png`](../docs/demo_screenshots/05_live_swagger_api_docs.png)
-6. **Raw Automated Test Log**: [`docs/test_evidence/pytest_output.txt`](../docs/test_evidence/pytest_output.txt) (`28 passed in 8.52s`)
+6. **Raw Automated Test Log**: [`docs/test_evidence/pytest_output.txt`](../docs/test_evidence/pytest_output.txt) (`28 passed in 5.34s`)
 
 ---
 

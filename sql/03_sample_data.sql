@@ -117,33 +117,34 @@ INSERT INTO orders (
  'ONLINE', 'MASTERCARD', 'Confirmed', 'Delivered', NULL,
  '2026-11-24T12:20:00', '2026-11-24T12:24:00', NULL, '2026-11-24T12:52:00', 0),
 
--- 1006: Hub 1 PendingKitchen (Local, COD, created > 5 mins ago -> triggers SLA Alert A-06!)
+-- 1006: Hub 1 PendingKitchen (Local, COD, created 7 mins ago -> triggers SLA Alert A-06!)
 (1006, 506, 'LOCAL', 'Pham Quoc Bao', '0909887766', NULL, NULL, NULL, 1,
  '72 Le Thanh Ton, Ben Nghe, District 1', 'District 1', 10.7772, 106.7018, 1, 1.80,
  120000.00, 15000.00, 6000.00, NULL, 0.00, 6000.00, 129000.00,
  'COD', 'CASH', 'Pending', 'PendingKitchen', NULL,
- '2026-11-27T10:15:00', NULL, NULL, NULL, 0),
+ strftime('%Y-%m-%dT%H:%M:%S', 'now', '-7 minutes', 'localtime'), NULL, NULL, NULL, 0),
 
--- 1007: Hub 1 PendingKitchen (Tourist, ONLINE Visa Confirmed -> ideal for testing UC3 Reject -> RefundPending!)
+-- 1007: Hub 1 PendingKitchen (Tourist, ONLINE Visa Confirmed -> normal <5m SLA & UC3 Reject -> RefundPending!)
 (1007, 507, 'TOURIST', 'Sophia Chen', NULL, 'SG4498123', 'Rex Hotel Saigon', 'Room 0512', 1,
  '141 Nguyen Hue, District 1 (Rex Hotel, Room 0512)', 'District 1', 10.7757, 106.7011, 1, 3.40,
  140000.00, 20000.00, 7000.00, 'SAIGON10', 10000.00, 17000.00, 143000.00,
  'ONLINE', 'VISA', 'Confirmed', 'PendingKitchen', NULL,
- '2026-11-27T11:20:00', NULL, NULL, NULL, 0),
+ strftime('%Y-%m-%dT%H:%M:%S', 'now', '-2 minutes', 'localtime'), NULL, NULL, NULL, 0),
 
 -- 1008: Hub 2 PendingKitchen (Local, ONLINE MoMo Confirmed)
 (1008, 508, 'LOCAL', 'Vo Thanh Tung', '0987654321', NULL, NULL, NULL, 2,
  '302 Cach Mang Thang 8, District 3', 'District 3', 10.7801, 106.6785, 1, 2.20,
  100000.00, 15000.00, 0.00, NULL, 0.00, 0.00, 115000.00,
  'ONLINE', 'MOMO', 'Confirmed', 'PendingKitchen', NULL,
- '2026-11-27T11:22:00', NULL, NULL, NULL, 0),
+ strftime('%Y-%m-%dT%H:%M:%S', 'now', '-3 minutes', 'localtime'), NULL, NULL, NULL, 0),
 
 -- 1009: Hub 1 Preparing (Active load order -> ready for Fulfilment Simulator!)
 (1009, 509, 'LOCAL', 'Doan Kim Ngan', '0977113355', NULL, NULL, NULL, 1,
  '18 Hai Ba Trung, District 1', 'District 1', 10.7798, 106.7042, 1, 2.00,
  85000.00, 15000.00, 4250.00, NULL, 0.00, 4250.00, 95750.00,
  'COD', 'CASH', 'Pending', 'Preparing', NULL,
- '2026-11-27T11:05:00', '2026-11-27T11:07:00', NULL, NULL, 0),
+ strftime('%Y-%m-%dT%H:%M:%S', 'now', '-12 minutes', 'localtime'),
+ strftime('%Y-%m-%dT%H:%M:%S', 'now', '-10 minutes', 'localtime'), NULL, NULL, 0),
 
 -- 1010: Hub 2 Rejected (ONLINE Visa RefundPending -> ready for UC3 Archive!)
 (1010, 510, 'TOURIST', 'Kenji Takahashi', NULL, 'JP3310982', 'Sheraton Saigon Hotel', 'Room 1810', 2,
@@ -159,12 +160,12 @@ INSERT INTO orders (
  'COD', 'CASH', 'Failed', 'DeliveryFailed', NULL,
  '2026-11-25T19:30:00', '2026-11-25T19:32:00', NULL, NULL, 0),
 
--- 1012: Hub 1 PendingPayment (Tourist, ONLINE Mastercard Failed -> ready for UC1 Retry Payment!)
+-- 1012: Hub 1 PendingPayment (Tourist, ONLINE Mastercard Failed -> ready for UC1 Retry Payment with live +10m window!)
 (1012, 512, 'TOURIST', 'Claire Dubois', NULL, 'FR5512904', 'Park Hyatt Saigon', 'Room 0704', 1,
  '2 Lam Son Square, District 1 (Park Hyatt, Room 0704)', 'District 1', 10.7771, 106.7028, 1, 1.50,
  150000.00, 15000.00, 7500.00, NULL, 0.00, 7500.00, 157500.00,
  'ONLINE', 'MASTERCARD', 'Failed', 'PendingPayment', NULL,
- '2026-11-27T11:25:00', NULL, NULL, NULL, 0);
+ strftime('%Y-%m-%dT%H:%M:%S', 'now', '-4 minutes', 'localtime'), NULL, NULL, NULL, 0);
 
 -- ----------------------------------------------------------------------------
 -- 8. SAMPLE ORDER LINES (Exact sum matches orders.subtotal_amount)
@@ -198,13 +199,13 @@ INSERT INTO payment_transactions (order_id, payment_method, payment_channel, amo
 (1003, 'ONLINE', 'VNPAY',      125000.00, 'GW-VNP-20261122',  'Confirmed',     NULL,                  '2026-11-22T12:05:00', '2026-11-22T12:05:04'),
 (1004, 'COD',    'CASH',       170000.00, NULL,               'Confirmed',     NULL,                  '2026-11-23T19:00:00', '2026-11-23T19:41:00'),
 (1005, 'ONLINE', 'MASTERCARD', 175000.00, 'GW-MC-20261124',   'Confirmed',     NULL,                  '2026-11-24T12:20:00', '2026-11-24T12:20:03'),
-(1006, 'COD',    'CASH',       129000.00, NULL,               'Pending',       NULL,                  '2026-11-27T10:15:00', '2026-11-27T10:15:00'),
-(1007, 'ONLINE', 'VISA',       143000.00, 'GW-VISA-20261127', 'Confirmed',     NULL,                  '2026-11-27T11:20:00', '2026-11-27T11:20:02'),
-(1008, 'ONLINE', 'MOMO',       115000.00, 'GW-MOMO-20261127', 'Confirmed',     NULL,                  '2026-11-27T11:22:00', '2026-11-27T11:22:02'),
-(1009, 'COD',    'CASH',        95750.00, NULL,               'Pending',       NULL,                  '2026-11-27T11:05:00', '2026-11-27T11:05:00'),
+(1006, 'COD',    'CASH',       129000.00, NULL,               'Pending',       NULL,                  strftime('%Y-%m-%dT%H:%M:%S', 'now', '-7 minutes', 'localtime'),  strftime('%Y-%m-%dT%H:%M:%S', 'now', '-7 minutes', 'localtime')),
+(1007, 'ONLINE', 'VISA',       143000.00, 'GW-VISA-20261127', 'Confirmed',     NULL,                  strftime('%Y-%m-%dT%H:%M:%S', 'now', '-2 minutes', 'localtime'),  strftime('%Y-%m-%dT%H:%M:%S', 'now', '-2 minutes', 'localtime')),
+(1008, 'ONLINE', 'MOMO',       115000.00, 'GW-MOMO-20261127', 'Confirmed',     NULL,                  strftime('%Y-%m-%dT%H:%M:%S', 'now', '-3 minutes', 'localtime'),  strftime('%Y-%m-%dT%H:%M:%S', 'now', '-3 minutes', 'localtime')),
+(1009, 'COD',    'CASH',        95750.00, NULL,               'Pending',       NULL,                  strftime('%Y-%m-%dT%H:%M:%S', 'now', '-12 minutes', 'localtime'), strftime('%Y-%m-%dT%H:%M:%S', 'now', '-12 minutes', 'localtime')),
 (1010, 'ONLINE', 'VISA',       145000.00, 'GW-VISA-20261125', 'RefundPending', NULL,                  '2026-11-25T13:10:00', '2026-11-25T13:14:00'),
 (1011, 'COD',    'CASH',       120000.00, NULL,               'Failed',        NULL,                  '2026-11-25T19:30:00', '2026-11-25T20:15:00'),
-(1012, 'ONLINE', 'MASTERCARD', 157500.00, 'GW-MC-DECLINED01', 'Failed',        '2026-11-27T11:35:00', '2026-11-27T11:25:00', '2026-11-27T11:25:02');
+(1012, 'ONLINE', 'MASTERCARD', 157500.00, 'GW-MC-DECLINED01', 'Failed',        strftime('%Y-%m-%dT%H:%M:%S', 'now', '+10 minutes', 'localtime'), strftime('%Y-%m-%dT%H:%M:%S', 'now', '-4 minutes', 'localtime'), strftime('%Y-%m-%dT%H:%M:%S', 'now', '-4 minutes', 'localtime'));
 
 -- ----------------------------------------------------------------------------
 -- 10. INITIAL ADMIN AUDIT LOGS

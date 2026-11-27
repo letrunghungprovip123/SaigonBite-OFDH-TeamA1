@@ -169,10 +169,10 @@ POSTCONDITION_META: list[dict[str, str]] = [
         "test_id": "T-15",
         "prefix": "test_T15_",
         "use_case": "UC3",
-        "postcondition": "Archiving terminal order #1010 removes it from UC3 active queue while preserving record for UC4 reporting",
-        "input_steps": "POST /api/uc3/orders/1010/archive -> GET /api/uc3/hubs/2/queue",
-        "expected": "Order #1010 absent from UC3 queue; DB row retained with is_archived=1",
-        "actual_pass": "Order #1010 archived and removed from UC3 queue while DB record retained (145,000.00 VND)",
+        "postcondition": "Archiving terminal order #1010 removes it from UC3 active queue while preserving terminal order_status for UC4 reporting",
+        "input_steps": "POST /api/uc3/orders/1010/archive -> GET queue -> POST /api/uc4/reports",
+        "expected": "Order #1010 absent from UC3 queue; is_archived=1 with order_status=Rejected & UC4 counts intact",
+        "actual_pass": "Order #1010 soft-archived (is_archived=1, status=Rejected) and UC4 delivered/rejected KPIs unchanged (785,000.00 VND)",
     },
     {
         "test_id": "T-16",
@@ -352,7 +352,6 @@ def collect_nfr_metrics() -> dict[str, str]:
 
 def main() -> int:
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
-    pytest_bin = PROJECT_ROOT / ".venv" / "bin" / "pytest"
     junit_path = EVIDENCE_DIR / ".junit_results.xml"
     output_txt_path = EVIDENCE_DIR / "pytest_output.txt"
 
@@ -360,7 +359,7 @@ def main() -> int:
     env["PYTHONPATH"] = str(PROJECT_ROOT)
 
     proc = subprocess.run(
-        [str(pytest_bin), "-v", "-s", f"--junitxml={junit_path}"],
+        [sys.executable, "-m", "pytest", "-v", "-s", f"--junitxml={junit_path}"],
         cwd=str(PROJECT_ROOT),
         env=env,
         capture_output=True,
@@ -448,8 +447,8 @@ def main() -> int:
         f"- **Author / Tested By**: `{TESTER_ID}`",
         f"- **Executed At**: `{executed_at}`",
         f"- **Total Pytest Cases**: `{total_tests}` | **Passed**: `{total_tests - total_failures - total_errors}` | **Failed/Errors**: `{total_failures + total_errors}`",
-        "- **Raw Pytest Log**: [pytest_output.txt](file:///Users/hung123/.gemini/antigravity/scratch/SaigonBite-OFDH-TeamA1/docs/test_evidence/pytest_output.txt)",
-        "- **CSV Export**: [test_results.csv](file:///Users/hung123/.gemini/antigravity/scratch/SaigonBite-OFDH-TeamA1/docs/test_evidence/test_results.csv)",
+        "- **Raw Pytest Log**: [pytest_output.txt](pytest_output.txt)",
+        "- **CSV Export**: [test_results.csv](test_results.csv)",
         "",
         "---",
         "",

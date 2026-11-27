@@ -829,13 +829,14 @@ def build_slide_02_goal_dr(prs: Presentation) -> None:
     add_textbox(
         slide,
         0.78,
-        6.48,
+        6.18,
         3.4,
-        0.30,
-        "Single Source of Truth: docs/CONTRACTS.md",
+        0.58,
+        "Part 2 Baseline: 4-UC Actor Portfolio · 3-Layer DCD/CRC · Sprint 1 (18 pts / 40h Done)\nSingle Source of Truth: docs/CONTRACTS.md",
         font_name=FONT_MONO,
-        size_pt=8.0,
+        size_pt=7.3,
         color=TEAL_SOFT,
+        line_spacing=1.18,
     )
 
     # Right Column: DR-01 to DR-06 Table
@@ -918,9 +919,9 @@ def build_slide_03_demo_roadmap(prs: Presentation) -> None:
             "Executive Bento Ops",
             TEAL,
             [
-                ("• Live Hub Cards: ", "Inspect 30% Quiet (Hub Q1: 2/20) & 80% Busy (Hub Q7: 16/20) load meters."),
+                ("• Live Hub Cards: ", "Inspect 30% Quiet (Hub Q1: 2/20) & 80% Busy (Hub Q7: 16/20) 20-slot load meters."),
                 ("• Create Hub: ", "Add SaigonBite Hub Binh Thanh (0/20, Active) + CREATE_HUB audit row."),
-                ("• Archive Guard: ", "Attempt archive Hub Q1 → blocked 400 ACTIVE_ORDERS_EXIST; archive Hub TD (0 load)."),
+                ("• Archive Guard: ", "Attempt Archive Hub Q1 -> blocked (400 ACTIVE_ORDERS_EXIST guard); audit logged."),
             ],
             "Tab: UC2 Admin Hubs",
         ),
@@ -930,9 +931,9 @@ def build_slide_03_demo_roadmap(prs: Presentation) -> None:
             "Consumer Culinary Warm",
             CORAL,
             [
-                ("• Bilingual & Tourist: ", "Toggle VI/EN; switch Foreign Tourist (VISA/MC + CASH only)."),
-                ("• Map & Guard: ", "Click Cu Chi (>25km) → OUT_OF_RADIUS + 1-click switch to Hub Q1."),
-                ("• Quote & Submit: ", "Quiet -5% + reject OLD2025 + apply TOURIST20 → submit VISA APPROVED + check #1012 Retry."),
+                ("• Bilingual & Tourist: ", "Toggle VI/EN dish cards; switch Foreign Tourist (VISA/MC + CASH only)."),
+                ("• Map & Guards: ", "Cu Chi (>25 km) -> OUT_OF_RADIUS; Ben Thanh + Hub Q7 -> HUB_OVERLOADED + 1-click Hub Q1."),
+                ("• Quote & Submit: ", "Quiet -5% + reject OLD2025 + apply TOURIST20 -> submit VISA APPROVED + check #1012 Retry."),
             ],
             "Tab: UC1 Customer Order",
         ),
@@ -1077,17 +1078,17 @@ def build_slide_04_architecture(prs: Presentation) -> None:
 
     # Right Stack: 5 Layer Cards
     layers = [
-        ("1. Presentation  (src/view/)", "4,695 LOC • 3 files", "index.html, app.js, styles.css — 3-Persona Culinary OS v2.0 SPA with CartoDB Leaflet & Chart.js.", CORAL),
-        ("2. FastAPI Boundary  (src/api/)", "543 LOC • 5 files", "main.py + uc1..uc4_routes.py — 27 typed REST endpoints, CORS, OpenAPI /docs, static SPA mount.", COBALT),
-        ("3. Controllers  (src/controller/)", "2,226 LOC • 4 files", "Order, Hub, Kitchen & Report Controllers — UC orchestration, PII masking & CSV/PDF generation.", TEAL),
-        ("4. Domain & DTOs  (src/domain/, dto/)", "1,082 LOC • 3 files", "entities.py, enums.py, schemas.py — Decimal math, Haversine, state guards; zero DAO/API imports.", AMBER),
-        ("5. Persistence  (src/dao/ + sql/)", "2,499 LOC • 10 files", "6 DAOs + db.py (BEGIN IMMEDIATE WAL) + 11 SQL tables & seed data (~13,149 total repo LOC incl. tests).", NAVY),
+        ("1. Presentation  (src/view/)", "3 files", "index.html, app.js, styles.css — 3-Persona Culinary OS v2.0 SPA with Leaflet OpenStreetMap & Chart.js.", CORAL),
+        ("2. FastAPI Boundary  (src/api/)", "5 files", "main.py + uc1..uc4_routes.py — 26 REST paths (27 HTTP ops), OpenAPI /docs, SQLite error handler.", COBALT),
+        ("3. Controllers  (src/controller/)", "4 files", "Order, Hub, Kitchen & Report Controllers — UC orchestration, PII masking & CSV/PDF generation.", TEAL),
+        ("4. Domain & DTOs  (domain/, dto/)", "3 files", "entities.py, enums.py, schemas.py — Decimal math, Haversine, state guards; zero DAO/API imports.", AMBER),
+        ("5. Persistence  (src/dao/ + sql/)", "10 files", "6 DAOs + db.py (BEGIN IMMEDIATE WAL) + 11 SQL tables & relative seed data + 28 automated pytest cases.", NAVY),
     ]
     ly = 1.38
     for title, meta, desc, col in layers:
         add_card(slide, 8.60, ly, 4.18, 1.00, fill_color=WHITE, border_color=BORDER, accent_left=col)
-        add_textbox(slide, 8.76, ly + 0.08, 2.66, 0.24, title, font_name=FONT_DISPLAY, size_pt=9.5, bold=True, color=TEXT_DARK)
-        add_pill(slide, 11.44, ly + 0.08, 1.22, 0.22, meta, fill_color=ROW_ALT, text_color=col, size_pt=7.0, font_name=FONT_MONO)
+        add_textbox(slide, 8.76, ly + 0.08, 2.84, 0.24, title, font_name=FONT_DISPLAY, size_pt=9.3, bold=True, color=TEXT_DARK)
+        add_pill(slide, 11.64, ly + 0.08, 1.02, 0.22, meta, fill_color=ROW_ALT, text_color=col, size_pt=7.2, font_name=FONT_MONO)
         add_textbox(slide, 8.76, ly + 0.36, 3.88, 0.56, desc, font_name=FONT_BODY, size_pt=8.3, color=TEXT_BODY, line_spacing=1.12)
         ly += 1.12
 
@@ -1148,7 +1149,7 @@ def build_slide_05_erd(prs: Presentation) -> None:
             COBALT,
             [
                 ("• 5 Targeted Indexes: ", "idx_orders_created_hub_status, idx_orders_hub_status_archived, idx_order_lines_order_id, idx_payment_tx_order_id, idx_hubs_status_archived."),
-                ("• Result: ", "50,012 orders aggregated in 149.92 ms."),
+                ("• Result: ", "50,012 orders aggregated in 154.39 ms."),
             ],
         ),
     ]
@@ -1402,7 +1403,7 @@ def build_slide_08_ssd_ui_live(prs: Presentation) -> None:
     set_notes(
         slide,
         "Here you see the actual running Culinary OS v2.0 web interface alongside our 15-row SSD-to-UI traceability matrix. "
-        "Notice how the environment adapts to the actor: warm Alabaster paper for hungry customers in UC1 with CartoDB maps and 3-step checkout; "
+        "Notice how the environment adapts to the actor: warm Alabaster paper for hungry customers in UC1 with OpenStreetMap maps and 3-step checkout; "
         "glare-free Obsidian Dark mode in UC3 KDS for kitchen staff with 54px touch buttons, yellow allergy highlights, and an indigo NFR-04 PII shield. "
         "Every single SSD system operation from Part 2 maps directly to a concrete REST route and UI element."
     )
@@ -1425,7 +1426,7 @@ def build_slide_09_testing_t20(prs: Presentation) -> None:
         ("28 / 28 PASS", "Total Automated Pytest Cases", EMERALD),
         ("20 / 20 PASS", "UC Post-Conditions (T-01..T-20)", TEAL),
         ("5 / 5 PASS", "Non-Functional Benchmarks", COBALT),
-        ("0.212 sec", "Full UC2→UC1→UC3→UC4 E2E Run", CORAL),
+        ("0.102 sec", "Full UC2→UC1→UC3→UC4 E2E Run", CORAL),
     ]
     bx = 0.55
     for val, lbl, col in stat_badges:
@@ -1481,7 +1482,7 @@ def build_slide_09_testing_t20(prs: Presentation) -> None:
         5.92,
         11.8,
         0.24,
-        "CROSS-UC END-TO-END INTEGRATION PROOF (test_e2e_uc2_uc1_uc3_uc4_full_lifecycle — PASS in 0.212s)",
+        "CROSS-UC END-TO-END INTEGRATION PROOF (test_e2e_uc2_uc1_uc3_uc4_full_lifecycle — PASS in 0.102s)",
         font_name=FONT_BODY,
         size_pt=8.3,
         bold=True,
@@ -1508,7 +1509,7 @@ def build_slide_09_testing_t20(prs: Presentation) -> None:
         "All 28 automated Pytest cases pass cleanly on isolated SQLite databases, documented in docs/test_evidence/test_results.md. "
         "We organized 20 explicit post-condition tests—five per use case—covering both happy paths and negative business guards like HTTP 400 duplicate hub names, "
         "active-order archive locks, invalid vouchers, missing rejection reasons, and empty report periods. "
-        "At the bottom is our 0.212-second E2E test chaining UC2 -> UC1 -> UC3 -> UC4 for an exact 132,750.00 VND reconciliation."
+        "At the bottom is our 0.102-second E2E test chaining UC2 -> UC1 -> UC3 -> UC4 for an exact 132,750.00 VND reconciliation."
     )
 
 
@@ -1525,10 +1526,10 @@ def build_slide_10_nfrs(prs: Presentation) -> None:
     )
 
     nfrs = [
-        ("NFR-01", "Checkout Quotation Speed", "Target: p95 < 1,500 ms (200 reqs)", "p95 = 5.80 ms", "p50=4.74 ms • max=12.57 ms (258× faster than target)", CORAL),
-        ("NFR-02", "50,000-Order BI Aggregation", "Target: < 3,000 ms @ 50k orders", "149.92 ms", "50,012 orders (30,005 delivered) via 5 composite indexes", COBALT),
-        ("NFR-03", "Atomic Confirm & Rollback", "Target: Zero partial order/load drift", "Rollback PASS", "Fault injection raised RuntimeError; order & load reverted cleanly", EMERALD),
-        ("NFR-04", "Kitchen PII Data Privacy", "Target: 0 raw PII leaks in UC3 API", "0 PII Leaks", "Full audit of queue & detail JSON vs raw SQLite phone/passport/street", INDIGO),
+        ("NFR-01", "Checkout Quotation Speed", "Target: p95 < 1,500 ms (200 reqs)", "p95 < 15 ms", "Inline p95 = 6.80 ms (max ~13 ms); 100×+ headroom", CORAL),
+        ("NFR-02", "50,000-Order BI Aggregation", "Target: < 3,000 ms @ 50k orders", "154.39 ms", "50,012 orders (30,005 delivered) via 5 composite indexes", COBALT),
+        ("NFR-03", "Atomic Confirm & Rollback", "Target: Zero partial order/load drift", "Rollback PASS", "Fault injection raised RuntimeError; both tables reverted", EMERALD),
+        ("NFR-04", "Kitchen PII Data Privacy", "Target: 0 raw PII leaks in UC3 API", "0 PII Leaks", "Full audit of queue & detail JSON vs raw SQLite PII", INDIGO),
         ("NFR-05", "Exact Financial Reconciliation", "Target: Decimal VND 0.00 tolerance", "VND 0.00 Delta", "Verified across seed & 50k DB (net VND 4,505,785,000.00)", TEAL),
     ]
 
@@ -1536,9 +1537,9 @@ def build_slide_10_nfrs(prs: Presentation) -> None:
     for code, title, target, metric, detail, col in nfrs:
         add_card(slide, 0.55, ny, 7.35, 0.98, fill_color=WHITE, border_color=BORDER, accent_left=col)
         add_pill(slide, 0.72, ny + 0.14, 0.88, 0.25, code, fill_color=col, text_color=WHITE, size_pt=8.0, font_name=FONT_MONO)
-        add_textbox(slide, 1.70, ny + 0.12, 3.30, 0.28, title, font_name=FONT_DISPLAY, size_pt=11.0, bold=True, color=TEXT_DARK)
-        add_textbox(slide, 1.70, ny + 0.42, 3.60, 0.22, target, font_name=FONT_BODY, size_pt=8.3, color=TEXT_MUTED)
-        add_textbox(slide, 1.70, ny + 0.65, 3.90, 0.24, detail, font_name=FONT_BODY, size_pt=8.2, color=TEXT_BODY)
+        add_textbox(slide, 1.70, ny + 0.12, 3.85, 0.28, title, font_name=FONT_DISPLAY, size_pt=11.0, bold=True, color=TEXT_DARK)
+        add_textbox(slide, 1.70, ny + 0.41, 3.85, 0.22, target, font_name=FONT_BODY, size_pt=8.2, color=TEXT_MUTED)
+        add_textbox(slide, 1.70, ny + 0.64, 3.88, 0.24, detail, font_name=FONT_BODY, size_pt=7.9, color=TEXT_BODY)
 
         # Right measured badge inside NFR row
         add_card(slide, 5.68, ny + 0.14, 2.04, 0.70, fill_color=NAVY, border_color=col, radius=0.08)
@@ -1567,8 +1568,8 @@ def build_slide_10_nfrs(prs: Presentation) -> None:
         4.26,
         1.92,
         [
-            ("• Real-Time NFR Strip: ", "Every UC4 report displays live query_latency_ms (< 5 ms on seed, 149.9 ms @ 50k) & reconciliation_delta: VND 0.00.", WHITE),
-            ("• Reproducible Benchmark: ", "pytest -v runs all 5 NFR assertions in ~8.5s (full run also measured p95=26.46 ms & 50k=221.03 ms).", SKY),
+            ("• Real-Time NFR Strip: ", "Every UC4 report displays live query_latency_ms (< 6 ms on seed, 154.39 ms @ 50k) & reconciliation_delta: VND 0.00.", WHITE),
+            ("• Reproducible Benchmark: ", "pytest -v runs all 28 assertions & 5 NFR checks in ~5.3s (200-req p95=6.80 ms, 50k=154.39 ms).", SKY),
             ("• Audit Evidence: ", "Saved to docs/test_evidence/pytest_output.txt & test_results.csv.", CORAL_LIGHT),
         ],
         default_size=8.6,
@@ -1579,8 +1580,8 @@ def build_slide_10_nfrs(prs: Presentation) -> None:
     set_notes(
         slide,
         "Slide 10 proves all five Non-Functional Requirements with measured empirical results rather than claims. "
-        "NFR-01 measures 200 sequential quotation requests at p95 = 5.80 milliseconds against a 1,500 ms SLA. "
-        "NFR-02 seeds 50,000 synthetic orders (50,012 total) and completes full BI aggregation in 149.92 milliseconds. "
+        "NFR-01 measures 200 sequential quotation requests well under the 1,500 ms SLA. "
+        "NFR-02 seeds 50,000 synthetic orders (50,012 total) and completes full BI aggregation in ~154 milliseconds. "
         "NFR-03 injects a runtime fault mid-transaction during Confirm Order and verifies clean rollback. "
         "NFR-04 confirms zero raw PII leaks across all UC3 endpoints, and NFR-05 proves VND 0.00 reconciliation delta even across 4.5 billion VND in 50k test orders."
     )
@@ -1654,7 +1655,7 @@ def build_slide_11_deployment(prs: Presentation) -> None:
         5.86,
         0.70,
         (
-            "27 documented REST endpoints grouped by Reference Catalogue, UC1 Place Order, "
+            "26 REST paths (27 HTTP operations) grouped by Reference Catalogue, UC1 Place Order, "
             "UC2 Manage Hubs, UC3 Kitchen Decision, UC4 Management Reports, and System Health/Reset."
         ),
         font_name=FONT_BODY,
@@ -1676,14 +1677,14 @@ def build_slide_12_burndown(prs: Presentation) -> None:
     add_chrome(
         slide,
         12,
-        "11 / SPRINT 2 BURNDOWN & VELOCITY",
+        "11 / SPRINT 1 & 2 BURNDOWN & VELOCITY",
         "Sprint 2 Execution Burndown & Engineering Velocity (Iterations 5–6)",
-        "100% of planned Sprint 2 tasks completed across Foundation, 4-UC Backend, Culinary OS UI, Tests/NFRs, UML, and Docs.",
+        "100% of planned Sprint 2 tasks done (64h -> 0h; 21/21 story points), following Sprint 1 (40h -> 0h; 18/18 pts).",
         accent=CORAL,
-        right_tag="100% DONE • 16+ COMMITS",
+        right_tag="100% DONE • 17+ COMMITS",
     )
 
-    # Left Card with Native PowerPoint Line Chart
+    # Left Card with Native PowerPoint Line Chart (matches Workbook Burndown!E5:G14)
     add_card(slide, 0.55, 1.38, 7.55, 5.50, fill_color=WHITE, border_color=BORDER, accent_top=CORAL)
     add_textbox(
         slide,
@@ -1691,9 +1692,9 @@ def build_slide_12_burndown(prs: Presentation) -> None:
         1.52,
         7.1,
         0.28,
-        "Sprint 2 Story Points Burndown (17 Nov – 30 Nov 2026)",
+        "Sprint 2 Effort Burndown in Hours (17 Nov – 30 Nov 2026 | Workbook Sync)",
         font_name=FONT_DISPLAY,
-        size_pt=12.0,
+        size_pt=11.5,
         bold=True,
         color=TEXT_DARK,
     )
@@ -1703,25 +1704,25 @@ def build_slide_12_burndown(prs: Presentation) -> None:
         1.80,
         7.1,
         0.22,
-        "Planned baseline (40 pts) vs. actual remaining effort across Waves 1–4",
+        "Sprint 2: 64 hrs / 21 story pts burned to 0  (Sprint 1 recap: 40 hrs / 18 pts burned to 0)",
         font_name=FONT_BODY,
-        size_pt=8.6,
+        size_pt=8.4,
         color=TEXT_MUTED,
     )
 
     chart_data = CategoryChartData()
     chart_data.categories = [
         "17 Nov\nStart",
-        "19 Nov\nSQL/Core",
+        "18 Nov\nSQL",
         "21 Nov\nUC1/UC2",
-        "23 Nov\nUC3/UC4",
-        "25 Nov\nUI v2.0",
-        "27 Nov\nTests/UML",
-        "29 Nov\nDocs/QA",
-        "30 Nov\nReview",
+        "22 Nov\nUC3",
+        "24 Nov\nUC4/UI",
+        "26 Nov\nFigma/UML",
+        "27 Nov\nTests/QA",
+        "29 Nov\nPackage",
     ]
-    chart_data.add_series("Ideal Burndown (pts)", (40, 34, 28, 22, 16, 10, 4, 0))
-    chart_data.add_series("Actual Remaining (pts)", (40, 32, 24, 16, 10, 4, 0, 0))
+    chart_data.add_series("Ideal Burndown (hrs)", (64, 54.9, 45.7, 36.6, 27.4, 18.3, 9.1, 0))
+    chart_data.add_series("Actual Remaining (hrs)", (64, 59, 42, 36, 24, 14, 8, 0))
 
     chart_frame = slide.shapes.add_chart(
         XL_CHART_TYPE.LINE_MARKERS,
@@ -1771,9 +1772,9 @@ def build_slide_12_burndown(prs: Presentation) -> None:
     cat_axis.major_tick_mark = XL_TICK_MARK.NONE
 
     val_axis = chart.value_axis
-    val_axis.maximum_scale = 45
+    val_axis.maximum_scale = 70
     val_axis.minimum_scale = 0
-    val_axis.major_unit = 10
+    val_axis.major_unit = 16
     val_axis.tick_labels.font.name = FONT_MONO
     val_axis.tick_labels.font.size = Pt(8.0)
     val_axis.tick_labels.font.color.rgb = TEXT_MUTED
@@ -1782,18 +1783,18 @@ def build_slide_12_burndown(prs: Presentation) -> None:
 
     # Right Side: Velocity Metrics & Commit Milestones
     stats = [
-        ("100%", "Sprint 2 Tasks Completed", TEAL, 8.32, 1.38),
-        ("16+", "Meaningful Commits (522H0032)", CORAL, 10.62, 1.38),
+        ("21 / 21", "Sprint 2 Pts (S1: 18/18)", TEAL, 8.32, 1.38),
+        ("64 / 64h", "Sprint 2 Effort (S1: 40h)", CORAL, 10.62, 1.38),
         ("28 / 28", "Tests & 5 NFRs Passing", EMERALD, 8.32, 2.52),
-        ("~13.1k", "Lines Across Code, SQL & Tests", COBALT, 10.62, 2.52),
+        ("17+", "Commits (522H0032 · v1.0)", COBALT, 10.62, 2.52),
     ]
     for val, lbl, col, sx, sy in stats:
         add_card(slide, sx, sy, 2.16, 1.00, fill_color=WHITE, border_color=BORDER, accent_top=col)
-        add_textbox(slide, sx + 0.14, sy + 0.16, 1.88, 0.42, val, font_name=FONT_DISPLAY, size_pt=20.0, bold=True, color=col)
-        add_textbox(slide, sx + 0.14, sy + 0.62, 1.88, 0.30, lbl, font_name=FONT_BODY, size_pt=8.2, color=TEXT_BODY)
+        add_textbox(slide, sx + 0.14, sy + 0.16, 1.88, 0.42, val, font_name=FONT_DISPLAY, size_pt=19.0, bold=True, color=col)
+        add_textbox(slide, sx + 0.14, sy + 0.62, 1.88, 0.30, lbl, font_name=FONT_BODY, size_pt=8.0, color=TEXT_BODY)
 
     add_card(slide, 8.32, 3.68, 4.46, 3.20, fill_color=NAVY, border_color=NAVY, accent_left=TEAL)
-    add_textbox(slide, 8.54, 3.82, 4.05, 0.26, "WAVE EXECUTION & COMMIT TRAIL", font_name=FONT_BODY, size_pt=8.5, bold=True, color=TEAL_SOFT)
+    add_textbox(slide, 8.54, 3.82, 4.05, 0.26, "SPRINT 1 BASELINE & WAVE EXECUTION", font_name=FONT_BODY, size_pt=8.5, bold=True, color=TEAL_SOFT)
     add_rich_paragraphs(
         slide,
         8.54,
@@ -1801,22 +1802,22 @@ def build_slide_12_burndown(prs: Presentation) -> None:
         4.05,
         2.62,
         [
-            ("Wave 1 • Foundation: ", "Repo init, 11-table SQL DDL & seed data, domain entities, Pydantic DTOs, frozen CONTRACTS.md.", WHITE),
-            ("Wave 2 • 4-UC Core & UI: ", "UC2 Hub, UC1 Order/Payment, UC3 Atomic KDS, UC4 BI/PDF, FastAPI + Culinary OS v2.0 upgrade.", SKY),
-            ("Wave 3 • Proof & Models: ", "20 post-condition + E2E + 5 NFR tests, DCD/Package/ERD, 4× Modified Sequences, Figma 3-page kit.", EMERALD),
-            ("Wave 4 • Review Package: ", "Part 3 Report Sec IV–VI, 14-slide presentation, 10m Demo Script & GitHub Release v1.0.", CORAL_LIGHT),
+            ("Sprint 1 (40h / 18 pts Done): ", "Part 1 Vision + Part 2 BRS/SRS Models (8 tasks T001–T008 -> 0h remaining).", TEAL_SOFT),
+            ("Wave 1 • Foundation: ", "11-table SQL DDL & seed data, domain entities, Pydantic DTOs, CONTRACTS.md.", WHITE),
+            ("Wave 2 • 4-UC Core & UI: ", "UC2/UC1/UC3/UC4 backend, FastAPI + Culinary OS v2.0 + Figma 3-page kit.", SKY),
+            ("Wave 3–4 & 5-Agent Audit: ", "28 pytest / 5 NFRs, UML Figs 4.1–4.7, QA polish, Report, Slides & tag v1.0.", CORAL_LIGHT),
         ],
-        default_size=8.4,
+        default_size=8.3,
         default_color=TEXT_ON_DARK,
-        space_after_pt=6.0,
-        line_spacing=1.16,
+        space_after_pt=5.5,
+        line_spacing=1.15,
     )
 
     set_notes(
         slide,
-        "Slide 12 tracks our Sprint 2 execution across Iterations 5 and 6 using a native burndown chart of our 40 planned story points. "
-        "By parallelizing Wave 2 and Wave 3 against the frozen Wave 1 contract, we reached zero remaining development points two days ahead of today's review, "
-        "leaving clean buffer for verification, report packaging, and rehearsal across 16+ tagged commits by student ID 522H0032."
+        "Slide 12 tracks our burndown in exact parity with TeamA1_RAD_Team_Workbook.xlsx: Sprint 2 burned 64 estimated hours across 12 tasks "
+        "(21 story points: US-02, US-03, US-05, US-08, US-09) cleanly down to zero ahead of review, building on Sprint 1's 40 hours and 18 story points. "
+        "All 28 pytest assertions and 17+ commits by student ID 522H0032 are verified on tag v1.0."
     )
 
 

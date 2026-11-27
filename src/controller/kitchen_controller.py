@@ -45,9 +45,22 @@ def _mask_customer_name(name: str) -> str:
     return f"{parts[0][0]}*** {parts[-1][0]}***"
 
 
-def _waiting_minutes(created_at: datetime, now: Optional[datetime] = None) -> float:
+def _order_display_minutes(order: Order, now: Optional[datetime] = None) -> float:
+    """Compute status-aware elapsed/resolution duration (prevents runaway timers on historical terminal orders)."""
     ref = now or datetime.now()
-    minutes = (ref - created_at).total_seconds() / 60.0
+    if order.order_status == OrderStatusEnum.PENDING_KITCHEN:
+        minutes = (ref - order.created_at).total_seconds() / 60.0
+    elif order.order_status in {OrderStatusEnum.PREPARING, OrderStatusEnum.READY_FOR_PICKUP}:
+        start = order.confirmed_at or order.created_at
+        minutes = (ref - start).total_seconds() / 60.0
+    elif order.order_status == OrderStatusEnum.DELIVERED and order.delivered_at is not None:
+        minutes = (order.delivered_at - order.created_at).total_seconds() / 60.0
+    elif order.order_status == OrderStatusEnum.REJECTED and order.rejected_at is not None:
+        minutes = (order.rejected_at - order.created_at).total_seconds() / 60.0
+    elif order.confirmed_at is not None:
+        minutes = (order.confirmed_at - order.created_at).total_seconds() / 60.0
+    else:
+        minutes = 0.0
     return round(max(0.0, minutes), 2)
 
 
@@ -77,7 +90,7 @@ class KitchenController:
             item_count=item_count,
             final_total=order.final_total,
             created_at=order.created_at,
-            waiting_minutes=_waiting_minutes(order.created_at, ref),
+            waiting_minutes=_order_display_minutes(order, ref),
             sla_alert=order.is_sla_alert_triggered(ref),
             rejection_reason=order.rejection_reason,
             is_archived=order.is_archived,
@@ -117,7 +130,7 @@ class KitchenController:
             payment_status=order.payment_status,
             preparation_lines=[line.get_preparation_summary() for line in order.order_lines],
             created_at=order.created_at,
-            waiting_minutes=_waiting_minutes(order.created_at, now),
+            waiting_minutes=_order_display_minutes(order, now),
             sla_alert=order.is_sla_alert_triggered(now),
             rejection_reason=order.rejection_reason,
         )

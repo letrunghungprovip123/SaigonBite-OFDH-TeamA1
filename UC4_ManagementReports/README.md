@@ -2,4 +2,4 @@
 
 - **Candidate Use Case**: #16 — Group (d): Management Reporting
 - **Primary Actor**: Manager
-- **Artifacts in this folder**: UC4 Modified Sequence Diagram (`.puml`/`.png`), Figma UI exports & SSD-to-UI mapping, UC4 test evidence (including NFR-02 50,000-order benchmark & NFR-05 VND 0.00 reconciliation proof).
+- **Artifacts in this folder**: `UC4_ModifiedSequence.puml` & `UC4_ModifiedSequence.png` (shared Figma UI exports/mapping live in `../docs/ui_figma/`, and NFR-02/NFR-05 test evidence in `../docs/test_evidence/`).

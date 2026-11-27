@@ -2,4 +2,4 @@
 
 - **Candidate Use Case**: #7 — Group (b): Kitchen Fulfilment
 - **Primary Actor**: Kitchen Staff
-- **Artifacts in this folder**: UC3 Modified Sequence Diagram (`.puml`/`.png`), Figma UI exports & SSD-to-UI mapping, UC3 test evidence (including NFR-03 atomic transaction & NFR-04 PII masking proof).
+- **Artifacts in this folder**: `UC3_ModifiedSequence.puml` & `UC3_ModifiedSequence.png` (shared Figma UI exports/mapping live in `../docs/ui_figma/`, and NFR-03/NFR-04 test evidence in `../docs/test_evidence/`).

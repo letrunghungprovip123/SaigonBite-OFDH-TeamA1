@@ -67,7 +67,7 @@ else criteria valid
 end
 
 == 3. Export Report (CSV BOM or ReportLab A4 PDF) ==
-Manager -> View : exportReport(report_id, format=CSV|PDF)
+Manager -> View : exportUC4Report(format=CSV|PDF)
 View -> API : GET /api/uc4/reports/{report_id}/export?format={CSV|PDF}
 API -> Ctrl : export_report(report_id, fmt)
 opt report_id not in _report_cache (restart-resilient rebuild)

@@ -296,12 +296,11 @@ class KitchenDAO:
     def archive_order_record(
         self, order_id: int, conn: sqlite3.Connection
     ) -> bool:
-        """Archive a terminal order so it leaves the active shift view while preserving history."""
+        """Soft-archive a terminal order (is_archived=1) while preserving terminal order_status for UC4."""
         cur = conn.execute(
             """
             UPDATE orders
-            SET is_archived = 1,
-                order_status = 'Archived'
+            SET is_archived = 1
             WHERE order_id = ?;
             """,
             (order_id,),

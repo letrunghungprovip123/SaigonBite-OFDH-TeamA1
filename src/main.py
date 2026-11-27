@@ -14,13 +14,14 @@ Wires:
 
 from __future__ import annotations
 
+import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.uc1_routes import catalog_router, router as uc1_router
@@ -60,6 +61,20 @@ def create_app(db: Optional[DatabaseManager] = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @application.exception_handler(sqlite3.Error)
+    async def sqlite_exception_handler(
+        request: Request, exc: sqlite3.Error
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=500,
+            content={
+                "detail": {
+                    "error_code": "DATABASE_ERROR",
+                    "message": "A database constraint or transaction error occurred.",
+                }
+            },
+        )
 
     # Mount UC1–UC4 & Catalogue API routers
     application.include_router(catalog_router)

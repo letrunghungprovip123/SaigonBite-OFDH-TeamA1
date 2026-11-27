@@ -1,5 +1,5 @@
 """
-Capture high-resolution live application screenshots (1440x900) for Part 3 Report & Slides.
+Capture clean, unclipped live application screenshots (1440x900 @2x) for Part 3 Report & Slides.
 Author: Le Trung Hung (522H0032) — Team A1
 """
 
@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import urllib.request
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Page, sync_playwright
 
 CHROME_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 BASE_URL = "http://127.0.0.1:8000"
@@ -18,6 +18,18 @@ def reset_demo_db() -> None:
     req = urllib.request.Request(f"{BASE_URL}/api/demo/reset", method="POST")
     with urllib.request.urlopen(req, timeout=10) as resp:
         assert resp.status == 200
+
+
+def prepare_clean_viewport(page: Page) -> None:
+    """Clear lingering toast overlays and scroll to top of page before capture."""
+    page.evaluate(
+        """() => {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            const tc = document.getElementById('toast-container');
+            if (tc) tc.innerHTML = '';
+        }"""
+    )
+    page.wait_for_timeout(150)
 
 
 def main() -> None:
@@ -32,11 +44,10 @@ def main() -> None:
         )
         page = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
 
-        # 1. UC1 Consumer Culinary (Foreign Tourist + Quotation + CartoDB Map)
+        # 1. UC1 Consumer Culinary (Hero HCMC CartoDB Map + Stepper + Foreign Tourist Quote & Voucher)
         page.goto(BASE_URL, wait_until="networkidle")
         page.wait_for_selector("#uc1-menu-grid > *", timeout=10000)
         page.click("#btn-cust-tourist")
-        # Ensure at least 1 item in cart (click first Add button if cart empty)
         if page.locator("#uc1-cart-items button").count() == 0:
             first_add = page.locator("#uc1-menu-grid button:not([disabled])").first
             if first_add.count() > 0:
@@ -46,34 +57,64 @@ def main() -> None:
         page.fill("#uc1-voucher-input", "SAIGON10")
         page.click("#btn-apply-voucher")
         page.wait_for_selector("#uc1-q-voucher-row:not(.hidden)", timeout=10000)
-        page.wait_for_timeout(1200)  # Let Leaflet tiles settle
+        page.wait_for_timeout(1600)  # Let Leaflet OpenStreetMap tiles & radius settle
+        prepare_clean_viewport(page)
         page.screenshot(path=str(OUT_DIR / "01_live_uc1_consumer_order.png"), full_page=False)
 
-        # 2. UC2 Admin Hubs & Segmented Load Meter
+        # 2. UC2 Admin Hubs & 20-Slot Segmented Load Meter
         page.click('button[data-tab="uc2"]')
         page.wait_for_selector("#uc2-hubs-grid > *", timeout=10000)
         page.wait_for_timeout(500)
+        prepare_clean_viewport(page)
         page.screenshot(path=str(OUT_DIR / "02_live_uc2_admin_hubs.png"), full_page=False)
 
-        # 3. UC3 Obsidian Dark KDS + Order #1006 (SLA Alert + Masked PII)
+        # 3. UC3 Obsidian Dark KDS + Order #1006 (SLA Alert + Masked PII + Above-Fold Confirm/Reject)
         page.click('button[data-tab="uc3"]')
         page.wait_for_selector("#uc3-queue-list > *", timeout=10000)
         page.locator("#uc3-queue-list > *").first.click()
         page.wait_for_selector("#uc3-inspector-body:not(.hidden)", timeout=10000)
-        page.wait_for_timeout(600)
+        page.wait_for_timeout(500)
+        prepare_clean_viewport(page)
         page.screenshot(path=str(OUT_DIR / "03_live_uc3_dark_kds.png"), full_page=False)
 
-        # 4. UC4 Executive BI Reports + Chart.js + NFR Proof Strip
+        # 4. UC4 Executive BI Reports (switchTab auto-generates report — no duplicate generate click!)
         page.click('button[data-tab="uc4"]')
-        page.click("#btn-uc4-generate")
         page.wait_for_selector("#uc4-nfr-strip:not(.hidden)", timeout=10000)
-        page.wait_for_timeout(1200)  # Let Chart.js animations finish
+        page.wait_for_timeout(1200)  # Let Chart.js animations finish cleanly
+        prepare_clean_viewport(page)
         page.screenshot(path=str(OUT_DIR / "04_live_uc4_executive_bi.png"), full_page=False)
 
-        # 5. Swagger UI API Docs (/docs)
+        # 5. Swagger UI API Docs (/docs) — collapse tags to showcase all 6 route groups in one clean frame
         page.goto(f"{BASE_URL}/docs", wait_until="networkidle")
         page.wait_for_selector(".opblock-tag", timeout=10000)
-        page.wait_for_timeout(600)
+        page.wait_for_timeout(500)
+        page.evaluate(
+            """() => {
+                // Keep UC3 expanded and compact margins so Reference, UC1-UC4, and System all fit cleanly
+                const info = document.querySelector('.swagger-ui .info');
+                if (info) info.style.margin = '10px 0';
+                const scheme = document.querySelector('.swagger-ui .scheme-container');
+                if (scheme) scheme.style.padding = '8px 0';
+                document.querySelectorAll('.swagger-ui .opblock').forEach((el) => {
+                    el.style.marginBottom = '4px';
+                });
+                const tags = Array.from(document.querySelectorAll('.opblock-tag-section'));
+                tags.forEach((sec) => {
+                    const isOpen = sec.classList.contains('is-open');
+                    const hdr = sec.querySelector('.opblock-tag');
+                    const text = hdr ? hdr.textContent : '';
+                    if (isOpen && !text.includes('UC3')) {
+                        hdr.click();
+                    }
+                    if (hdr) {
+                        hdr.style.padding = '6px 12px 6px 8px';
+                        hdr.style.marginBottom = '3px';
+                    }
+                });
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }"""
+        )
+        page.wait_for_timeout(400)
         page.screenshot(path=str(OUT_DIR / "05_live_swagger_api_docs.png"), full_page=False)
 
         browser.close()

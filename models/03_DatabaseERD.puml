@@ -2,12 +2,12 @@
 title Figure 4.3 — Relational Database Entity-Relationship Diagram (11 Tables)\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
 
 skinparam shadowing false
-skinparam linetype ortho
+skinparam linetype polyline
 skinparam defaultFontName "Helvetica"
 skinparam defaultFontSize 10
 skinparam roundcorner 6
-skinparam nodesep 55
-skinparam ranksep 55
+skinparam nodesep 70
+skinparam ranksep 65
 
 skinparam entity {
     BackgroundColor #FFFFFF

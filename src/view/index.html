@@ -64,38 +64,38 @@
   <!-- TOP WORKSPACE SWITCHER & NAVIGATION BAR                                -->
   <!-- ====================================================================== -->
   <header class="topbar bg-[#0F172A] text-white sticky top-0 z-40 shadow-lg border-b border-slate-800/90">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-5">
+      <div class="flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5 py-2.5">
 
         <!-- Brand Mark & Team Badge -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E54826] to-[#C93818] flex items-center justify-center shadow-md shadow-[#E54826]/30 shrink-0">
-            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E54826] to-[#C93818] flex items-center justify-center shadow-md shadow-[#E54826]/30 shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.97 0-9 3.582-9 8 0 2.02.84 3.86 2.22 5.27L4 21l4.94-1.39C9.91 19.86 10.94 20 12 20c4.97 0 9-3.582 9-8s-4.03-9-9-9z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 11.5h7M9.5 14.5h5" />
             </svg>
           </div>
           <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-display font-extrabold tracking-tight text-base sm:text-lg text-white">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-display font-extrabold tracking-tight text-sm sm:text-base text-white whitespace-nowrap">
                 SAIGONBITE <span class="text-[#E54826]">CULINARY OS</span>
               </span>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-teal-300 border border-teal-500/30 tabular-nums">
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-teal-300 border border-teal-500/30 tabular-nums whitespace-nowrap">
                 Team A1 • 522H0032
               </span>
-              <span id="persona-pill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E54826]/15 text-[#FF9B85] border border-[#E54826]/30">
+              <span id="persona-pill" class="hidden 2xl:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E54826]/15 text-[#FF9B85] border border-[#E54826]/30 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                 <span id="persona-pill-label">Consumer Culinary</span>
               </span>
             </div>
-            <p class="text-[11px] text-slate-400 leading-tight" data-i18n="brand_subtitle">
+            <p class="text-[10.5px] text-slate-400 leading-tight whitespace-nowrap" data-i18n="brand_subtitle">
               Ho Chi Minh City Cloud-Kitchen Delivery Hub Platform
             </p>
           </div>
         </div>
 
         <!-- Multi-Persona Workspace Switcher Tabs (UC1 - UC4) -->
-        <nav class="flex items-center gap-1 bg-slate-900/95 p-1 rounded-xl border border-slate-700/70 overflow-x-auto max-w-full" role="tablist" aria-label="Use Case Views">
+        <nav class="flex items-center gap-1 bg-slate-900/95 p-1 rounded-xl border border-slate-700/70 overflow-x-auto max-w-full shrink-0" role="tablist" aria-label="Use Case Views">
           <button type="button" data-tab="uc1" class="nav-tab active" role="tab" aria-selected="true">
             <span class="tab-uc">UC1</span>
             <span class="tab-label" data-i18n="tab_uc1">Customer Order</span>
@@ -115,16 +115,16 @@
         </nav>
 
         <!-- Right Controls: Language Toggle, Swagger Link, Reset Demo DB -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 shrink-0">
           <!-- Language Toggle (VI / EN) -->
           <div class="inline-flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700" title="Switch language (VI / EN)">
-            <button type="button" id="lang-vi" class="lang-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">VI</button>
-            <button type="button" id="lang-en" class="lang-btn active px-2.5 py-1 rounded-md text-xs font-semibold transition">EN</button>
+            <button type="button" id="lang-vi" class="lang-btn px-2 py-1 rounded-md text-[11px] font-semibold transition">VI</button>
+            <button type="button" id="lang-en" class="lang-btn active px-2 py-1 rounded-md text-[11px] font-semibold transition">EN</button>
           </div>
 
           <!-- Swagger API Link -->
           <a href="/docs" target="_blank" rel="noopener noreferrer"
-             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+             class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition whitespace-nowrap">
             <svg class="w-3.5 h-3.5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
@@ -133,7 +133,7 @@
 
           <!-- Reset Demo DB -->
           <button type="button" id="btn-reset-demo"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#E54826]/15 hover:bg-[#E54826] text-[#FF9B85] hover:text-white border border-[#E54826]/40 transition">
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#E54826]/15 hover:bg-[#E54826] text-[#FF9B85] hover:text-white border border-[#E54826]/40 transition whitespace-nowrap">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -157,7 +157,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-[#E54826]/12 text-[#E54826] border border-[#E54826]/20">UC1 • Consumer Culinary</span>
+            <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-[#E54826]/[0.12] text-[#E54826] border border-[#E54826]/20">UC1 • Consumer Culinary</span>
             <span class="text-xs font-mono text-[#78716C]">OrderPlacementForm</span>
           </div>
           <h1 class="font-display text-2xl sm:text-[26px] font-extrabold text-[#1C1917] tracking-tight mt-1" data-i18n="uc1_title">
@@ -255,7 +255,7 @@
             </div>
           </div>
 
-          <!-- 2. Hub Selector & Interactive HCMC CartoDB Voyager Map -->
+          <!-- 2. Hub Selector & Interactive HCMC OpenStreetMap -->
           <div class="card consumer-card p-5">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
               <h2 class="section-heading font-display" data-i18n="uc1_hub_map_heading">2. Cloud-Kitchen Hub &amp; HCMC Delivery Map</h2>
@@ -297,7 +297,7 @@
               </div>
             </div>
 
-            <!-- Leaflet CartoDB Voyager Map Wrapper + Floating Distance Badge -->
+            <!-- Leaflet OpenStreetMap Wrapper + Floating Distance Badge -->
             <div class="relative rounded-2xl border border-[#ECE7DF] overflow-hidden shadow-sm">
               <div id="uc1-map" class="w-full h-[310px] z-10 relative"></div>
               <div id="uc1-map-floating-badge" class="map-floating-badge is-eligible tabular-nums">
@@ -342,7 +342,7 @@
         </div>
 
         <!-- RIGHT 5 COLS: Sticky 3-Step SSD Stepper + Quotation & Checkout Panel -->
-        <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+        <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-[84px]">
 
           <!-- 3-Step SSD Visual Stepper -->
           <div id="uc1-ssd-stepper" class="ssd-stepper" aria-label="SSD Checkout Steps">
@@ -350,7 +350,7 @@
               <span class="ssd-step-num tabular-nums">1</span>
               <div class="min-w-0">
                 <span class="ssd-step-title" data-i18n="step1_title">Quote &amp; Distance</span>
-                <span class="ssd-step-sub">Haversine + Fee</span>
+                <span class="ssd-step-sub" data-i18n="step1_sub">Haversine + Fee</span>
               </div>
             </div>
             <div class="ssd-connector"></div>
@@ -358,7 +358,7 @@
               <span class="ssd-step-num tabular-nums">2</span>
               <div class="min-w-0">
                 <span class="ssd-step-title" data-i18n="step2_title">Voucher</span>
-                <span class="ssd-step-sub">Promo / Quiet</span>
+                <span class="ssd-step-sub" data-i18n="step2_sub">Promo / Quiet</span>
               </div>
             </div>
             <div class="ssd-connector"></div>
@@ -366,7 +366,7 @@
               <span class="ssd-step-num tabular-nums">3</span>
               <div class="min-w-0">
                 <span class="ssd-step-title" data-i18n="step3_title">Payment &amp; Lock</span>
-                <span class="ssd-step-sub">COD / Gateway</span>
+                <span class="ssd-step-sub" data-i18n="step3_sub">COD / Gateway</span>
               </div>
             </div>
           </div>
@@ -458,6 +458,7 @@
                   <button type="button" class="voucher-pill voucher-pill-warn" data-code="OLD2025">OLD2025 <span class="opacity-70">(Expired)</span></button>
                   <button type="button" class="voucher-pill voucher-pill-warn" data-code="ARCHIVED50">ARCHIVED50 <span class="opacity-70">(Archived)</span></button>
                 </div>
+                <p id="uc1-voucher-error" class="hidden text-xs font-medium text-[#E11D48] bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 mt-2"></p>
               </div>
 
               <!-- Step 3: Payment & Submit Order -->
@@ -555,8 +556,8 @@
             <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-blue-50 text-[#2563EB] border border-blue-200">UC2 • Executive Bento Ops</span>
             <span class="text-xs font-mono text-[#64748B]">HubManagementForm</span>
           </div>
-          <h1 class="font-display text-2xl sm:text-[26px] font-extrabold text-[#0F172A] tracking-tight mt-1">Manage Hubs &amp; Kitchen Capacity</h1>
-          <p class="text-sm text-[#64748B] mt-0.5">Configure HCMC cloud-kitchen hubs, live segmented capacity meters (30% Quiet / 80% Busy), lifecycle controls, and audit trail.</p>
+          <h1 class="font-display text-2xl sm:text-[26px] font-extrabold text-[#0F172A] tracking-tight mt-1" data-i18n="uc2_title">Manage Hubs &amp; Kitchen Capacity</h1>
+          <p class="text-sm text-[#64748B] mt-0.5" data-i18n="uc2_subtitle">Configure HCMC cloud-kitchen hubs, live segmented capacity meters (30% Quiet / 80% Busy), lifecycle controls, and audit trail.</p>
         </div>
 
         <!-- Status Filter Pills -->
@@ -607,7 +608,7 @@
         </div>
 
         <!-- RIGHT 4 COLS: Create / Edit Hub Form Panel -->
-        <div class="lg:col-span-4 lg:sticky lg:top-20">
+        <div class="lg:col-span-4 lg:sticky lg:top-[84px]">
           <div class="card bento-card p-5">
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
               <div>
@@ -697,8 +698,8 @@
             <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-500/15 text-[#38BDF8] border border-sky-400/30">UC3 • Obsidian Dark KDS</span>
             <span class="text-xs font-mono text-slate-400">KitchenOrderQueueForm</span>
           </div>
-          <h1 class="font-display text-2xl sm:text-[26px] font-extrabold text-white tracking-tight mt-1">Kitchen Order Queue &amp; Atomic Confirmation</h1>
-          <p class="text-sm text-slate-400 mt-0.5">High-contrast KDS display • Strict NFR-04 PII masking • Atomic confirm/load increment (NFR-03) • A-06 5-min SLA alert.</p>
+          <h1 class="font-display text-2xl sm:text-[26px] font-extrabold text-white tracking-tight mt-1" data-i18n="uc3_title">Kitchen Order Queue &amp; Atomic Confirmation</h1>
+          <p class="text-sm text-slate-400 mt-0.5" data-i18n="uc3_subtitle">High-contrast KDS display • Strict NFR-04 PII masking • Atomic confirm/load increment (NFR-03) • A-06 5-min SLA alert.</p>
         </div>
 
         <!-- Hub Selector + Live Load Badge + Refresh -->
@@ -744,13 +745,13 @@
         </div>
 
         <!-- RIGHT 6 COLS: Masked Order Detail Inspector -->
-        <div class="lg:col-span-6 lg:sticky lg:top-20">
+        <div class="lg:col-span-6 lg:sticky lg:top-[84px]">
           <div class="kds-panel overflow-hidden">
             <!-- Inspector Header with Frosted Indigo NFR-04 Shield -->
-            <div class="px-5 py-4 bg-[#0F172A] border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="px-5 py-3 bg-[#0F172A] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
               <div>
-                <h2 class="font-display text-base font-bold text-white">Order Preparation Inspector</h2>
-                <p class="text-xs text-slate-400">Select a ticket from the queue to inspect masked details and act.</p>
+                <h2 class="font-display text-base font-bold text-white" data-i18n="uc3_inspector_title">Order Preparation Inspector</h2>
+                <p class="text-xs text-slate-400" data-i18n="uc3_inspector_sub">Select a ticket from the queue to inspect masked details and act.</p>
               </div>
               <span class="kds-pii-shield">
                 <svg class="w-4 h-4 text-[#818CF8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -768,70 +769,70 @@
             </div>
 
             <!-- Populated Inspector Body -->
-            <div id="uc3-inspector-body" class="hidden p-5 space-y-4">
+            <div id="uc3-inspector-body" class="hidden p-4 space-y-3">
               <!-- Top Status & SLA Row -->
-              <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-800">
-                <div class="flex items-center gap-3 flex-wrap">
-                  <span id="uc3-det-id" class="font-mono text-[24px] leading-none font-bold tabular-nums text-white">#----</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span id="uc3-det-id" class="font-mono text-[22px] leading-none font-bold tabular-nums text-white">#----</span>
                   <span id="uc3-det-status" class="status-badge">PendingKitchen</span>
                   <span id="uc3-det-cust-type" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700">LOCAL</span>
                 </div>
-                <span id="uc3-det-wait" class="kds-sla-chip kds-sla-normal font-mono tabular-nums">⏱ Wait: 0.0 min</span>
+                <span id="uc3-det-wait" class="kds-sla-chip kds-sla-normal font-mono tabular-nums">⏱ 0.0 min</span>
               </div>
 
               <!-- SLA Alert Banner (Assumption A-06) -->
-              <div id="uc3-det-sla-banner" class="hidden rounded-xl bg-amber-500/15 border border-amber-400/60 p-3.5 flex items-center justify-between gap-2">
+              <div id="uc3-det-sla-banner" class="hidden rounded-xl bg-amber-500/15 border border-amber-400/60 px-3.5 py-2 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                   <span class="sla-pulse-dot bg-[#FB7185]"></span>
                   <div>
                     <p class="text-xs font-bold text-[#F59E0B] tracking-wide">SLA &gt; 5m • ALERT ONLY (NO AUTO-REJECT)</p>
-                    <p class="text-[11px] text-amber-200/90 mt-0.5">Assumption A-06: Kitchen Staff retains manual confirm/reject authority.</p>
+                    <p class="text-[11px] text-amber-200/90">Assumption A-06: Kitchen Staff retains manual confirm/reject authority.</p>
                   </div>
                 </div>
               </div>
 
               <!-- Masked PII Grid (Frosted Indigo Shield) -->
               <div class="kds-pii-box">
-                <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#C7D2FE]">Masked Customer Summary (Zero Raw PII)</span>
-                  <span class="text-[10px] font-mono font-bold text-[#A5B4FC] bg-[#1E1B4B]/70 px-2.5 py-0.5 rounded-full border border-[#818CF8]/40">NFR-04 PII MASKED</span>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#C7D2FE]">Masked Customer Summary (Zero Raw PII)</span>
+                  <span class="text-[10px] font-mono font-bold text-[#A5B4FC] bg-[#1E1B4B]/70 px-2 py-0.5 rounded-full border border-[#818CF8]/40">NFR-04 PII MASKED</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   <div>
-                    <span class="text-indigo-200/70 block text-[11px]">Masked Name</span>
+                    <span class="text-indigo-200/70 block text-[10.5px]">Masked Name</span>
                     <span id="uc3-det-name" class="font-mono font-semibold text-white">---</span>
                   </div>
                   <div>
-                    <span id="uc3-det-contact-label" class="text-indigo-200/70 block text-[11px]">Masked Contact</span>
+                    <span id="uc3-det-contact-label" class="text-indigo-200/70 block text-[10.5px]">Masked Contact</span>
                     <span id="uc3-det-contact" class="font-mono font-semibold tabular-nums text-white">---</span>
                   </div>
-                  <div class="sm:col-span-2">
-                    <span class="text-indigo-200/70 block text-[11px]">Masked Location (District / Area Only)</span>
+                  <div>
+                    <span class="text-indigo-200/70 block text-[10.5px]">Masked Location</span>
                     <span id="uc3-det-location" class="font-mono font-semibold text-white">---</span>
                   </div>
                 </div>
               </div>
 
               <!-- Payment Info -->
-              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#0B1120] border border-slate-800 text-xs text-slate-300">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#0B1120] border border-slate-800 text-xs text-slate-300">
                 <span>Payment Method: <strong id="uc3-det-pay-method" class="font-mono text-white">COD</strong></span>
                 <span>Payment Status: <strong id="uc3-det-pay-status" class="font-mono text-[#38BDF8]">Pending</strong></span>
               </div>
 
               <!-- Preparation Lines -->
               <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kitchen Preparation Ticket</h3>
-                <ul id="uc3-det-lines" class="space-y-2"></ul>
+                <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="uc3_prep_ticket">Kitchen Preparation Ticket</h3>
+                <ul id="uc3-det-lines" class="space-y-1.5 max-h-[140px] overflow-y-auto pr-1"></ul>
               </div>
 
               <!-- Rejection Reason Display (if Rejected) -->
-              <div id="uc3-det-reject-info" class="hidden rounded-xl bg-rose-500/15 border border-rose-400/50 p-3 text-xs text-rose-200">
+              <div id="uc3-det-reject-info" class="hidden rounded-xl bg-rose-500/15 border border-rose-400/50 p-2.5 text-xs text-rose-200">
                 <span class="font-bold text-rose-300">Rejection Reason:</span> <span id="uc3-det-reject-text"></span>
               </div>
 
               <!-- ACTION PANEL: PendingKitchen (Large >= 52px Touch-Friendly Buttons) -->
-              <div id="uc3-actions-pending" class="hidden pt-4 border-t border-slate-800 space-y-3.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div id="uc3-actions-pending" class="hidden pt-3 border-t border-slate-800 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button type="button" id="btn-uc3-confirm" class="kds-btn-confirm justify-center text-sm font-display">
                     ✓ Confirm Order (Atomic)
                   </button>
@@ -841,7 +842,7 @@
                 </div>
 
                 <!-- Reject Box -->
-                <div class="p-3.5 rounded-xl bg-[#0B1120] border border-rose-500/35 space-y-2.5">
+                <div class="p-3 rounded-xl bg-[#0B1120] border border-rose-500/35 space-y-2">
                   <label class="text-xs font-bold text-rose-300 block">Reject Order (Requires Mandatory Reason)</label>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <select id="uc3-reject-preset" class="kds-input text-xs">
@@ -860,8 +861,8 @@
               </div>
 
               <!-- ACTION PANEL: Preparing (Fulfilment Simulator Bar) -->
-              <div id="uc3-actions-preparing" class="hidden pt-4 border-t border-slate-800">
-                <div class="p-4 rounded-xl bg-indigo-500/12 border border-indigo-400/35 space-y-3">
+              <div id="uc3-actions-preparing" class="hidden pt-3 border-t border-slate-800">
+                <div class="p-3.5 rounded-xl bg-indigo-500/[0.12] border border-indigo-400/35 space-y-2.5">
                   <div>
                     <h4 class="text-xs font-bold text-indigo-200 uppercase tracking-wider">Fulfilment Simulator Bar (DR-05 Live E2E Loop)</h4>
                     <p class="text-[11px] text-slate-300 mt-0.5">Complete delivery to decrement active hub load and feed verified sales into UC4 Management Reports.</p>
@@ -900,17 +901,17 @@
             <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-slate-200 text-[#0F172A]">UC4 • Executive Bento BI</span>
             <span class="text-xs font-mono text-[#64748B]">ReportDashboardForm</span>
           </div>
-          <h1 class="font-display text-2xl sm:text-[26px] font-extrabold text-[#0F172A] tracking-tight mt-1">Executive Management Reports &amp; Analytics</h1>
-          <p class="text-sm text-[#64748B] mt-0.5">Exact Decimal reconciliation (NFR-05), sub-3s aggregation (NFR-02), hub workload breakdown, and CSV/PDF export.</p>
+          <h1 class="font-display text-2xl sm:text-[26px] font-extrabold text-[#0F172A] tracking-tight mt-1" data-i18n="uc4_title">Executive Management Reports &amp; Analytics</h1>
+          <p class="text-sm text-[#64748B] mt-0.5" data-i18n="uc4_subtitle">Exact Decimal reconciliation (NFR-05), sub-3s aggregation (NFR-02), hub workload breakdown, and CSV/PDF export.</p>
         </div>
 
         <!-- Export Buttons -->
         <div class="flex items-center gap-2">
           <button type="button" id="btn-uc4-export-csv" disabled class="btn-outline py-2 px-3.5 text-xs disabled:opacity-40 disabled:cursor-not-allowed">
-            ⬇ Export CSV
+            <span data-i18n="btn_export_csv">⬇ Export CSV</span>
           </button>
           <button type="button" id="btn-uc4-export-pdf" disabled class="btn-navy py-2 px-3.5 text-xs disabled:opacity-40 disabled:cursor-not-allowed">
-            ⬇ Export PDF
+            <span data-i18n="btn_export_pdf">⬇ Export PDF</span>
           </button>
         </div>
       </div>
@@ -919,24 +920,24 @@
       <div class="card bento-card p-5 mb-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
           <div class="lg:col-span-3">
-            <label class="field-label">Report Type</label>
+            <label class="field-label" data-i18n="lbl_report_type">Report Type</label>
             <select id="uc4-report-type" class="field-input text-sm"></select>
           </div>
           <div class="lg:col-span-2">
-            <label class="field-label">Start Date</label>
+            <label class="field-label" data-i18n="lbl_start_date">Start Date</label>
             <input type="date" id="uc4-start-date" class="field-input font-mono tabular-nums text-sm" value="2026-11-01" />
           </div>
           <div class="lg:col-span-2">
-            <label class="field-label">End Date</label>
-            <input type="date" id="uc4-end-date" class="field-input font-mono tabular-nums text-sm" value="2026-11-27" />
+            <label class="field-label" data-i18n="lbl_end_date">End Date</label>
+            <input type="date" id="uc4-end-date" class="field-input font-mono tabular-nums text-sm" value="" />
           </div>
           <div class="lg:col-span-3">
-            <label class="field-label">Hub Filter (Includes Archived)</label>
+            <label class="field-label" data-i18n="lbl_hub_filter">Hub Filter (Includes Archived)</label>
             <select id="uc4-hub-filter" class="field-input text-sm"></select>
           </div>
           <div class="lg:col-span-2">
             <button type="button" id="btn-uc4-generate" class="btn-ops w-full justify-center py-2.5 text-sm font-display">
-              Generate Report
+              <span data-i18n="btn_generate_report">Generate Report</span>
             </button>
           </div>
         </div>
@@ -945,7 +946,7 @@
         <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
           <span class="text-[#64748B] font-semibold uppercase text-[11px]">Quick Presets:</span>
           <button type="button" id="btn-uc4-preset-nov" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0F172A] font-medium transition tabular-nums">
-            Nov 2026 Active Period (2026-11-01 → 2026-11-27)
+            Nov 2026 Active Period (2026-11-01 → Today)
           </button>
           <button type="button" id="btn-uc4-preset-empty" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium transition tabular-nums">
             Demo EmptyDataset (2025-01-01 → 2025-01-02)
@@ -1028,7 +1029,7 @@
             <h2 class="section-heading font-display text-sm">Net Sales by Cloud-Kitchen Hub (VND)</h2>
             <span class="text-[11px] text-[#64748B]">Delivered revenue per hub</span>
           </div>
-          <div class="h-[270px] relative">
+          <div class="h-[230px] relative">
             <canvas id="uc4-chart-sales"></canvas>
           </div>
         </div>
@@ -1038,7 +1039,7 @@
             <h2 class="section-heading font-display text-sm">Order Status Breakdown</h2>
             <span class="text-[11px] text-[#64748B]">All orders in period</span>
           </div>
-          <div class="h-[270px] relative flex items-center justify-center">
+          <div class="h-[230px] relative flex items-center justify-center">
             <canvas id="uc4-chart-status"></canvas>
           </div>
         </div>
@@ -1115,7 +1116,7 @@
   <!-- ====================================================================== -->
   <!-- REUSABLE ACTION MODAL (Suspend / Archive / Reset DB)                   -->
   <!-- ====================================================================== -->
-  <div id="app-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+  <div id="app-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden animate-modal">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 id="modal-title" class="font-display font-bold text-base text-[#0F172A]">Confirm Action</h3>

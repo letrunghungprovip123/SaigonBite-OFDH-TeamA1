@@ -47,7 +47,11 @@ class HubController:
             busy_threshold=hub.capacity.busy_threshold,
             active_orders_count=hub.capacity.active_orders_count,
             quiet_incentive_rate=hub.capacity.quiet_incentive_rate,
-            is_quiet_kitchen=hub.capacity.is_quiet_kitchen(),
+            is_quiet_kitchen=(
+                hub.operating_status == HubStatusEnum.ACTIVE
+                and not hub.is_archived
+                and hub.capacity.is_quiet_kitchen()
+            ),
             utilization_pct=round(hub.get_utilization_ratio() * 100.0, 2),
             distance_km=None,
             archive_reason=hub.archive_reason,

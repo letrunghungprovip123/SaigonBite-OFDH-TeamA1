@@ -715,7 +715,7 @@ def test_T14_uc3_reject_order_requires_reason_and_flags_refund(
 def test_T15_uc3_archive_terminal_order_removes_from_queue(
     client: TestClient, db: DatabaseManager
 ) -> None:
-    """UC3 Post-condition 5 (Part 2 Sec 2.2): Archiving terminal Rejected order #1010 removes it from the UC3 active queue while keeping its historical record intact in orders for UC4 reporting."""
+    """UC3 Post-condition 5 (Part 2 Sec 2.2): Archiving terminal Rejected order #1010 removes it from the UC3 active queue while preserving its terminal order_status and historical record intact for UC4 reporting."""
     queue_before = client.get("/api/uc3/hubs/2/queue").json()
     assert any(o["order_id"] == 1010 for o in queue_before)
 
@@ -723,7 +723,7 @@ def test_T15_uc3_archive_terminal_order_removes_from_queue(
     assert arch_resp.status_code == 200
     arch_data = arch_resp.json()
     assert arch_data["success"] is True
-    assert arch_data["order_status"] == "Archived"
+    assert arch_data["order_status"] == "Rejected"
 
     queue_after = client.get("/api/uc3/hubs/2/queue").json()
     assert all(o["order_id"] != 1010 for o in queue_after)
@@ -735,10 +735,27 @@ def test_T15_uc3_archive_terminal_order_removes_from_queue(
         ).fetchone()
         assert row is not None
         assert row["is_archived"] == 1
-        assert row["order_status"] == "Archived"
+        assert row["order_status"] == "Rejected"
         assert Decimal(str(row["final_total"])) == Decimal("145000.00")
     finally:
         conn.close()
+
+    # Cross-UC Regression Proof: UC4 rejected counts & delivered revenue remain intact after UC3 archive
+    arch_delivered = client.post("/api/uc3/orders/1001/archive")
+    assert arch_delivered.status_code == 200
+    rpt_resp = client.post(
+        "/api/uc4/reports",
+        json={
+            "report_type": "COMPREHENSIVE",
+            "start_date": "2026-11-01",
+            "end_date": date.today().isoformat(),
+        },
+    )
+    assert rpt_resp.status_code == 200
+    rpt = rpt_resp.json()
+    assert rpt["total_rejected_orders"] == 1
+    assert rpt["total_delivered_orders"] == 5
+    assert Decimal(str(rpt["net_sales_amount"])) == Decimal("785000.00")
 
 
 # ----------------------------------------------------------------------------

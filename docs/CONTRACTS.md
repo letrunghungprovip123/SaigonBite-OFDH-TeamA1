@@ -48,10 +48,10 @@
 | Method | Endpoint | SSD / Controller Mapping | Request → Response |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/uc1/quotations` | `OrderController.request_quotation(req)` | `QuoteRequestDTO` → `QuoteDTO` (persists `Quoted` draft if eligible; else returns `alternative_quiet_hubs`) |
-| `POST` | `/api/uc1/orders/{order_id}/voucher` | `OrderController.apply_voucher(order_id, code)` | `ApplyVoucherRequestDTO` → `QuoteDTO` |
+| `POST` | `/api/uc1/orders/{order_id}/voucher` | `OrderController.apply_voucher(order_id, voucher_code)` | `ApplyVoucherRequestDTO` → `QuoteDTO` |
 | `POST` | `/api/uc1/orders/{order_id}/submit` | `OrderController.submit_order(order_id, req)` | `SubmitOrderRequestDTO` → `OrderConfirmationDTO` |
 | `POST` | `/api/uc1/orders/{order_id}/retry-payment` | `OrderController.retry_online_payment(order_id, req)` | `RetryPaymentRequestDTO` → `OrderConfirmationDTO` (handles APPROVED / DECLINED / EXPIRED → `Cancelled`) |
-| `GET` | `/api/uc1/orders/pending-payment` | List `PendingPayment` orders for retry UI | `List[OrderConfirmationDTO]` |
+| `GET` | `/api/uc1/orders/pending-payment` | `OrderController.get_pending_payment_orders()` | `List[OrderConfirmationDTO]` |
 
 ### UC2 — Manage Hubs & Kitchen Capacity (`/api/uc2`)
 | Method | Endpoint | SSD / Controller Mapping | Request → Response |
@@ -61,8 +61,8 @@
 | `PUT` | `/api/uc2/hubs/{hub_id}` | `HubController.update_hub_capacity(hub_id, ...)` | `UpdateHubRequestDTO` → `HubResponseDTO` |
 | `POST` | `/api/uc2/hubs/{hub_id}/suspend` | `HubController.suspend_hub(hub_id, reason)` | `SuspendHubRequestDTO` → `HubResponseDTO` |
 | `POST` | `/api/uc2/hubs/{hub_id}/activate` | `HubController.activate_hub(hub_id)` | Empty → `HubResponseDTO` |
-| `POST` | `/api/uc2/hubs/{hub_id}/archive` | `HubController.archive_hub(hub_id, reason)` | `ArchiveHubRequestDTO` → `HubResponseDTO` |
-| `GET` | `/api/uc2/audit-logs` | Admin change trail | `List[AdminAuditLogDTO]` |
+| `POST` | `/api/uc2/hubs/{hub_id}/archive` | `HubController.archive_hub(hub_id, archive_reason)` | `ArchiveHubRequestDTO` → `HubResponseDTO` |
+| `GET` | `/api/uc2/audit-logs` | `HubController.get_audit_logs(limit)` | `List[AdminAuditLogDTO]` |
 
 ### UC3 — Confirm or Reject an Incoming Order (`/api/uc3`)
 | Method | Endpoint | SSD / Controller Mapping | Request → Response |
@@ -71,7 +71,7 @@
 | `GET` | `/api/uc3/orders/{order_id}/details` | `KitchenController.get_order_details(order_id)` | `KitchenOrderDetailDTO` (**strictly masked PII — NFR-04**) |
 | `POST` | `/api/uc3/orders/{order_id}/confirm` | `KitchenController.confirm_order(order_id)` | Empty → `OrderDecisionDTO` (**atomic transaction — NFR-03**) |
 | `POST` | `/api/uc3/orders/{order_id}/reject` | `KitchenController.reject_order(order_id, reason)` | `RejectOrderRequestDTO` → `OrderDecisionDTO` |
-| `POST` | `/api/uc3/orders/{order_id}/archive` | `KitchenController.archive_rejected_order(order_id)` | Empty → `OrderDecisionDTO` |
+| `POST` | `/api/uc3/orders/{order_id}/archive` | `KitchenController.archive_rejected_order(order_id)` | Sets `is_archived=1` (preserves terminal `order_status` for UC4) → `OrderDecisionDTO` |
 | `POST` | `/api/uc3/orders/{order_id}/simulate-sla` | Demo helper: age `created_at` by 6 min to trigger A-06 SLA alert without auto-rejecting | `KitchenOrderDTO` |
 | `POST` | `/api/uc3/orders/{order_id}/simulate-fulfilment?outcome=DELIVERED\|DELIVERY_FAILED` | Demo Fulfilment Simulator: advances `Preparing` → `Delivered`/`DeliveryFailed`, fires `decrement_load()` & updates Hub status | `OrderDecisionDTO` |
 
@@ -80,8 +80,8 @@
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/uc4/filters` | `ReportController.load_report_filters()` | `ReportFilterInitDTO` |
 | `POST` | `/api/uc4/reports` | `ReportController.generate_report(criteria)` | `ReportCriteriaDTO` → `ManagementReportDTO` (includes `reconciliation_delta == 0.00` & `query_latency_ms`) |
-| `GET` | `/api/uc4/reports/{report_id}/export?format=CSV\|PDF` | `ReportController.export_report(report_id, format)` | Streaming file download (`text/csv` or `application/pdf`) |
-| `GET` | `/api/uc4/audit-logs` | Persisted report execution logs | `List[ReportAuditLogDTO]` |
+| `GET` | `/api/uc4/reports/{report_id}/export?format=CSV\|PDF` | `ReportController.export_report(report_id, fmt)` | Streaming file download (`text/csv` or `application/pdf`) |
+| `GET` | `/api/uc4/audit-logs` | `ReportController.get_report_audit_logs(limit)` | `List[ReportAuditLogDTO]` |
 
 ---
 

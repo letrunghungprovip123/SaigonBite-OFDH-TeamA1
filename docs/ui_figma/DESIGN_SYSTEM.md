@@ -87,6 +87,6 @@ SaigonBite OFDH adapts its visual surface across three real-world operating envi
 | 3 | `DishCard` | `2:278` | UC1 | Virtual Brand accent tag, bilingual VI/EN name, VND price, `− 1 +` stepper / `Out of Stock` |
 | 4 | `SegmentedLoadMeter` | `2:287` | UC2 | 20-slot visual capacity bar with `30% Quiet` and `80% Busy` threshold markers |
 | 5 | `KDSTicketCard` | `2:313` | UC3 | Dark `#131C31` ticket with `#1006`, `SLA > 5m • ALERT ONLY`, `#FEF08A` allergen note, `>=52px` buttons |
-| 6 | `PIIShield` | `2:327` | UC3 | `NFR-04` indigo badge displaying masked phone (`0909***766`) & passport (`UK98***11`) |
+| 6 | `PIIShield` | `2:327` | UC3 | `NFR-04` indigo badge displaying masked phone (`090****766` live / `0909***766` mockup) & passport (`SG****23`) |
 | 7 | `KPICard` | `2:330` | UC4 | Bento metric card with accent stripe and `JetBrains Mono` `tabular-nums` value |
-| 8 | `AlertToast` | `2:334` | All | Unified validation banner for `DELIVERY_OUT_OF_RADIUS`, `HUB_BUSY`, `ACTIVE_ORDERS_EXIST`, `INVALID_DATE_RANGE` |
+| 8 | `AlertToast` | `2:334` | All | Unified validation banner for `OUT_OF_RADIUS`, `HUB_OVERLOADED`, `ACTIVE_ORDERS_EXIST`, `INVALID_DATE_RANGE` |

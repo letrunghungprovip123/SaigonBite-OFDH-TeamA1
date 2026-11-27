@@ -20,7 +20,7 @@ control OrderDAO as ODAO
 control VoucherDAO as VDAO
 control PaymentDAO as PDAO
 database "SQLite Database" as DB
-entity "PaymentGateway\n(Simulated)" as Gateway
+participant "Simulated Gateway\n(in OrderController)" as Gateway
 
 == Step 1: Request Quotation & Eligibility Check ==
 Customer -> View : selectHub(), pickItems(), setDeliveryCoords()
@@ -28,14 +28,14 @@ View -> API : POST /api/uc1/quotations (QuoteRequestDTO)
 API -> Ctrl : request_quotation(req)
 Ctrl -> ODAO : find_hub_by_id(req.hub_id)
 ODAO -> DB : SELECT h.*, kc.* FROM hubs h\nINNER JOIN kitchen_capacity kc ON kc.hub_id = h.hub_id\nWHERE h.hub_id = ?
-DB --> ODAO : Hub + KitchenCapacity row
+DB --> ODAO : Hub + KitchenCapacity row (or None -> HUB_NOT_FOUND)
 ODAO --> Ctrl : Hub
 
 Ctrl -> Hub : check_eligibility(delivery_lat, delivery_lng)
 Hub -> Hub : calculate_distance_km() [Haversine]\n& capacity.is_accepting_orders()
 Hub --> Ctrl : (eligible, distance_km, err_code)
 
-alt not eligible: OUT_OF_RADIUS / HUB_OVERLOADED / INACTIVE
+alt not eligible: HUB_NOT_FOUND / OUT_OF_RADIUS / HUB_OVERLOADED / INACTIVE
     Ctrl -> ODAO : find_alternative_quiet_hubs(lat, lng, exclude_hub_id)
     ODAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc\nWHERE h.is_archived = 0 AND h.operating_status = 'Active'\nAND h.hub_id != ?
     DB --> ODAO : active hub rows
@@ -46,7 +46,7 @@ else hub eligible
     Ctrl -> ODAO : get_menu_items_for_hub(hub_id, requested_ids)
     ODAO -> DB : SELECT mi.*, COALESCE(hma.is_available, 1)\nFROM menu_items mi LEFT JOIN hub_menu_availability hma\nON hma.menu_item_id = mi.menu_item_id AND hma.hub_id = ?
     DB --> ODAO : MenuItem availability map
-    ODAO --> Ctrl : menu_map
+    ODAO --> Ctrl : menu_map [guards ITEM_UNAVAILABLE_AT_HUB]
 
     Ctrl -> Order : add_order_line(OrderLine)
     Ctrl -> Order : calculate_quotation(distance_km, is_quiet_kitchen, incentive_rate)\n[ceil(>3km), 5% quiet discount, Decimal NFR-05]
@@ -66,7 +66,7 @@ end
 == Step 2: Optional Promotional Voucher (Max 1 — FR-05) ==
 opt Customer applies voucher code
     Customer -> View : applyUC1Voucher(code)
-    View -> API : POST /api/uc1/orders/{order_id}/voucher
+    View -> API : POST /api/uc1/orders/{order_id}/voucher (ApplyVoucherRequestDTO)
     API -> Ctrl : apply_voucher(order_id, voucher_code)
     Ctrl -> ODAO : find_order_by_id(order_id)
     ODAO -> DB : SELECT * FROM orders WHERE order_id = ?;\nSELECT * FROM order_lines WHERE order_id = ?
@@ -76,11 +76,16 @@ opt Customer applies voucher code
     DB --> VDAO : Voucher row
     Ctrl -> Order : apply_discount(voucher)
     Order -> Voucher : validate_eligibility(subtotal_amount)
-    Voucher --> Order : (True, None)
-    Order --> Ctrl : (True, None)
-    Ctrl -> ODAO : update_order_voucher(order)
-    ODAO -> DB : UPDATE orders SET voucher_code=?, voucher_discount=?,\ndiscount_amount=?, final_total=? WHERE order_id=?
-    Ctrl --> API : QuoteDTO (recalculated totals)
+    alt valid voucher & first applied
+        Voucher --> Order : (True, None)
+        Order --> Ctrl : (True, None)
+        Ctrl -> ODAO : update_order_voucher(order)
+        ODAO -> DB : UPDATE orders SET voucher_code=?, voucher_discount=?,\ndiscount_amount=?, final_total=? WHERE order_id=?
+        Ctrl --> API : QuoteDTO (eligible=True, recalculated totals)
+    else VOUCHER_EXPIRED / VOUCHER_ARCHIVED / BELOW_MIN / MAX_ONE_VOUCHER
+        Voucher --> Order : (False, err_code)
+        Ctrl --> API : QuoteDTO (eligible=False, preserves existing final_total)
+    end
     API --> View : 200 QuoteDTO
 end
 
@@ -144,11 +149,13 @@ end
 == Step 4: Optional 10-Minute Retry Payment / Timeout ==
 opt Customer retries PendingPayment order
     Customer -> View : retryPayment(order_id, channel)
-    View -> API : POST /api/uc1/orders/{order_id}/retry-payment
+    View -> API : POST /api/uc1/orders/{order_id}/retry-payment (RetryPaymentRequestDTO)
     API -> Ctrl : retry_online_payment(order_id, req)
+    Ctrl -> ODAO : find_order_by_id(order_id) & find_hub_by_id(hub_id)
+    Ctrl -> Order : validate_payment_channel(ONLINE, req.payment_channel)
     Ctrl -> PDAO : find_latest_by_order_id(order_id)
     PDAO -> DB : SELECT * FROM payment_transactions WHERE order_id=? ORDER BY transaction_id DESC LIMIT 1
-    Ctrl -> Gateway : authorize_retry() [or check retry_deadline expiry]
+    Ctrl -> Gateway : simulate_gateway_result [or check retry_deadline expiry]
     Ctrl -> DB : BEGIN IMMEDIATE
     Ctrl -> ODAO : update_order_submission(order, conn)\n[PendingKitchen | PendingPayment | Cancelled]
     Ctrl -> PDAO : update_transaction(tx, conn)

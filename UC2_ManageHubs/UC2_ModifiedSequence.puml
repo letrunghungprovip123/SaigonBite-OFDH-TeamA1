@@ -87,16 +87,21 @@ API --> View : 200 HubResponseDTO
 == 4. Suspend or Activate Hub (DR-04 Lifecycle & Audit) ==
 alt Suspend Hub: Active/Busy -> Inactive
     Admin -> View : promptSuspendHub(hub_id, reason)
-    View -> API : POST /api/uc2/hubs/{hub_id}/suspend
+    View -> API : POST /api/uc2/hubs/{hub_id}/suspend (SuspendHubRequestDTO)
     API -> Ctrl : suspend_hub(hub_id, reason)
     Ctrl -> DAO : find_hub_by_id(hub_id)
-    Ctrl -> Hub : suspend_hub(reason) [guards active_orders_count == 0]
-    Ctrl -> DAO : update_hub_status(hub, action='SUSPEND_HUB', audit_detail)
-    DAO -> DB : BEGIN IMMEDIATE
-    DAO -> DB : UPDATE hubs SET operating_status='Inactive', archive_reason=?, updated_at=? WHERE hub_id=?
-    DAO -> DB : INSERT INTO admin_audit_logs (hub_id, action='SUSPEND_HUB', ...)
-    DAO -> DB : COMMIT
-    Ctrl --> API : HubResponseDTO(success=True)
+    alt active_orders_count > 0 or missing reason
+        Ctrl --> API : HubResponseDTO(success=False, error_code="ACTIVE_ORDERS_EXIST")
+        API --> View : 400 JSONResponse
+    else eligible to suspend
+        Ctrl -> Hub : suspend_hub(reason) [guards active_orders_count == 0]
+        Ctrl -> DAO : update_hub_status(hub, action='SUSPEND_HUB', audit_detail)
+        DAO -> DB : BEGIN IMMEDIATE
+        DAO -> DB : UPDATE hubs SET operating_status='Inactive', archive_reason=?, updated_at=? WHERE hub_id=?
+        DAO -> DB : INSERT INTO admin_audit_logs (hub_id, action='SUSPEND_HUB', ...)
+        DAO -> DB : COMMIT
+        Ctrl --> API : HubResponseDTO(success=True)
+    end
 else Activate Hub: Inactive -> Active / Busy
     Admin -> View : activateHub(hub_id)
     View -> API : POST /api/uc2/hubs/{hub_id}/activate

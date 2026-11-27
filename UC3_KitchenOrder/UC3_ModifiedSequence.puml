@@ -13,7 +13,8 @@ boundary KitchenOrderQueueForm as View
 control uc3_routes as API
 control KitchenController as Ctrl
 entity ":Order" as Order
-entity ":Hub / :KitchenCapacity" as HubCap
+entity ":Hub" as Hub
+entity ":KitchenCapacity" as Cap
 control KitchenDAO as DAO
 database "SQLite Database" as DB
 
@@ -52,10 +53,10 @@ Ctrl -> DAO : find_hub_by_id(order.hub_id, conn)
 DAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id = ?
 
 Ctrl -> Order : is_pending_kitchen()
-Ctrl -> HubCap : can_accept_order() [active_orders_count < max_concurrent_orders]
+Ctrl -> Cap : can_accept_order() [active_orders_count < max_concurrent_orders]
 Ctrl -> Order : confirm_by_kitchen() [order_status='Preparing', confirmed_at=now]
-Ctrl -> HubCap : increment_load() -> new_load
-Ctrl -> HubCap : evaluate_operating_status() [Active -> Busy if load >= busy_threshold]
+Ctrl -> Cap : increment_load() -> new_load
+Ctrl -> Hub : evaluate_operating_status() [Active -> Busy if load >= busy_threshold]
 
 Ctrl -> DAO : update_kitchen_decision(order, conn)
 DAO -> DB : UPDATE orders SET order_status='Preparing', confirmed_at=? WHERE order_id=?
@@ -96,11 +97,11 @@ alt Archive Rejected / Terminal Order
     View -> API : POST /api/uc3/orders/{order_id}/archive
     API -> Ctrl : archive_rejected_order(order_id)
     Ctrl -> DB : BEGIN IMMEDIATE
-    Ctrl -> Order : archive_rejected_order()
+    Ctrl -> Order : archive_rejected_order() [preserves terminal order_status]
     Ctrl -> DAO : archive_order_record(order_id, conn)
-    DAO -> DB : UPDATE orders SET is_archived=1, order_status='Archived' WHERE order_id=?
+    DAO -> DB : UPDATE orders SET is_archived=1 WHERE order_id=?
     Ctrl -> DB : COMMIT
-    Ctrl --> API : OrderDecisionDTO(success=True, order_status='Archived')
+    Ctrl --> API : OrderDecisionDTO(success=True, order_status=order.order_status)
 else Simulate Fulfilment: Preparing -> Delivered / DeliveryFailed
     Staff -> View : simulateUC3Fulfilment(order_id, outcome)
     View -> API : POST /api/uc3/orders/{order_id}/simulate-fulfilment?outcome=DELIVERED|DELIVERY_FAILED
@@ -108,8 +109,8 @@ else Simulate Fulfilment: Preparing -> Delivered / DeliveryFailed
     Ctrl -> DB : BEGIN IMMEDIATE
     Ctrl -> DAO : update_fulfilment_outcome(order_id, new_status, payment_status, delivered_at, conn)
     DAO -> DB : UPDATE orders SET order_status=?, payment_status=?, delivered_at=? WHERE order_id=?;\nUPDATE payment_transactions SET payment_status=? WHERE order_id=? AND payment_method='COD'
-    Ctrl -> HubCap : decrement_load() -> new_load
-    Ctrl -> HubCap : evaluate_operating_status() [Busy -> Active recovery]
+    Ctrl -> Cap : decrement_load() -> new_load
+    Ctrl -> Hub : evaluate_operating_status() [Busy -> Active recovery]
     Ctrl -> DAO : update_hub_load_and_status(hub_id, new_load, new_status, updated_at, conn)
     DAO -> DB : UPDATE kitchen_capacity ...; UPDATE hubs ...
     Ctrl -> DB : COMMIT

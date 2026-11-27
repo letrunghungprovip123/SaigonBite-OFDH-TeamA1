@@ -2,13 +2,13 @@
 title Figure 4.2 — Subsystem Architecture Package Diagram\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
 
 skinparam shadowing false
-skinparam linetype ortho
+skinparam linetype polyline
 skinparam packageStyle folder
 skinparam defaultFontName "Helvetica"
 skinparam defaultFontSize 11
 skinparam roundcorner 6
-skinparam nodesep 50
-skinparam ranksep 60
+skinparam nodesep 65
+skinparam ranksep 65
 top to bottom direction
 
 package "src.view (Presentation / Web UI)" as P_View #EFF6FF {
@@ -40,7 +40,7 @@ package "src.dto (Pydantic v2 Data Contracts)" as P_Dto #F5F3FF {
 
 package "src.domain (Rich Domain Model)" as P_Domain #FFF7ED {
     [entities.py\n(Hub, KitchenCapacity, Order,\nOrderLine, Voucher,\nPaymentTransaction,\nManagementReport)] as Dom_Entities
-    [enums.py\n(HubStatusEnum, OrderStatusEnum,\nPaymentStatusEnum, ReportStateEnum)] as Dom_Enums
+    [enums.py\n(8 Enums: CustomerType, HubStatus,\nOrderStatus, PaymentMethod/Channel/Status,\nReportState, ReportType)] as Dom_Enums
 }
 
 package "src.dao (Persistence & Transaction Layer)" as P_Dao #F1F5F9 {
@@ -54,24 +54,29 @@ package "src.dao (Persistence & Transaction Layer)" as P_Dao #F1F5F9 {
 }
 
 package "sql / SQLite Database (Persistence Store)" as P_Sql #ECFDF5 {
+    [01_create_database.sql\n(WAL & FK=ON Setup)] as Sql_Init
     [02_create_tables.sql\n(11 Tables + 5 Composite Indexes)] as Sql_DDL
     [03_sample_data.sql\n(HCMC Seed Dataset)] as Sql_Seed
     database "saigonbite_ofdh.db\n(SQLite 3 WAL)" as Sql_DB
 }
 
+' Clearer layered vertical rhythm to prevent arrow label collisions
+P_Ctrl -[hidden]right-> P_Dto
+P_Domain -[hidden]right-> P_Dao
+
 ' Strict Top-Down Dependencies
-P_View ..> P_Api : "<<use>> HTTP/REST JSON"
-P_Api ..> P_Ctrl : "<<use>> delegates UC1–UC4"
-P_Api ..> P_Dto : "<<use>> request/response validation"
+P_View ..> P_Api : "HTTP/REST JSON"
+P_Api ..> P_Ctrl : "delegates UC1–UC4"
+P_Api ..> P_Dto : "validates DTOs"
 
-P_Ctrl ..> P_Dto : "<<use>> builds & consumes"
-P_Ctrl ..> P_Domain : "<<use>> enforces domain rules"
-P_Ctrl ..> P_Dao : "<<access>> persists & queries"
+P_Ctrl ..> P_Dto : "builds & consumes"
+P_Ctrl ..> P_Domain : "domain rules"
+P_Ctrl ..> P_Dao : "persists & queries"
 
-P_Dto ..> P_Domain : "<<use>> enum types"
-P_Dao ..> P_Domain : "<<use>> hydrates entities"
-P_Dao ..> P_Dto : "<<use>> MenuItemDTO / AuditDTO"
-P_Dao ..> P_Sql : "<<access>> parameterized SQLite"
+P_Dto ..> P_Domain : "enums"
+P_Dao ..> P_Domain : "hydrates entities"
+P_Dao ..> P_Dto : "MenuItem / Audit DTOs"
+P_Dao ..> P_Sql : "parameterized SQLite"
 
 note bottom of P_Domain
   Zero outward dependencies on API, View, or DAO.

@@ -522,13 +522,16 @@ class Order:
         self.order_status = OrderStatusEnum.READY_FOR_PICKUP
 
     def archive_rejected_order(self) -> None:
-        """Archive any eligible terminal order while preserving history for UC4."""
+        """
+        Soft-archive an eligible terminal order from the UC3 active queue.
+        Strictly preserves terminal `order_status` (`Rejected`/`Delivered`/`Cancelled`/
+        `DeliveryFailed`) so UC4 financial and rejection KPIs remain intact.
+        """
         if self.order_status not in ARCHIVABLE_ORDER_STATUSES:
             raise ValueError(
                 f"Order in state {self.order_status.value} is not eligible for archiving."
             )
         self.is_archived = True
-        self.order_status = OrderStatusEnum.ARCHIVED
 
     # --- UC4 Analytics helper methods ---
     def is_delivered(self) -> bool:

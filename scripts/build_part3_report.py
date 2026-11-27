@@ -33,6 +33,8 @@ from PIL import Image
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer, SqlLexer
+from pypdf import Transformation
+from pypdf.annotations import Link
 import pypdf
 from reportlab.lib import colors as rl_colors
 from reportlab.pdfgen import canvas as rl_canvas
@@ -160,6 +162,11 @@ def compute_layer_metrics() -> tuple[list[tuple[str, str, int, int, str]], int, 
     return rows, total_files, total_loc
 
 
+def _strip_md_bold(text: str) -> str:
+    """Strip Markdown **bold** wrappers without corrupting repeated masking asterisks (e.g., 090****766, SG****23)."""
+    return re.sub(r"(?<!\*)\*\*([^*\n]+?)\*\*(?!\*)", r"\1", text)
+
+
 def parse_ssd_to_ui_rows() -> list[list[str]]:
     """Parse the 15-row SSD-to-UI Traceability Matrix directly from docs/ui_figma/SSD_TO_UI_MAPPING.md."""
     md = (PROJECT_ROOT / "docs/ui_figma/SSD_TO_UI_MAPPING.md").read_text(encoding="utf-8")
@@ -168,8 +175,8 @@ def parse_ssd_to_ui_rows() -> list[list[str]]:
         if line.startswith("| **"):
             raw_parts = re.split(r"(?<!\\)\|", line.strip().strip("|"))
             parts = [p.strip().replace("\\|", " | ").replace("`", "") for p in raw_parts]
-            if len(parts) == 7 and parts[0].strip("*").isdigit():
-                cleaned = [re.sub(r"\*\*(.*?)\*\*", r"\1", cell) for cell in parts]
+            if len(parts) == 7 and _strip_md_bold(parts[0]).isdigit():
+                cleaned = [_strip_md_bold(cell) for cell in parts]
                 rows.append(cleaned)
     assert len(rows) == 15, f"Expected 15 SSD-to-UI rows, got {len(rows)}"
     return rows
@@ -183,12 +190,12 @@ def parse_test_evidence() -> tuple[list[list[str]], list[list[str]]]:
     for line in md.splitlines():
         if line.startswith("| T-"):
             parts = [p.strip() for p in line.strip("|").split("|")]
-            cleaned = [re.sub(r"\*\*(.*?)\*\*", r"\1", c).replace("`", "") for c in parts]
+            cleaned = [_strip_md_bold(c).replace("`", "") for c in parts]
             # Columns: Test ID, UC, Post-condition, Input/Steps, Expected, Actual, Verdict, Executed At, Tested By
             t_rows.append(cleaned[:7])
         elif line.startswith("| **NFR-"):
             parts = [p.strip() for p in line.strip("|").split("|")]
-            cleaned = [re.sub(r"\*\*(.*?)\*\*", r"\1", c).replace("`", "") for c in parts]
+            cleaned = [_strip_md_bold(c).replace("`", "") for c in parts]
             nfr_rows.append(cleaned)
     assert len(t_rows) == 20, f"Expected 20 T-rows, got {len(t_rows)}"
     assert len(nfr_rows) == 5, f"Expected 5 NFR rows, got {len(nfr_rows)}"
@@ -372,16 +379,32 @@ SUBSYSTEM_CLASS_ROWS: list[list[str]] = [
 DEPLOYMENT_CMD_ROWS: list[list[str]] = [
     ["1. Virtual Environment", "python3 -m venv .venv && source .venv/bin/activate", "Create & activate isolated Python 3.11+ environment (verified on Python 3.14.6)."],
     ["2. Install Packages", "pip install -r requirements.txt", "Installs FastAPI, Uvicorn, Pydantic v2, ReportLab, pytest, and httpx."],
-    ["3. Run Verification", ".venv/bin/pytest -v", "Executes all 28 automated tests across isolated temp SQLite DBs (8.52s)."],
+    ["3. Run Verification", ".venv/bin/pytest -v", "Executes all 28 automated tests across isolated temp SQLite DBs (5.34s)."],
     ["4. Start Server", "uvicorn src.main:app --host 127.0.0.1 --port 8000", "Starts API + Culinary OS Web UI; lifespan auto-seeds data/saigonbite_ofdh.db."],
 ]
 
 DEMO_WALKTHROUGH_ROWS: list[list[str]] = [
-    ["Step 1 (UC1 Consumer)", "http://127.0.0.1:8000/ (UC1 tab)", "Select Foreign Tourist, choose Hub Q1 (Quiet -5%), add items, request quotation (Leaflet 10 km map), apply SAIGON10, verify exact VND total, submit COD or ONLINE (including 10m PendingPayment retry drawer)."],
-    ["Step 2 (UC2 Admin)", "UC2 Admin Hubs tab", "Inspect 4 HCMC Hubs with SegmentedLoadMeter (30% Quiet / 80% Busy), attempt Archive on Hub Q1 (blocked 400 ACTIVE_ORDERS_EXIST), create/suspend/activate Hub, review Admin Change Audit Log."],
-    ["Step 3 (UC3 Dark KDS)", "UC3 Kitchen Queue tab", "Select Hub #1 in Obsidian Dark KDS, inspect #1006 (A-06 SLA > 5m alert without auto-reject; NFR-04 masked PII), confirm #1006 (atomic load 2->3), reject #1007 (RefundPending), advance #1009 via Mark Delivered (load 2->1)."],
-    ["Step 4 (UC4 Executive BI)", "UC4 Manager Reports tab", "Generate COMPREHENSIVE report (785,000.00 VND net, 2.9–5.2 ms latency, Delta VND 0.00), view Chart.js Hub bar & status donut charts, test EmptyDataset (2025-01-01..02), download UTF-8 BOM CSV & ReportLab PDF."],
-    ["Step 5 (Swagger OpenAPI)", "http://127.0.0.1:8000/docs", "Inspect all 20 documented REST endpoints grouped by Reference Catalogue and UC1–UC4, plus /api/health and /api/demo/reset."],
+    ["Step 1 (UC1 Consumer)", "http://127.0.0.1:8000/ (UC1 tab)", "Select Foreign Tourist, test Cu Chi OUT_OF_RADIUS & Busy Hub #3 HUB_OVERLOADED -> 1-click switch to Hub Q1 (Quiet -5%), apply TOURIST20, submit ONLINE VISA card & inspect #1012 Retry Queue."],
+    ["Step 2 (UC2 Admin)", "UC2 Admin Hubs tab", "Inspect 4 HCMC Hubs with 20-slot SegmentedLoadMeter (30% Quiet / 80% Busy), attempt Archive on Hub Q1 (blocked 400 ACTIVE_ORDERS_EXIST), create/suspend/activate Hub, review Admin Change Audit Log."],
+    ["Step 3 (UC3 Dark KDS)", "UC3 Kitchen Queue tab", "Select Hub #1 in Obsidian Dark KDS, inspect #1006 (A-06 SLA > 5m alert without auto-reject; NFR-04 masked PII), confirm #1013/#1006 (atomic load +1), reject #1007 (RefundPending), advance via Mark Delivered (-1 load)."],
+    ["Step 4 (UC4 Executive BI)", "UC4 Manager Reports tab", "Generate COMPREHENSIVE report (932,000.00 VND after demo delivery / 785,000.00 VND seed, Delta VND 0.00), view Chart.js charts, test EmptyDataset (2025-01-01..02), download UTF-8 BOM CSV & ReportLab PDF."],
+    ["Step 5 (Swagger OpenAPI)", "http://127.0.0.1:8000/docs", "Inspect all 26 REST paths (27 HTTP operations across GET/POST/PUT) grouped by Reference Catalogue and UC1–UC4, plus /api/health and /api/demo/reset."],
+]
+
+FR_NFR_TRACEABILITY_ROWS: list[list[str]] = [
+    ["FR-01..FR-04", "UC1 Checkout & Routing", "OrderController, Order, Hub, OrderDAO", "T-01, T-02, T-03, E2E", "PASS"],
+    ["FR-05, A-02", "Single Voucher & Quiet-5% Math", "Voucher, Order.apply_discount(), VoucherDAO", "T-01, T-04, E2E", "PASS"],
+    ["DR-01, FR-06", "Address Lock & 10m PendingPayment Retry", "PaymentTransaction, PaymentDAO, retry_online_payment", "T-01, T-02, T-05", "PASS"],
+    ["FR-07..FR-09", "Hub CRUD, Thresholds & Archive Guard", "HubController, Hub, KitchenCapacity, HubDAO", "T-06..T-10, E2E", "PASS"],
+    ["FR-10..FR-12, A-06", "KDS Queue, Atomic Confirm, Reject & Soft-Archive", "KitchenController, KitchenDAO, Order", "T-11..T-15, E2E", "PASS"],
+    ["FR-13, NFR-02/05", "Manager BI Reports, EmptyDataset & CSV/PDF", "ReportController, ManagementReport, ReportDAO", "T-16..T-20, E2E", "PASS"],
+    ["NFR-01..NFR-05", "Latency, 50k Scale, Rollback, PII Mask, Decimal", "DatabaseManager, _mask_*, ReportDAO (xu)", "test_nfrs.py (5/5)", "PASS"],
+]
+
+SPRINT_SUMMARY_ROWS: list[list[str]] = [
+    ["Sprint 1 (21 Oct – 16 Nov)", "US-01,04,06,07 (18/18 pts)", "T001–T008 (40h -> 0h)", "Part 1 Vision + Part 2 BRS/SRS Secs I–III & 3-Layer UML", "100% Done"],
+    ["Sprint 2 (17 Nov – 30 Nov)", "US-02,03,05,08,09 (21/21 pts)", "T009–T020 (64h -> 0h)", "11-table SQL, 4-layer FastAPI, Culinary OS v2.0, Figma, UML, 28 Tests, Tag v1.0", "100% Done"],
+    ["Sprint 3 (01 Dec – 07 Dec)", "US-10 (5 pts)", "T021 (8h)", "Part 2 figure sync, Executive Summary, MarkingSheet & 15m Final Video + Transcript", "Planned"],
 ]
 
 REFERENCES_LIST: list[str] = [
@@ -417,7 +440,7 @@ AI_LOG_ROWS: list[list[str]] = [
         "Architect Wave 1 shared contracts (docs/CONTRACTS.md), SQL DDL/seed, and four-layer FastAPI/SQLite backend (UC1–UC4).",
         "Defined unified table schemas (11 tables + 5 indexes), DR-01..DR-06 design refinements, Pydantic v2 DTOs, Decimal(0.01) arithmetic, NFR-03 atomic transactions, and NFR-04 masking.",
         "Verified and locked exact method signatures, CHECK constraints, and HCMC seed data; refactored DAO queries to integer xu aggregation for NFR-02/NFR-05.",
-        "Executed 28 automated pytest cases (Gate 1, T-01..T-20, Cross-UC E2E, NFR-01..NFR-05) with 28/28 PASS (8.52s) and 0.00 VND delta.",
+        "Executed 28 automated pytest cases (Gate 1, T-01..T-20, Cross-UC E2E, NFR-01..NFR-05) with 28/28 PASS (5.34s) and 0.00 VND delta.",
     ],
     [
         "Antigravity AI Agents, 27 Nov 2026 (Sprint 2)",
@@ -799,12 +822,12 @@ def build_docx(
     _configure_docx_styles(doc)
 
     sec0 = doc.sections[0]
-    sec0.page_width = Mm(215.9)
-    sec0.page_height = Mm(279.4)
-    sec0.top_margin = Mm(20)
-    sec0.bottom_margin = Mm(20)
-    sec0.left_margin = Mm(21)
-    sec0.right_margin = Mm(21)
+    sec0.page_width = Mm(210.0)
+    sec0.page_height = Mm(297.0)
+    sec0.top_margin = Mm(18)
+    sec0.bottom_margin = Mm(18)
+    sec0.left_margin = Mm(19)
+    sec0.right_margin = Mm(19)
     _configure_section_footer(sec0)
 
     # Document banner block
@@ -1028,7 +1051,7 @@ def build_docx(
         + "\n...\n"
         + read_lines("sql/03_sample_data.sql", 65, 97)
         + "\n...\n"
-        + read_lines("sql/03_sample_data.sql", 195, 208),
+        + read_lines("sql/03_sample_data.sql", 195, 207),
     )
 
     # 4.3.5
@@ -1060,26 +1083,22 @@ def build_docx(
     _add_code_block(
         doc,
         "Excerpt 2 — UC1 OrderController.submit_order() with DR-01 Two-Phase Persist-Before-Gateway (src/controller/order_controller.py)",
-        read_lines("src/controller/order_controller.py", 1, 12)
-        + "\n...\n"
-        + read_lines("src/controller/order_controller.py", 414, 488),
+        read_lines("src/controller/order_controller.py", 392, 488),
     )
     _add_code_block(
         doc,
         "Excerpt 3 — UC2 HubController.suspend_hub() & archive_hub() with FR-09 Guard (src/controller/hub_controller.py)",
-        read_lines("src/controller/hub_controller.py", 1, 8)
+        read_lines("src/controller/hub_controller.py", 194, 252)
         + "\n...\n"
-        + read_lines("src/controller/hub_controller.py", 221, 252)
-        + "\n...\n"
-        + read_lines("src/controller/hub_controller.py", 328, 360),
+        + read_lines("src/controller/hub_controller.py", 301, 360),
     )
     _add_code_block(
         doc,
         "Excerpt 4 — UC3 Atomic BEGIN IMMEDIATE Transaction & KitchenController.confirm_order() (src/dao/db.py & src/controller/kitchen_controller.py)",
         "# src/dao/db.py — Atomic Transaction Context Manager (NFR-03)\n"
-        + read_lines("src/dao/db.py", 46, 61)
+        + read_lines("src/dao/db.py", 46, 62)
         + "\n\n# src/controller/kitchen_controller.py — Atomic Confirm + Fault-Injection Rollback Hook\n"
-        + read_lines("src/controller/kitchen_controller.py", 125, 214),
+        + read_lines("src/controller/kitchen_controller.py", 136, 224),
     )
     _add_code_block(
         doc,
@@ -1094,7 +1113,7 @@ def build_docx(
     doc.add_heading("4.3.6 Integration of Use Cases", level=3)
     _add_body(
         doc,
-        "All four selected use cases execute as one continuous transactional lifecycle across shared SQLite tables and REST endpoints, verified automatically by tests/test_integration_e2e.py::test_e2e_uc2_uc1_uc3_uc4_full_lifecycle (PASS in 0.212s):",
+        "All four selected use cases execute as one continuous transactional lifecycle across shared SQLite tables and REST endpoints, verified automatically by tests/test_integration_e2e.py::test_e2e_uc2_uc1_uc3_uc4_full_lifecycle (PASS in 0.102s):",
     )
     _add_styled_table(
         doc,
@@ -1105,8 +1124,8 @@ def build_docx(
     )
     _add_code_block(
         doc,
-        "Verified Automated End-to-End Integration Assertions (tests/test_integration_e2e.py | PASS in 0.212s)",
-        read_lines("tests/test_integration_e2e.py", 72, 151),
+        "Verified Automated End-to-End Integration Assertions (tests/test_integration_e2e.py | PASS)",
+        read_lines("tests/test_integration_e2e.py", 14, 151),
     )
 
     # ========================================================================
@@ -1124,7 +1143,7 @@ def build_docx(
         "(2) 20 Post-Condition Verification cases T-01..T-20 derived directly from Part 2 Section 2.2 post-conditions (tests/test_postconditions.py), "
         "(3) Cross-Use-Case E2E lifecycle integration (tests/test_integration_e2e.py), and "
         "(4) Quantitative 5-NFR benchmark & security audit suite (tests/test_nfrs.py). "
-        "All 28 pytest cases passed with 0 failures and 0 errors (executed at 2026-11-27T13:19:28 by Le Trung Hung, 522H0032; raw logs stored in docs/test_evidence/pytest_output.txt and docs/test_evidence/test_results.csv).",
+        "All 28 pytest cases passed with 0 failures and 0 errors (executed at 2026-11-27T18:44:27 by Le Trung Hung, 522H0032; raw logs stored in docs/test_evidence/pytest_output.txt and docs/test_evidence/test_results.csv).",
     )
     _add_styled_table(
         doc,
@@ -1135,7 +1154,7 @@ def build_docx(
     )
     _add_body(
         doc,
-        "Measured NFR verification benchmarks (recorded in docs/test_evidence/test_results.md; pytest session in-loop measurements also confirmed p95 = 26.46 ms for NFR-01 and 221.03 ms for NFR-02 across 8.52s total runtime):",
+        "Measured NFR verification benchmarks (recorded in docs/test_evidence/test_results.md; pytest suite completed all 28 tests in 5.34s with NFR-01 p95 = 6.80 ms and NFR-02 = 154.39 ms):",
         bold_prefix="5-NFR Measured Benchmark Summary (5/5 PASS): ",
     )
     _add_styled_table(
@@ -1143,6 +1162,18 @@ def build_docx(
         ["NFR", "Requirement Target", "Measurement Method", "Measured Result", "Verdict"],
         nfr_rows,
         [0.55, 1.65, 1.85, 2.15, 0.55],
+        font_size_pt=8.0,
+    )
+    _add_body(
+        doc,
+        "End-to-end requirements traceability mapping Functional Requirements (FR-01–FR-13) and NFRs to implemented Python modules and automated pytest verification:",
+        bold_prefix="Requirements-to-Code-to-Test Traceability Matrix: ",
+    )
+    _add_styled_table(
+        doc,
+        ["Req ID", "Capability Scope", "Implemented Classes / Modules", "Verified Tests", "Status"],
+        FR_NFR_TRACEABILITY_ROWS,
+        [0.95, 1.70, 2.25, 1.25, 0.60],
         font_size_pt=8.0,
     )
 
@@ -1166,7 +1197,7 @@ def build_docx(
         [
             f"• GitHub Source Repository & Release Tag v1.0: {REPO_URL} ({RELEASE_TAG_URL})",
             "• Interactive Web Application (Culinary OS v2.0): http://127.0.0.1:8000/",
-            "• OpenAPI / Swagger Interactive Docs: http://127.0.0.1:8000/docs (20 documented endpoints across Reference Catalogue & UC1–UC4)",
+            "• OpenAPI / Swagger Interactive Docs: http://127.0.0.1:8000/docs (26 REST paths / 27 HTTP operations across Reference Catalogue & UC1–UC4)",
             "• System Health Probe: GET http://127.0.0.1:8000/api/health -> {status: 'ok', team: 'Team A1', author: 'Le Trung Hung (522H0032)'}",
             "• 1-Click Demo Reset: POST http://127.0.0.1:8000/api/demo/reset -> wipes and re-seeds clean HCMC dataset deterministically.",
         ],
@@ -1187,11 +1218,11 @@ def build_docx(
         font_size_pt=8.2,
     )
     for key, cap in [
-        ("fig5_1", "Figure 5.1 — Live UC1 Consumer Culinary Ordering: HCMC Hub Q1, Bilingual Menu, Quiet -5% & SAIGON10 Quotation (1440x900 @2x)."),
-        ("fig5_2", "Figure 5.2 — Live UC2 Admin Hub & Kitchen Capacity Console: Segmented Load Meter & Admin Change Audit Log (1440x900 @2x)."),
-        ("fig5_3", "Figure 5.3 — Live UC3 Obsidian Dark KDS: #1006 A-06 5-Min SLA Alert & NFR-04 Masked PII Inspector (1440x900 @2x)."),
-        ("fig5_4", "Figure 5.4 — Live UC4 Executive Bento BI Dashboard: 785,000 VND Net Sales, NFR-02 Latency & NFR-05 Delta VND 0.00 (1440x900 @2x)."),
-        ("fig5_5", "Figure 5.5 — Live OpenAPI / Swagger UI Endpoint Documentation at /docs (1440x900 @2x)."),
+        ("fig5_1", "Figure 5.1 — Live UC1 Consumer Culinary Ordering: HCMC OpenStreetMap, Stepper, Bilingual DishCards, Quiet -5% & SAIGON10 Quotation (1440x900 @2x)."),
+        ("fig5_2", "Figure 5.2 — Live UC2 Admin Hub & Kitchen Capacity Console: 20-Slot Segmented Load Meter & Admin Audit Log (1440x900 @2x)."),
+        ("fig5_3", "Figure 5.3 — Live UC3 Obsidian Dark KDS: #1006 A-06 5-Min SLA Alert, NFR-04 Masked PII Inspector & Above-Fold Actions (1440x900 @2x)."),
+        ("fig5_4", "Figure 5.4 — Live UC4 Executive Bento BI Dashboard: 785,000 VND Net Sales, Chart.js Visuals, NFR-02 Latency & NFR-05 Delta VND 0.00 (1440x900 @2x)."),
+        ("fig5_5", "Figure 5.5 — Live OpenAPI / Swagger UI Endpoint Documentation (26 paths / 27 operations) at /docs (1440x900 @2x)."),
     ]:
         _add_figure(doc, IMG_PATHS[key], cap, max_width_in=6.2, max_height_in=4.0)
 
@@ -1202,11 +1233,18 @@ def build_docx(
     doc.add_heading("Conclusions / Recommendations (0.25 point)", level=1)
     _add_body(
         doc,
-        "Sprint 2 (Part 3) successfully translated the SaigonBite OFDH analysis and design specifications into a production-structured, fully tested subsystem authored by Le Trung Hung (522H0032) under Team A1. "
-        "Key delivered milestones include: (1) resolution of all six Part 2 design gaps (DR-01 through DR-06), notably two-phase DR-01 PaymentTransaction persistence and DR-04/DR-05 hub/fulfilment lifecycle completeness; "
-        "(2) an 11-table SQLite WAL schema with 5 composite indexes and exact NUMERIC(12,2) / Decimal(0.01) arithmetic; "
-        "(3) a 13,148-line multi-layer codebase spanning Culinary OS v2.0 Web UI, FastAPI routers, OOP controllers/domain/DAOs, and ReportLab/CSV export; and "
-        "(4) 28/28 automated pytest passes (including T-01..T-20, Cross-UC E2E at 132,750.00 VND / 0.00 delta, NFR-01 p95 = 5.80 ms, and NFR-02 50,012 orders = 149.92 ms).",
+        f"Sprint 2 (Part 3) successfully translated the SaigonBite OFDH analysis and design specifications into a production-structured, fully tested subsystem authored by Le Trung Hung (522H0032) under Team A1. "
+        f"Key delivered milestones include: (1) resolution of all six Part 2 design gaps (DR-01 through DR-06), notably two-phase DR-01 PaymentTransaction persistence and DR-04/DR-05 hub/fulfilment lifecycle completeness; "
+        f"(2) an 11-table SQLite WAL schema with 5 composite indexes and exact NUMERIC(12,2) / Decimal(0.01) arithmetic; "
+        f"(3) a {total_loc:,}-line multi-layer codebase spanning Culinary OS v2.0 Web UI, FastAPI routers, OOP controllers/domain/DAOs, and ReportLab/CSV export; and "
+        f"(4) 28/28 automated pytest passes (including T-01..T-20, Cross-UC E2E at 132,750.00 VND / 0.00 delta, {nfr_rows[0][3]} NFR-01, and {nfr_rows[1][3]} NFR-02).",
+    )
+    _add_styled_table(
+        doc,
+        ["Sprint", "Story Points", "Effort / Tasks", "Key Delivered Milestones", "Status"],
+        SPRINT_SUMMARY_ROWS,
+        [1.30, 1.15, 1.10, 2.45, 0.75],
+        font_size_pt=8.0,
     )
     _add_body(
         doc,
@@ -1232,8 +1270,8 @@ def build_docx(
     # Switch to Landscape section for Appendix 3 (Full-size Figure 4.1)
     sec_land = doc.add_section(WD_SECTION.NEW_PAGE)
     sec_land.orientation = WD_ORIENT.LANDSCAPE
-    sec_land.page_width = Mm(279.4)
-    sec_land.page_height = Mm(215.9)
+    sec_land.page_width = Mm(297.0)
+    sec_land.page_height = Mm(210.0)
     sec_land.top_margin = Mm(12)
     sec_land.bottom_margin = Mm(15)
     sec_land.left_margin = Mm(14)
@@ -1245,19 +1283,19 @@ def build_docx(
         doc,
         IMG_PATHS["fig4_1"],
         "Figure 4.1 (Full-Size Landscape) — Integrated Subsystem Final Design Class Diagram (UC1–UC4 Combined) — SaigonBite OFDH (Team A1 | Author: Le Trung Hung – 522H0032).",
-        max_width_in=9.8,
-        max_height_in=6.2,
+        max_width_in=10.2,
+        max_height_in=6.0,
     )
 
     # Switch back to Portrait for Appendix 4 & Appendix 5
     sec_port = doc.add_section(WD_SECTION.NEW_PAGE)
     sec_port.orientation = WD_ORIENT.PORTRAIT
-    sec_port.page_width = Mm(215.9)
-    sec_port.page_height = Mm(279.4)
-    sec_port.top_margin = Mm(20)
-    sec_port.bottom_margin = Mm(20)
-    sec_port.left_margin = Mm(21)
-    sec_port.right_margin = Mm(21)
+    sec_port.page_width = Mm(210.0)
+    sec_port.page_height = Mm(297.0)
+    sec_port.top_margin = Mm(18)
+    sec_port.bottom_margin = Mm(18)
+    sec_port.left_margin = Mm(19)
+    sec_port.right_margin = Mm(19)
     _configure_section_footer(sec_port)
 
     doc.add_heading("Appendix 4: Contribution Statement", level=2)
@@ -1339,7 +1377,10 @@ def render_table_html(
     for row in rows:
         tds: list[str] = []
         for idx, val in enumerate(row):
-            txt = html_lib.escape(str(val)).replace("\n", "<br>")
+            escaped = html_lib.escape(str(val))
+            if idx > 0:
+                escaped = re.sub(r"([_/])", r"\1<wbr>", escaped)
+            txt = escaped.replace("\n", "<br>")
             if str(val).strip() == "PASS":
                 tds.append(f'<td class="pass-cell">{txt}</td>')
             elif idx == 0:
@@ -1411,6 +1452,7 @@ h3 {
     page-break-after: avoid;
 }
 p { margin: 0 0 7px 0; text-align: left; }
+p.lead-in { break-after: avoid; page-break-after: avoid; margin-bottom: 4px; }
 ul { margin: 0 0 8px 0; padding-left: 18px; }
 li { margin-bottom: 3px; }
 a { color: #1D4ED8; text-decoration: none; }
@@ -1597,6 +1639,18 @@ def build_part_c_html(
         ["18%", "23%", "26%", "33%"],
         compact=True,
     )
+    trace_tbl = render_table_html(
+        ["Req ID", "Capability Scope", "Implemented Classes / Modules", "Verified Tests", "Status"],
+        FR_NFR_TRACEABILITY_ROWS,
+        ["14%", "24%", "34%", "20%", "8%"],
+        compact=True,
+    )
+    sprint_tbl = render_table_html(
+        ["Sprint", "Story Points", "Effort / Tasks", "Key Delivered Milestones", "Status"],
+        SPRINT_SUMMARY_ROWS,
+        ["19%", "17%", "16%", "37%", "11%"],
+        compact=True,
+    )
     t_tbl = render_table_html(
         ["Test ID", "UC", "Post-condition Tested", "Input / Steps", "Expected Result", "Actual Result", "Verdict"],
         t_rows,
@@ -1663,7 +1717,7 @@ def build_part_c_html(
         + "\n...\n"
         + read_lines("sql/03_sample_data.sql", 65, 97)
         + "\n...\n"
-        + read_lines("sql/03_sample_data.sql", 195, 208),
+        + read_lines("sql/03_sample_data.sql", 195, 207),
         lang="sql",
     )
 
@@ -1677,24 +1731,20 @@ def build_part_c_html(
     )
     code_2 = render_code_html(
         "Excerpt 2 — UC1 OrderController.submit_order() with DR-01 Two-Phase Persist-Before-Gateway (src/controller/order_controller.py)",
-        read_lines("src/controller/order_controller.py", 1, 12)
-        + "\n...\n"
-        + read_lines("src/controller/order_controller.py", 414, 488),
+        read_lines("src/controller/order_controller.py", 392, 488),
     )
     code_3 = render_code_html(
         "Excerpt 3 — UC2 HubController.suspend_hub() & archive_hub() with FR-09 Guard (src/controller/hub_controller.py)",
-        read_lines("src/controller/hub_controller.py", 1, 8)
+        read_lines("src/controller/hub_controller.py", 194, 252)
         + "\n...\n"
-        + read_lines("src/controller/hub_controller.py", 221, 252)
-        + "\n...\n"
-        + read_lines("src/controller/hub_controller.py", 328, 360),
+        + read_lines("src/controller/hub_controller.py", 301, 360),
     )
     code_4 = render_code_html(
         "Excerpt 4 — UC3 Atomic BEGIN IMMEDIATE Transaction & KitchenController.confirm_order() (src/dao/db.py & kitchen_controller.py)",
         "# src/dao/db.py — Atomic Transaction Context Manager (NFR-03)\n"
-        + read_lines("src/dao/db.py", 46, 61)
+        + read_lines("src/dao/db.py", 46, 62)
         + "\n\n# src/controller/kitchen_controller.py — Atomic Confirm + Fault-Injection Rollback Hook\n"
-        + read_lines("src/controller/kitchen_controller.py", 125, 214),
+        + read_lines("src/controller/kitchen_controller.py", 136, 224),
     )
     code_5 = render_code_html(
         "Excerpt 5 — UC4 Integer-Xu Aggregation & Report Generation (src/dao/report_dao.py & report_controller.py)",
@@ -1704,8 +1754,8 @@ def build_part_c_html(
         + read_lines("src/controller/report_controller.py", 258, 295),
     )
     code_e2e = render_code_html(
-        "Verified Automated End-to-End Integration Assertions (tests/test_integration_e2e.py | PASS in 0.212s)",
-        read_lines("tests/test_integration_e2e.py", 72, 151),
+        "Verified Automated End-to-End Integration Assertions (tests/test_integration_e2e.py | PASS)",
+        read_lines("tests/test_integration_e2e.py", 14, 151),
     )
 
     refs_html = "".join(f"<p style='margin-bottom:4px;'>{html_lib.escape(r)}</p>" for r in REFERENCES_LIST)
@@ -1779,7 +1829,7 @@ def build_part_c_html(
 {render_figure_html("fig4_10", "Figure 4.10 — UI Stage 3: High-Fi Mockup UC1-A — Consumer Culinary Warm & Quiet -5% (Author: Le Trung Hung – 522H0032).", max_height_mm=96)}
 {render_figure_html("fig4_11", "Figure 4.11 — UI Stage 3: High-Fi Mockup UC3-A — Obsidian Dark KDS with NFR-04 PII Shield (Author: Le Trung Hung – 522H0032).", max_height_mm=96)}
 {render_figure_html("fig4_12", "Figure 4.12 — UI Stage 3: High-Fi Mockup UC4-A — Executive Bento BI Dashboard (Author: Le Trung Hung – 522H0032).", max_height_mm=96)}
-<p><strong>Complete 15-Row SSD-to-UI Traceability Matrix (UC1–UC4):</strong></p>
+<p class="lead-in"><strong>Complete 15-Row SSD-to-UI Traceability Matrix (UC1–UC4):</strong></p>
 {ssd_tbl}
 
 <h3>4.3.4 SQL Code</h3>
@@ -1801,7 +1851,7 @@ def build_part_c_html(
 {code_5}
 
 <h3>4.3.6 Integration of Use Cases</h3>
-<p>All four use cases operate together over shared SQLite tables and REST contracts, verified end-to-end by <code>tests/test_integration_e2e.py::test_e2e_uc2_uc1_uc3_uc4_full_lifecycle</code> (<strong>PASS in 0.212s</strong>):</p>
+<p>All four use cases operate together over shared SQLite tables and REST contracts, verified end-to-end by <code>tests/test_integration_e2e.py::test_e2e_uc2_uc1_uc3_uc4_full_lifecycle</code> (<strong>PASS in 0.102s</strong>):</p>
 {e2e_tbl}
 {code_e2e}
 
@@ -1809,10 +1859,12 @@ def build_part_c_html(
 <h1>V. System Testing, Deployment and Demonstration (7.5 marks)</h1>
 
 <h2>5.1 Testing: Test Plan and Test Cases</h2>
-<p>System verification uses a four-tier automated <code>pytest</code> harness with isolated per-test SQLite databases (<code>tests/conftest.py</code>) and FastAPI <code>TestClient</code>: (1) Wave 1 Foundation Gate tests (2 cases), (2) 20 Post-Condition test cases <code>T-01</code>–<code>T-20</code> mapped 1:1 from Part 2 Section 2.2 (<code>tests/test_postconditions.py</code>), (3) Cross-UC E2E lifecycle integration (<code>tests/test_integration_e2e.py</code>), and (4) 5-NFR benchmark &amp; fault/privacy audits (<code>tests/test_nfrs.py</code>). All <strong>28/28 pytest cases passed</strong> (executed <code>2026-11-27T13:19:28</code> by <code>Le Trung Hung (522H0032)</code>; archived in <code>docs/test_evidence/</code>).</p>
+<p>System verification uses a four-tier automated <code>pytest</code> harness with isolated per-test SQLite databases (<code>tests/conftest.py</code>) and FastAPI <code>TestClient</code>: (1) Wave 1 Foundation Gate tests (2 cases), (2) 20 Post-Condition test cases <code>T-01</code>–<code>T-20</code> mapped 1:1 from Part 2 Section 2.2 (<code>tests/test_postconditions.py</code>), (3) Cross-UC E2E lifecycle integration (<code>tests/test_integration_e2e.py</code>), and (4) 5-NFR benchmark &amp; fault/privacy audits (<code>tests/test_nfrs.py</code>). All <strong>28/28 pytest cases passed</strong> (executed <code>2026-11-27T18:44:27</code> by <code>Le Trung Hung (522H0032)</code>; archived in <code>docs/test_evidence/</code>).</p>
 {t_tbl}
-<p><strong>5-NFR Quantitative Benchmark Summary (5/5 PASS — docs/test_evidence/test_results.md):</strong> Note that the full pytest session run (<code>pytest_output.txt</code>, 8.52s total) also recorded in-loop NFR-01 p95 = 26.46 ms and NFR-02 50k = 221.03 ms, well below the 1,500 ms and 3,000 ms targets.</p>
+<p class="lead-in"><strong>5-NFR Quantitative Benchmark Summary (5/5 PASS — docs/test_evidence/test_results.md):</strong></p>
 {nfr_tbl}
+<p class="lead-in"><strong>Requirements-to-Implementation-to-Test Traceability Matrix (FR-01–FR-13 &amp; NFR-01–NFR-05):</strong></p>
+{trace_tbl}
 
 <h2>5.2 Deployment</h2>
 <p>SaigonBite OFDH deploys as a self-contained FastAPI + SQLite WAL application requiring Python 3.11+ (verified on 3.14.6) and zero external database servers. On startup, FastAPI&apos;s lifespan calls <code>DatabaseManager.ensure_initialized()</code> to automatically execute <code>sql/02_create_tables.sql</code> and <code>sql/03_sample_data.sql</code> into <code>data/saigonbite_ofdh.db</code> with WAL concurrency and foreign keys enabled.</p>
@@ -1821,27 +1873,29 @@ def build_part_c_html(
   <div class="callout-title">Release Repository, Live UI &amp; Health Verification</div>
   <ul>
     <li><strong>GitHub Repository &amp; Release v1.0:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (<a href="{RELEASE_TAG_URL}">Tag v1.0</a>)</li>
-    <li><strong>Culinary OS v2.0 Web UI:</strong> <code>http://127.0.0.1:8000/</code> &nbsp;|&nbsp; <strong>OpenAPI Swagger Docs:</strong> <code>http://127.0.0.1:8000/docs</code></li>
+    <li><strong>Culinary OS v2.0 Web UI:</strong> <code>http://127.0.0.1:8000/</code> &nbsp;|&nbsp; <strong>OpenAPI Swagger Docs:</strong> <code>http://127.0.0.1:8000/docs</code> (26 REST paths / 27 HTTP operations)</li>
     <li><strong>Health Probe:</strong> <code>GET /api/health</code> &rarr; <code>{{"status": "ok", "team": "Team A1", "author": "Le Trung Hung (522H0032)"}}</code></li>
-    <li><strong>1-Click Reset:</strong> <code>POST /api/demo/reset</code> cleanly restores the seeded HCMC dataset for repeatable demonstrations.</li>
+    <li><strong>1-Click Reset:</strong> <code>POST /api/demo/reset</code> cleanly restores the seeded HCMC dataset and live-shift timestamps for repeatable demonstrations.</li>
   </ul>
 </div>
 
 <h2>5.3 Demonstration</h2>
 <p>The live system walkthrough exercises UC1–UC4 and OpenAPI documentation across all three UI personas. High-resolution captures (2880&times;1800 @2x) from the live FastAPI + Playwright server are shown in Figures 5.1–5.5. <em>[Final Demonstration Video URL: Reserved for Sprint 3 — 7 December 2026]</em>.</p>
 {demo_tbl}
-{render_figure_html("fig5_1", "Figure 5.1 — Live UC1 Consumer Ordering: HCMC Hub Q1, Bilingual Menu, Quiet -5% & SAIGON10 Quotation (1440x900 @2x).", max_height_mm=100)}
-{render_figure_html("fig5_2", "Figure 5.2 — Live UC2 Admin Hub & Capacity Console: Segmented Load Meter & Admin Audit Log (1440x900 @2x).", max_height_mm=100)}
-{render_figure_html("fig5_3", "Figure 5.3 — Live UC3 Obsidian Dark KDS: #1006 A-06 5-Min SLA Alert & NFR-04 Masked PII Inspector (1440x900 @2x).", max_height_mm=100)}
-{render_figure_html("fig5_4", "Figure 5.4 — Live UC4 Executive BI Dashboard: 785,000 VND Net Sales, NFR-02 Latency & NFR-05 Delta VND 0.00 (1440x900 @2x).", max_height_mm=100)}
-{render_figure_html("fig5_5", "Figure 5.5 — Live OpenAPI / Swagger UI Documentation at /docs (1440x900 @2x).", max_height_mm=100)}
+{render_figure_html("fig5_1", "Figure 5.1 — Live UC1 Consumer Ordering: HCMC OpenStreetMap, Stepper, Bilingual DishCards, Quiet -5% & SAIGON10 Quotation (1440x900 @2x).", max_height_mm=100)}
+{render_figure_html("fig5_2", "Figure 5.2 — Live UC2 Admin Hub & Capacity Console: 20-Slot Segmented Load Meter & Admin Audit Log (1440x900 @2x).", max_height_mm=100)}
+{render_figure_html("fig5_3", "Figure 5.3 — Live UC3 Obsidian Dark KDS: #1006 A-06 5-Min SLA Alert, NFR-04 Masked PII Inspector & Above-Fold Actions (1440x900 @2x).", max_height_mm=100)}
+{render_figure_html("fig5_4", "Figure 5.4 — Live UC4 Executive BI Dashboard: 785,000 VND Net Sales, Chart.js Visuals, NFR-02 Latency & NFR-05 Delta VND 0.00 (1440x900 @2x).", max_height_mm=100)}
+{render_figure_html("fig5_5", "Figure 5.5 — Live OpenAPI / Swagger UI Documentation (26 REST paths / 27 operations) at /docs (1440x900 @2x).", max_height_mm=100)}
 
 <div class="page-break"></div>
 <h1>Conclusions / Recommendations (0.25 point)</h1>
-<p>Sprint 2 (Part 3) delivered a complete, rigorously verified implementation of the four-use-case SaigonBite OFDH subsystem authored by <strong>{html_lib.escape(AUTHOR_LABEL)}</strong> under <strong>{html_lib.escape(TEAM_LABEL)}</strong>. All six architectural refinements (<code>DR-01</code>–<code>DR-06</code>), the 11-table SQLite WAL database, the multi-persona Culinary OS v2.0 UI and Figma kit, and the four-layer Python/FastAPI backend passed <strong>28/28 automated pytest cases</strong> (including 20/20 post-condition tests, Cross-UC E2E integration at <code>132,750.00 VND</code> with <code>0.00 VND</code> delta, NFR-01 <code>p95 = 5.80 ms</code>, and NFR-02 <code>50,012</code> orders in <code>149.92 ms</code>).</p>
-<p><strong>Sprint 3 &amp; Future Recommendations (Target: 7 December 2026):</strong> (1) Complete the 1-page Executive Summary synthesizing Parts 1–3; (2) record and attach the narrated final demonstration video; and (3) for production rollout beyond the course subsystem, integrate live VNPay/MoMo/Stripe payment webhooks and real-time courier GPS tracking.</p>
+<p>Sprint 2 (Part 3) delivered a complete, rigorously verified implementation of the four-use-case SaigonBite OFDH subsystem authored by <strong>{html_lib.escape(AUTHOR_LABEL)}</strong> under <strong>{html_lib.escape(TEAM_LABEL)}</strong> across <strong>{total_loc:,} lines</strong> and <strong>{total_files} files</strong>. All six architectural refinements (<code>DR-01</code>–<code>DR-06</code>), the 11-table SQLite WAL database, the multi-persona Culinary OS v2.0 UI and Figma kit, and the four-layer Python/FastAPI backend passed <strong>28/28 automated pytest cases</strong> (including 20/20 post-condition tests, Cross-UC E2E integration at <code>132,750.00 VND</code> with <code>0.00 VND</code> delta, NFR-01 <code>{html_lib.escape(nfr_rows[0][3])}</code>, and NFR-02 <code>{html_lib.escape(nfr_rows[1][3])}</code>).</p>
+<p class="lead-in"><strong>Sprint Execution &amp; Velocity Summary (Synced with TeamA1_RAD_Team_Workbook.xlsx):</strong></p>
+{sprint_tbl}
+<p><strong>Sprint 3 &amp; Future Recommendations (Target: 7 December 2026):</strong> (1) Complete the 1-page Executive Summary synthesizing Parts 1–3; (2) record and attach the narrated final 15-minute demonstration video and transcript; and (3) for production rollout beyond the course subsystem, integrate live VNPay/MoMo/Stripe payment webhooks and real-time courier GPS tracking.</p>
 
-<h2>References</h2>
+<h1>References</h1>
 {refs_html}
 
 <div class="page-break"></div>
@@ -1869,14 +1923,14 @@ def build_part_c_html(
 </html>"""
 
 
-def build_part_a_html(toc_entries: list[tuple[int, str, int]]) -> str:
+def build_part_a_html(toc_entries: list[tuple[int, str, int]], total_loc: int) -> str:
     """Build exact 3-page Part A HTML (Page 1 Cover+Abstract, Page 2 IP, Page 3 Updated TOC)."""
     toc_rows_html = []
     for level, title, pno in toc_entries:
-        indent = {1: "0px", 2: "16px", 3: "32px"}[level]
+        indent = {1: "0px", 2: "15px", 3: "30px"}[level]
         weight = "700" if level == 1 else ("600" if level == 2 else "400")
         color = "#0F2744" if level == 1 else "#1E293B"
-        size = "9.2pt" if level == 1 else ("8.6pt" if level == 2 else "8.1pt")
+        size = "8.8pt" if level == 1 else ("8.2pt" if level == 2 else "7.8pt")
         toc_rows_html.append(
             f'<div class="toc-row" style="padding-left:{indent}; font-weight:{weight}; color:{color}; font-size:{size};">'
             f'<span class="toc-title">{html_lib.escape(title)}</span>'
@@ -1988,12 +2042,12 @@ h1 {{
     margin: 0 0 12px 0;
 }}
 .ip-body p {{ margin: 0 0 10px 0; font-size: 9.8pt; line-height: 1.5; }}
-.toc-list {{ margin-top: 6px; }}
+.toc-list {{ margin-top: 4px; }}
 .toc-row {{
     display: flex;
     align-items: baseline;
-    line-height: 1.38;
-    margin-bottom: 1.5px;
+    line-height: 1.24;
+    margin-bottom: 1.0px;
 }}
 .toc-title {{ flex: 0 1 auto; white-space: nowrap; }}
 .toc-dots {{
@@ -2035,7 +2089,7 @@ h1 {{
   <table class="abstract-box">
     <thead><tr><th>Abstract</th></tr></thead>
     <tbody><tr><td>
-      This report documents the business requirements, system analysis, object-oriented design, full-stack implementation, and verification of the four-use-case SaigonBite Online Food Delivery Hub Platform (OFDH) subsystem developed by <strong>Team A1</strong> (formerly Team F12 in Part 2; sole contributor <strong>Le Trung Hung — 522H0032</strong>). The selected use cases span customer quotation, voucher validation, and order submission (UC1), cloud-kitchen hub and capacity administration (UC2), kitchen order confirmation/rejection with atomic load updates and PII masking (UC3), and executive management reporting with CSV/PDF export (UC4). Part 3 extends the Part 2 BRS/SRS baseline with an Integrated Subsystem DCD, Package Diagram, 11-table SQLite WAL Database &amp; ERD, Modified Sequence Diagrams, the SaigonBite Culinary OS v2.0 Figma UI/UX kit, 13,148 lines of Python/FastAPI/SQL/Test implementation, and 28/28 automated pytest verification including 5 quantitative NFR benchmarks.
+      This report documents the business requirements, system analysis, object-oriented design, full-stack implementation, and verification of the four-use-case SaigonBite Online Food Delivery Hub Platform (OFDH) subsystem developed by <strong>Team A1</strong> (formerly Team F12 in Part 2; sole contributor <strong>Le Trung Hung — 522H0032</strong>). The selected use cases span customer quotation, voucher validation, and order submission (UC1), cloud-kitchen hub and capacity administration (UC2), kitchen order confirmation/rejection with atomic load updates and PII masking (UC3), and executive management reporting with CSV/PDF export (UC4). Part 3 extends the Part 2 BRS/SRS baseline with an Integrated Subsystem DCD, Package Diagram, 11-table SQLite WAL Database &amp; ERD, Modified Sequence Diagrams, the SaigonBite Culinary OS v2.0 Figma UI/UX kit, {total_loc:,} lines of Python/FastAPI/SQL/Test implementation, and 28/28 automated pytest verification including 5 quantitative NFR benchmarks.
     </td></tr></tbody>
   </table>
 
@@ -2099,6 +2153,46 @@ def find_page_indices(reader: pypdf.PdfReader, markers: dict[str, str], default_
                     break
         found[key] = default_idx if idx is None else idx
     return found
+
+
+def make_part2_patch_overlay(
+    width_pt: float, height_pt: float, page_num: int, is_exec_summary: bool = False
+) -> pypdf.PageObject:
+    """Mask legacy Part 2 'Team F12' footer (and Page 4 Sprint 2 notice), stamping uniform A4 Team A1 footer."""
+    buf = io.BytesIO()
+    c = rl_canvas.Canvas(buf, pagesize=(width_pt, height_pt))
+    c.saveState()
+
+    # White-out scaled Part 2 bottom footer band (~y=68..84pt on A4 after Letter->A4 scale+translate)
+    c.setFillColor(rl_colors.white)
+    c.rect(70.0, 65.0, width_pt - 140.0, 24.0, fill=1, stroke=0)
+
+    # On Page 4 (Executive Summary), mask outdated '[Reserved for Sprint 2 / Part 3 — 30 November 2026]' at y=720.9pt
+    if is_exec_summary:
+        c.rect(48.0, 714.0, 420.0, 22.0, fill=1, stroke=0)
+        c.setFillColor(rl_colors.HexColor("#334155"))
+        c.setFont("Helvetica", 10.5)
+        c.drawString(54.5, 720.9, "[Reserved for Final Submission (Sprint 3) — 7 December 2026]")
+
+    left_txt = f"{FOOTER_PREFIX} | Page "
+    num_txt = str(page_num)
+    c.setFont("Helvetica", 8.5)
+    w_left = c.stringWidth(left_txt, "Helvetica", 8.5)
+    c.setFont("Helvetica-Bold", 9.0)
+    w_num = c.stringWidth(num_txt, "Helvetica-Bold", 9.0)
+    x_start = (width_pt - (w_left + w_num)) / 2.0
+    c.setFillColor(rl_colors.HexColor("#475569"))
+    c.setFont("Helvetica", 8.5)
+    c.drawString(x_start, 18.0, left_txt)
+    c.setFillColor(rl_colors.HexColor("#0F2744"))
+    c.setFont("Helvetica-Bold", 9.0)
+    c.drawString(x_start + w_left, 18.0, num_txt)
+
+    c.restoreState()
+    c.showPage()
+    c.save()
+    buf.seek(0)
+    return pypdf.PdfReader(buf).pages[0]
 
 
 def make_footer_overlay(width_pt: float, height_pt: float, page_num: int) -> pypdf.PageObject:
@@ -2264,30 +2358,72 @@ def build_pdf(
             (2, "5.3 Demonstration", p_idx["s5_3"] + 1),
             (1, "Conclusions / Recommendations", p_idx["conc"] + 1),
             (1, "References", p_idx["refs"] + 1),
-            (1, "Appendices 1–5 (Summary, Full-Size DCD, Contribution, AI Log)", p_idx["app"] + 1),
+            (1, "Appendices 1–2 (Overview & Design Diagrams Summary)", p_idx["app"] + 1),
+            (2, "Appendix 3: Integrated Subsystem Final DCD (Figure 4.1)", p_idx["app3"] + 1),
+            (2, "Appendix 4: Contribution Statement (522H0032)", p_idx["app4"] + 1),
+            (2, "Appendix 5: Generative AI Usage Log", p_idx["app5"] + 1),
         ]
 
-        part_a_html = build_part_a_html(toc_entries)
+        part_a_html = build_part_a_html(toc_entries, total_loc)
         part_a_pdf = work_dir / "part_a.pdf"
         render_html_to_pdf(part_a_html, part_a_pdf, work_dir, "part_a")
         part_a_reader = pypdf.PdfReader(str(part_a_pdf))
         assert len(part_a_reader.pages) == 3, f"Part A must be 3 pages to keep Part B aligned on 4..49; got {len(part_a_reader.pages)}"
 
-        # Merge Part A + Part B + Part C and stamp exact page footers on Part A & Part C
+        # Merge Part A + Part B (normalized to uniform A4 + patched Team A1 footers) + Part C
+        a4_w, a4_h = 595.28, 841.89
         writer = pypdf.PdfWriter()
         for idx, page in enumerate(part_a_reader.pages):
             added_page = writer.add_page(page)
             overlay = make_footer_overlay(float(added_page.mediabox.width), float(added_page.mediabox.height), idx + 1)
             added_page.merge_page(overlay)
 
-        for page in part_b_reader.pages:
-            writer.add_page(page)
+        for idx, page in enumerate(part_b_reader.pages):
+            merged_page_num = b_base + idx + 1
+            blank_a4 = writer.add_blank_page(width=a4_w, height=a4_h)
+            scale = a4_w / float(page.mediabox.width)
+            y_shift = (a4_h - float(page.mediabox.height) * scale) / 2.0
+            blank_a4.merge_transformed_page(page, Transformation().scale(scale, scale).translate(0, y_shift))
+            patch = make_part2_patch_overlay(a4_w, a4_h, merged_page_num, is_exec_summary=(idx == 0))
+            blank_a4.merge_page(patch)
 
         for idx, page in enumerate(part_c_reader.pages):
             merged_page_num = c_base + idx + 1
             added_page = writer.add_page(page)
             overlay = make_footer_overlay(float(added_page.mediabox.width), float(added_page.mediabox.height), merged_page_num)
             added_page.merge_page(overlay)
+
+        # Add clickable PDF internal link annotations over every Page 3 TOC line
+        from collections import defaultdict
+
+        toc_rows: dict[float, list[tuple[float, str]]] = defaultdict(list)
+
+        def _collect_toc_y(text, cm, tm, fontDict, fontSize):
+            if not text.strip():
+                return
+            x_pt = float(cm[0] * tm[4] + cm[2] * tm[5] + cm[4])
+            y_pt = float(cm[1] * tm[4] + cm[3] * tm[5] + cm[5])
+            toc_rows[round(y_pt, 1)].append((x_pt, text))
+
+        part_a_reader.pages[2].extract_text(visitor_text=_collect_toc_y)
+        toc_line_rects: list[tuple[str, tuple[float, float, float, float]]] = []
+        for y_pt in sorted(toc_rows.keys(), reverse=True):
+            joined = "".join(t for _, t in sorted(toc_rows[y_pt], key=lambda p: p[0])).strip()
+            norm = re.sub(r"\s+", "", joined)
+            if norm and "TableofContents" not in norm and "TeamA1" not in norm:
+                toc_line_rects.append((norm, (42.0, y_pt - 3.5, a4_w - 42.0, y_pt + 10.5)))
+
+        used_rects: set[int] = set()
+        for _lvl, t_title, t_page1 in toc_entries:
+            key_norm = re.sub(r"\s+", "", t_title)[:14]
+            for r_idx, (norm, rect) in enumerate(toc_line_rects):
+                if r_idx not in used_rects and norm.startswith(key_norm):
+                    writer.add_annotation(
+                        page_number=2,
+                        annotation=Link(rect=rect, target_page_index=t_page1 - 1, border=[0, 0, 0]),
+                    )
+                    used_rects.add(r_idx)
+                    break
 
         # Hierarchical PDF Outline / Bookmarks (keyword args for pypdf >= 7)
         b_front = writer.add_outline_item(title="Cover & Front Matter", page_number=p_idx["cover"])
@@ -2333,8 +2469,8 @@ def build_pdf(
         writer.add_outline_item(title="5.2 Deployment", page_number=p_idx["s5_2"], parent=b_s5)
         writer.add_outline_item(title="5.3 Demonstration", page_number=p_idx["s5_3"], parent=b_s5)
 
-        b_conc = writer.add_outline_item(title="Conclusions / Recommendations & References", page_number=p_idx["conc"])
-        writer.add_outline_item(title="References", page_number=p_idx["refs"], parent=b_conc)
+        writer.add_outline_item(title="Conclusions / Recommendations", page_number=p_idx["conc"])
+        writer.add_outline_item(title="References", page_number=p_idx["refs"])
 
         b_app = writer.add_outline_item(title="Appendices 1–5", page_number=p_idx["app"])
         writer.add_outline_item(title="Appendix 1 & 2: System Overview & Analysis/Design Diagrams", page_number=p_idx["app"], parent=b_app)

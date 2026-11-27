@@ -48,7 +48,7 @@ Step 3 — Start the integrated 4-UC application (auto-initializes SQLite DB fro
 
 Step 4 — Open in browser:
   - Live Web App (SaigonBite Culinary OS v2.0): http://127.0.0.1:8000
-  - Swagger Interactive API Docs (26 endpoints): http://127.0.0.1:8000/docs
+  - Swagger Interactive API Docs (26 REST paths / 27 HTTP operations): http://127.0.0.1:8000/docs
   - Health Check: http://127.0.0.1:8000/api/health
   - 1-Click Reset Demo Data: click "Reset Demo DB" in top navbar (POST /api/demo/reset)
 
@@ -59,17 +59,17 @@ Step 4 — Open in browser:
 
 Measured Results (verified 27 Nov 2026):
   - Post-Condition Tests (T-01..T-20):  20 / 20 PASS (5 per UC)
-  - E2E Cross-UC Integration Test:      1 / 1  PASS (UC2 -> UC1 -> UC3 -> UC4, 0.212s)
+  - E2E Cross-UC Integration Test:      1 / 1  PASS (UC2 -> UC1 -> UC3 -> UC4, 0.102s)
   - Gate 1 Foundation Tests:            2 / 2  PASS
-  - NFR-01 (200 Quotations Latency):    p95 = 5.80 ms  (Target < 1500.0 ms) — PASS
-  - NFR-02 (50,012 Historical Orders):  149.92 ms      (Target < 3000.0 ms) — PASS
+  - NFR-01 (200 Quotations Latency):    p95 = 6.80 ms  (Target < 1500.0 ms) — PASS
+  - NFR-02 (50,012 Historical Orders):  154.39 ms      (Target < 3000.0 ms) — PASS
   - NFR-03 (Atomic Fault Rollback):     Orders & KitchenCapacity rolled back — PASS
   - NFR-04 (Kitchen PII Masking):       0 raw phone/passport/street leaks   — PASS
   - NFR-05 (Exact Decimal Math):        Reconciliation Delta = VND 0.00     — PASS
 
 4. PART 3 SUBMISSION FILES INVENTORY (`submission/`)
 --------------------------------------------------------------------------------
-1. TeamA1_BRS_SRS_for_SaigonBite.pdf    — Complete Report (88 pages, Sections I–V,
+1. TeamA1_BRS_SRS_for_SaigonBite.pdf    — Complete Report (92 pages, Sections I–V,
                                           References, Appendices 1–5, PDF bookmarks)
 2. TeamA1_Part3_Sections_IV_V.docx      — Editable Word source for Sections IV–V & App. 3–5
 3. TeamA1_Presentation_for_SaigonBite.pptx — 14-slide Part 3 Sprint 2 Review deck

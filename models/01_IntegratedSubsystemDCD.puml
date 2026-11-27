@@ -84,7 +84,7 @@ package "View Layer (Web UI — src/view/)" as ViewLayer #EFF6FF {
         + loadUC4Filters(): ReportFilterInitDTO
         + generateUC4Report(): ManagementReportDTO
         + renderUC4Report(rpt: ManagementReportDTO): void
-        + exportReport(format: str): Blob
+        + exportUC4Report(format: str): void
     }
 }
 
@@ -426,6 +426,12 @@ package "Domain Layer (src/domain/)" as DomainLayer #FFF7ED {
         + compute_delivery_kpis(orders: List[Order]): None
         + mark_empty_dataset(): None
     }
+
+    ' Two-row vertical stacking inside DomainLayer so canvas stays compact & unclipped
+    Hub -[hidden]down-> CustomerTypeEnum
+    Voucher -[hidden]down-> PaymentChannelEnum
+    Order -[hidden]down-> ReportStateEnum
+    PaymentTransaction -[hidden]down-> ReportTypeEnum
 }
 
 ' ============================================================================
@@ -506,6 +512,11 @@ package "Data Access Layer (src/dao/)" as DaoLayer #F1F5F9 {
         + get_report_audit_logs(limit: int): list[ReportAuditLogDTO]
         + get_report_audit_by_id(report_id: str): Optional[dict]
     }
+
+    ' Compact two-row DAO layout
+    DatabaseManager -[hidden]down-> PaymentDAO
+    HubDAO -[hidden]down-> KitchenDAO
+    OrderDAO -[hidden]down-> ReportDAO
 }
 
 ' ============================================================================

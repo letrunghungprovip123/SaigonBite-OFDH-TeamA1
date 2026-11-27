@@ -69,10 +69,29 @@
       within_radius: 'Within',
       outside_radius: 'Exceeds',
       step1_title: 'Quote & Distance',
+      step1_sub: 'Haversine + Fee',
       step2_title: 'Voucher',
+      step2_sub: 'Promo / Quiet',
       step3_title: 'Payment & Lock',
+      step3_sub: 'COD / Gateway',
       eligible_badge: 'Eligible',
       oob_badge: 'Out of Radius',
+      uc2_title: 'Manage Hubs & Kitchen Capacity',
+      uc2_subtitle: 'Configure HCMC cloud-kitchen hubs, live segmented capacity meters (30% Quiet / 80% Busy), lifecycle controls, and audit trail.',
+      uc3_title: 'Kitchen Order Queue & Atomic Confirmation',
+      uc3_subtitle: 'High-contrast KDS display • Strict NFR-04 PII masking • Atomic confirm/load increment (NFR-03) • A-06 5-min SLA alert.',
+      uc3_inspector_title: 'Order Preparation Inspector',
+      uc3_inspector_sub: 'Select a ticket from the queue to inspect masked details and act.',
+      uc3_prep_ticket: 'Kitchen Preparation Ticket',
+      uc4_title: 'Executive Management Reports & Analytics',
+      uc4_subtitle: 'Exact Decimal reconciliation (NFR-05), sub-3s aggregation (NFR-02), hub workload breakdown, and CSV/PDF export.',
+      btn_export_csv: '⬇ Export CSV',
+      btn_export_pdf: '⬇ Export PDF',
+      lbl_report_type: 'Report Type',
+      lbl_start_date: 'Start Date',
+      lbl_end_date: 'End Date',
+      lbl_hub_filter: 'Hub Filter (Includes Archived)',
+      btn_generate_report: 'Generate Report',
     },
     vi: {
       brand_subtitle: 'Nền tảng Bếp Trung Tâm & Giao Đồ Ăn TP.HCM',
@@ -132,10 +151,29 @@
       within_radius: 'Trong',
       outside_radius: 'Vượt quá',
       step1_title: 'Báo Giá & Khoảng Cách',
+      step1_sub: 'Haversine + Phí Giao',
       step2_title: 'Mã Giảm Giá',
+      step2_sub: 'Voucher / Ít Tải',
       step3_title: 'Thanh Toán & Khóa',
+      step3_sub: 'COD / Cổng Online',
       eligible_badge: 'Hợp Lệ',
       oob_badge: 'Ngoài Bán Kính',
+      uc2_title: 'Quản Lý Hub & Công Suất Bếp',
+      uc2_subtitle: 'Cấu hình bếp trung tâm TP.HCM, thanh tải 20 mức (30% Ít tải / 80% Bận), trạng thái hoạt động và nhật ký kiểm toán.',
+      uc3_title: 'Hàng Đợi Bếp & Xác Nhận Giao Dịch Nguyên Tử',
+      uc3_subtitle: 'Giao diện Bếp tối tương phản cao • Ẩn PII ở backend (NFR-04) • Cộng tải nguyên tử (NFR-03) • Cảnh báo SLA 5 phút (A-06).',
+      uc3_inspector_title: 'Chi Tiết Đơn Chuẩn Bị (Đã Ẩn PII)',
+      uc3_inspector_sub: 'Chọn một phiếu đơn bên trái để xem món và thao tác xác nhận/từ chối.',
+      uc3_prep_ticket: 'Phiếu Chế Biến Tại Bếp',
+      uc4_title: 'Báo Cáo Điều Hành & Phân Tích Dữ Liệu',
+      uc4_subtitle: 'Đối soát Decimal tuyệt đối (NFR-05), tổng hợp 50k đơn < 3s (NFR-02), hiệu suất theo Hub và xuất CSV/PDF.',
+      btn_export_csv: '⬇ Xuất CSV',
+      btn_export_pdf: '⬇ Xuất PDF',
+      lbl_report_type: 'Loại Báo Cáo',
+      lbl_start_date: 'Từ Ngày',
+      lbl_end_date: 'Đến Ngày',
+      lbl_hub_filter: 'Lọc Theo Hub (Gồm Đã Lưu Trữ)',
+      btn_generate_report: 'Tạo Báo Cáo',
     },
   };
 
@@ -174,22 +212,22 @@
     uc1: {
       persona: 'consumer',
       label: 'Consumer Culinary',
-      pillClass: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E54826]/15 text-[#FF9B85] border border-[#E54826]/30',
+      pillClass: 'hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E54826]/15 text-[#FF9B85] border border-[#E54826]/30 whitespace-nowrap',
     },
     uc2: {
       persona: 'ops',
       label: 'Executive Bento Ops',
-      pillClass: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-400/30',
+      pillClass: 'hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-400/30 whitespace-nowrap',
     },
     uc3: {
       persona: 'kds',
       label: 'Obsidian Dark KDS',
-      pillClass: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-[#38BDF8] border border-sky-400/35',
+      pillClass: 'hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-[#38BDF8] border border-sky-400/35 whitespace-nowrap',
     },
     uc4: {
       persona: 'ops',
       label: 'Executive Bento BI',
-      pillClass: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30',
+      pillClass: 'hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 whitespace-nowrap',
     },
   };
 
@@ -273,6 +311,25 @@
     const num = Number(amount || 0);
     if (!Number.isFinite(num)) return 'VND 0.00';
     return `VND ${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function todayISO() {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function formatCountdown(deadlineIso) {
+    if (!deadlineIso) return null;
+    const ms = new Date(deadlineIso).getTime() - Date.now();
+    if (!Number.isFinite(ms)) return null;
+    if (ms <= 0) return { expired: true, label: 'EXPIRED' };
+    const totalSec = Math.floor(ms / 1000);
+    const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    return { expired: false, label: `${m}:${s} LEFT` };
   }
 
   function formatDateTime(iso) {
@@ -439,6 +496,9 @@
       if (payload) {
         if (typeof payload.detail === 'string') {
           detail = payload.detail;
+        } else if (payload.detail && typeof payload.detail === 'object' && !Array.isArray(payload.detail)) {
+          const code = payload.detail.error_code ? `[${payload.detail.error_code}] ` : '';
+          detail = `${code}${payload.detail.message || JSON.stringify(payload.detail)}`;
         } else if (Array.isArray(payload.detail)) {
           detail = payload.detail.map((d) => `${(d.loc || []).slice(-1)[0] || 'field'}: ${d.msg}`).join('; ');
         } else if (payload.message) {
@@ -488,6 +548,7 @@
   async function switchTab(tabName) {
     state.activeTab = tabName;
     setPersonaTheme(tabName);
+    window.scrollTo({ top: 0, behavior: 'instant' });
 
     document.querySelectorAll('.nav-tab').forEach((btn) => {
       const active = btn.dataset.tab === tabName;
@@ -572,10 +633,9 @@
   function initUC1Map() {
     if (state.uc1.map || typeof L === 'undefined') return;
     const map = L.map('uc1-map', { zoomControl: true }).setView([10.7725, 106.6980], 12);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      subdomains: 'abcd',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
     const deliveryIcon = L.divIcon({
@@ -861,6 +921,7 @@
 
     grid.innerHTML = items.map((m) => {
       const name = state.lang === 'vi' ? m.item_name_vi : m.item_name_en;
+      const altName = state.lang === 'vi' ? m.item_name_en : m.item_name_vi;
       const desc = state.lang === 'vi' ? m.description_vi : m.description_en;
       const brand = state.lang === 'vi' ? m.brand_name_vi : m.brand_name_en;
       const cartEntry = state.uc1.cart[m.menu_item_id];
@@ -883,6 +944,7 @@
                 : `<span class="text-[10px] text-[#78716C] font-mono tabular-nums">#${m.menu_item_id}</span>`}
             </div>
             <h3 class="font-display font-bold text-[15px] text-[#1C1917] mt-2 leading-snug">${escapeHtml(name)}</h3>
+            <p class="text-[11px] font-medium text-[#78716C] mt-0.5 truncate">${escapeHtml(altName)}</p>
             <p class="text-xs text-[#78716C] mt-1 line-clamp-2 leading-relaxed">${escapeHtml(desc)}</p>
           </div>
 
@@ -984,6 +1046,7 @@
     state.uc1.hasReceipt = false;
     $('uc1-quote-result').classList.add('hidden');
     $('uc1-quote-error').classList.add('hidden');
+    if ($('uc1-voucher-error')) $('uc1-voucher-error').classList.add('hidden');
     updateUC1Stepper();
   }
 
@@ -1075,9 +1138,12 @@
     }
   }
 
-  function renderUC1Quote(quote) {
+  function renderUC1Quote(quote, options = {}) {
+    const { silent = false } = options;
     const errBox = $('uc1-quote-error');
     const okBox = $('uc1-quote-result');
+    const vErrBox = $('uc1-voucher-error');
+    if (vErrBox) vErrBox.classList.add('hidden');
 
     if (!quote.eligible) {
       state.uc1.activeQuote = null;
@@ -1154,7 +1220,9 @@
     updateAllowedChannelsUI();
     updateUC1Stepper();
 
-    showToast(`Quotation #${quote.order_id} ready (${ms} ms)`, 'success');
+    if (!silent) {
+      showToast(`Quotation #${quote.order_id} ready (${ms} ms)`, 'success');
+    }
   }
 
   async function applyUC1Voucher() {
@@ -1162,6 +1230,9 @@
       showToast('Please request a quotation first (Step 1).', 'warning');
       return;
     }
+    const vErrBox = $('uc1-voucher-error');
+    if (vErrBox) vErrBox.classList.add('hidden');
+
     const code = $('uc1-voucher-input').value.trim().toUpperCase();
     if (!code) {
       showToast('Enter a voucher code (e.g., SAIGON10).', 'warning');
@@ -1173,9 +1244,22 @@
         method: 'POST',
         body: JSON.stringify({ voucher_code: code }),
       });
-      renderUC1Quote(updatedQuote);
+      if (!updatedQuote.eligible) {
+        const msg = `${updatedQuote.error_code || 'VOUCHER_INVALID'}: ${updatedQuote.error_reason || 'Voucher cannot be applied.'}`;
+        if (vErrBox) {
+          vErrBox.textContent = msg;
+          vErrBox.classList.remove('hidden');
+        }
+        showToast(msg, 'warning');
+        return;
+      }
+      renderUC1Quote(updatedQuote, { silent: true });
       showToast(`Voucher ${code} applied successfully!`, 'success');
     } catch (err) {
+      if (vErrBox) {
+        vErrBox.textContent = err.message;
+        vErrBox.classList.remove('hidden');
+      }
       showToast(`Voucher rejected: ${err.message}`, 'error');
     }
   }
@@ -1199,6 +1283,7 @@
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      state.uc4.currentReport = null;
       renderUC1Receipt(conf);
       await loadUC1PendingPayments();
       if (conf.order_status === 'PendingPayment') {
@@ -1275,39 +1360,53 @@
       return;
     }
 
-    container.innerHTML = state.uc1.pendingOrders.map((o) => `
+    container.innerHTML = state.uc1.pendingOrders.map((o) => {
+      const cd = formatCountdown(o.retry_deadline);
+      const isTourist = ['VISA', 'MASTERCARD'].includes(String(o.payment_channel || '').toUpperCase());
+      const channels = isTourist ? ['VISA', 'MASTERCARD'] : ['VNPAY', 'MOMO'];
+      const chOptions = channels.map((ch) => `<option value="${ch}" ${ch === o.payment_channel ? 'selected' : ''}>${ch}</option>`).join('');
+      return `
       <div class="py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-0.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="font-mono font-bold tabular-nums text-sm text-[#1C1917]">Order #${o.order_id}</span>
             <span class="status-badge badge-pending">${escapeHtml(o.order_status)}</span>
+            ${cd ? `<span data-retry-countdown="${escapeHtml(o.retry_deadline)}" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums ${cd.expired ? 'bg-rose-100 text-[#E11D48]' : 'bg-amber-100 text-amber-900'}">${cd.label}</span>` : ''}
             <span class="text-xs font-mono font-semibold tabular-nums text-[#E54826]">${formatVND(o.final_total)}</span>
           </div>
           <div class="text-xs text-[#78716C]">
             ${escapeHtml(o.hub_name)} • ${escapeHtml(o.payment_channel)} •
-            <span class="font-mono tabular-nums text-amber-800">Retry Deadline: ${formatDateTime(o.retry_deadline)}</span>
+            <span class="font-mono tabular-nums text-amber-800">Deadline: ${formatDateTime(o.retry_deadline)}</span>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <select data-retry-channel-for="${o.order_id}" class="field-input w-auto text-xs py-1 px-2 font-mono">${chOptions}</select>
           <button type="button" data-retry-id="${o.order_id}" data-retry-res="APPROVED" class="btn-teal text-xs py-1.5 px-3">Retry (Approve)</button>
           <button type="button" data-retry-id="${o.order_id}" data-retry-res="DECLINED" class="btn-amber text-xs py-1.5 px-3">Retry (Decline)</button>
           <button type="button" data-retry-id="${o.order_id}" data-retry-res="EXPIRED" class="btn-danger text-xs py-1.5 px-3">Simulate 10m Timeout (Cancel)</button>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
     container.querySelectorAll('[data-retry-id]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const oid = Number(btn.dataset.retryId);
         const sim = btn.dataset.retryRes;
+        const chSel = container.querySelector(`[data-retry-channel-for="${oid}"]`);
+        const paymentChannel = chSel ? chSel.value : null;
         try {
           const conf = await apiFetch(`/api/uc1/orders/${oid}/retry-payment`, {
             method: 'POST',
-            body: JSON.stringify({ simulate_gateway_result: sim }),
+            body: JSON.stringify({
+              payment_channel: paymentChannel,
+              simulate_gateway_result: sim,
+            }),
           });
+          state.uc4.currentReport = null;
           renderUC1Receipt(conf);
           await loadUC1PendingPayments();
-          const toastType = sim === 'APPROVED' ? 'success' : (sim === 'EXPIRED' ? 'info' : 'warning');
+          const toastType = conf.order_status === 'PendingKitchen' ? 'success' : (conf.order_status === 'Cancelled' ? 'info' : 'warning');
           showToast(conf.message || `Order #${oid} updated to ${conf.order_status}`, toastType);
         } catch (err) {
           showToast(`Retry failed: ${err.message}`, 'error');
@@ -1376,7 +1475,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-mono tabular-nums text-xs font-bold text-[#64748B]">HUB #${h.hub_id}</span>
                   <span class="status-badge ${statusBadgeClass(h.operating_status)}">${escapeHtml(h.operating_status)}</span>
-                  ${h.is_quiet_kitchen ? '<span class="status-badge badge-quiet">⚡ Quiet -5%</span>' : ''}
+                  ${(h.is_quiet_kitchen && h.operating_status === 'Active' && !h.is_archived) ? '<span class="status-badge badge-quiet">⚡ Quiet -5%</span>' : ''}
                 </div>
                 <h3 class="font-display font-bold text-base text-[#0F172A] mt-1">${escapeHtml(h.hub_name)}</h3>
               </div>
@@ -1387,7 +1486,7 @@
               <span>GPS: ${Number(h.latitude).toFixed(4)}, ${Number(h.longitude).toFixed(4)}</span>
               <span>Radius: ${h.max_radius_km} km</span>
             </div>
-            ${h.archive_reason ? `<p class="text-[11px] text-[#475569] bg-slate-100 rounded-lg px-2.5 py-1.5 mt-2"><strong>Archive Reason:</strong> ${escapeHtml(h.archive_reason)}</p>` : ''}
+            ${h.archive_reason ? `<p class="text-[11px] text-[#475569] bg-slate-100 rounded-lg px-2.5 py-1.5 mt-2"><strong>${h.operating_status === 'Inactive' ? 'Suspend Reason:' : 'Archive Reason:'}</strong> ${escapeHtml(h.archive_reason)}</p>` : ''}
           </div>
 
           <!-- Segmented Kitchen Load Meter with 30% (Quiet) & 80% (Busy) Tick Markers -->
@@ -1511,6 +1610,7 @@
         return;
       }
       showToast(res.message || (editingId ? `Hub #${editingId} updated.` : 'New Hub created!'), 'success');
+      state.uc4.currentReport = null;
       resetUC2Form();
       await loadUC2Data();
       await refreshHubsCache();
@@ -1538,6 +1638,7 @@
             body: JSON.stringify({ reason }),
           });
           showToast(res.message || `Hub #${hubId} suspended.`, res.success === false ? 'error' : 'success');
+          if (res.success !== false) state.uc4.currentReport = null;
           await loadUC2Data();
           await refreshHubsCache();
         } catch (err) {
@@ -1551,6 +1652,7 @@
     try {
       const res = await apiFetch(`/api/uc2/hubs/${hubId}/activate`, { method: 'POST' });
       showToast(res.message || `Hub #${hubId} activated!`, res.success === false ? 'error' : 'success');
+      if (res.success !== false) state.uc4.currentReport = null;
       await loadUC2Data();
       await refreshHubsCache();
     } catch (err) {
@@ -1560,10 +1662,14 @@
 
   function promptArchiveHub(hubId) {
     const hub = state.uc2.hubs.find((h) => h.hub_id === hubId);
+    const activeCount = hub ? Number(hub.active_orders_count || 0) : 0;
+    const guardHint = activeCount > 0
+      ? ` ⚠ Guard Alert (FR-09): Hub currently has ${activeCount} active preparing order(s) — submitting will trigger ACTIVE_ORDERS_EXIST (HTTP 400).`
+      : '';
     openModal(
       {
         title: `Archive Hub #${hubId}`,
-        description: `Soft-archive "${hub ? hub.hub_name : hubId}". Historical orders remain preserved for UC4 Management Reports.`,
+        description: `Soft-archive "${hub ? hub.hub_name : hubId}". Historical orders remain preserved for UC4 Management Reports.${guardHint}`,
         confirmLabel: 'Archive Hub',
         confirmClass: 'btn-danger',
         requireInput: true,
@@ -1577,6 +1683,7 @@
             body: JSON.stringify({ archive_reason: archiveReason }),
           });
           showToast(res.message || `Hub #${hubId} archived.`, res.success === false ? 'error' : 'success');
+          if (res.success !== false) state.uc4.currentReport = null;
           if (state.uc2.editingHubId === hubId) resetUC2Form();
           await loadUC2Data();
           await refreshHubsCache();
@@ -1596,10 +1703,10 @@
     }
     tbody.innerHTML = state.uc2.auditLogs.map((log) => `
       <tr class="hover:bg-slate-50">
-        <td class="py-2.5 px-4 font-mono tabular-nums text-[#64748B]">#${log.audit_id}</td>
-        <td class="py-2.5 px-4 font-mono tabular-nums font-semibold text-[#0F172A]">Hub #${log.hub_id}</td>
-        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 font-mono text-[11px] font-bold text-slate-700">${escapeHtml(log.action)}</span></td>
-        <td class="py-2.5 px-4 font-mono text-[#64748B]">${escapeHtml(log.actor_id)}</td>
+        <td class="py-2.5 px-4 font-mono tabular-nums text-[#64748B] whitespace-nowrap">#${log.audit_id}</td>
+        <td class="py-2.5 px-4 font-mono tabular-nums font-semibold text-[#0F172A] whitespace-nowrap">Hub #${log.hub_id}</td>
+        <td class="py-2.5 px-4 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 font-mono text-[11px] font-bold text-slate-700">${escapeHtml(log.action)}</span></td>
+        <td class="py-2.5 px-4 font-mono text-[#64748B] whitespace-nowrap">${escapeHtml(log.actor_id)}</td>
         <td class="py-2.5 px-4 text-[#0F172A]">${escapeHtml(log.details)}</td>
         <td class="py-2.5 px-4 font-mono tabular-nums text-[#64748B] whitespace-nowrap">${formatDateTime(log.created_at)}</td>
       </tr>
@@ -1663,6 +1770,20 @@
     return 'status-border-terminal';
   }
 
+  function formatKdsTimerLabel(o, isInspector = false) {
+    const mins = Number(o.waiting_minutes || 0);
+    if (TERMINAL_ORDER_STATUSES.has(o.order_status) || o.order_status === 'Archived') {
+      return mins > 0 ? `✓ ${mins.toFixed(0)}m` : `• ${o.order_status}`;
+    }
+    if (o.order_status === 'Preparing' || o.order_status === 'ReadyForPickup') {
+      return `🍳 Prep: ${mins.toFixed(1)} min`;
+    }
+    if (o.sla_alert && o.order_status === 'PendingKitchen' && isInspector) {
+      return `⏱ ${mins.toFixed(1)} min • SLA > 5m`;
+    }
+    return isInspector ? `⏱ Wait: ${mins.toFixed(1)} min` : `⏱ ${mins.toFixed(1)} min`;
+  }
+
   function renderUC3Queue() {
     const list = $('uc3-queue-list');
     if (!list) return;
@@ -1683,7 +1804,11 @@
     list.innerHTML = filtered.map((o) => {
       const isSelected = state.uc3.selectedOrderId === o.order_id;
       const showSla = o.sla_alert && o.order_status === 'PendingKitchen';
+      const isTerminal = TERMINAL_ORDER_STATUSES.has(o.order_status) || o.order_status === 'Archived';
       const borderCls = getKdsLeftBorderClass(o.order_status);
+      const chipCls = showSla
+        ? 'kds-sla-alert'
+        : (isTerminal ? 'bg-slate-800/80 text-slate-400 border border-slate-700/70' : 'kds-sla-normal');
       return `
         <div class="queue-card ${borderCls} ${isSelected ? 'selected' : ''} ${showSla ? 'sla-alert-card' : ''}" data-order-id="${o.order_id}">
           <div class="flex items-start justify-between gap-2">
@@ -1697,7 +1822,7 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs text-slate-400">
             <span class="tabular-nums">${o.item_count} item(s) • ${escapeHtml(o.payment_method)} (${escapeHtml(o.payment_status)})</span>
-            <span class="kds-sla-chip tabular-nums ${showSla ? 'kds-sla-alert' : 'kds-sla-normal'}">⏱ ${Number(o.waiting_minutes || 0).toFixed(1)} min</span>
+            <span class="kds-sla-chip tabular-nums ${chipCls}">${escapeHtml(formatKdsTimerLabel(o, false))}</span>
           </div>
 
           ${showSla ? `
@@ -1763,11 +1888,10 @@
     $('uc3-det-cust-type').textContent = det.customer_type;
 
     const showSla = det.sla_alert && det.order_status === 'PendingKitchen';
+    const isTerminal = TERMINAL_ORDER_STATUSES.has(det.order_status) || det.order_status === 'Archived';
     const waitEl = $('uc3-det-wait');
-    waitEl.textContent = showSla
-      ? `⏱ ${Number(det.waiting_minutes || 0).toFixed(1)} min • SLA > 5m`
-      : `⏱ Wait: ${Number(det.waiting_minutes || 0).toFixed(1)} min`;
-    waitEl.className = `kds-sla-chip font-mono tabular-nums ${showSla ? 'kds-sla-alert' : 'kds-sla-normal'}`;
+    waitEl.textContent = formatKdsTimerLabel(det, true);
+    waitEl.className = `kds-sla-chip font-mono tabular-nums ${showSla ? 'kds-sla-alert' : (isTerminal ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'kds-sla-normal')}`;
 
     $('uc3-det-sla-banner').classList.toggle('hidden', !showSla);
 
@@ -1813,6 +1937,7 @@
     try {
       const res = await apiFetch(`/api/uc3/orders/${oid}/confirm`, { method: 'POST' });
       showToast(res.message || `Order #${oid} confirmed! Hub load: ${res.updated_hub_load}`, 'success');
+      state.uc4.currentReport = null;
       await loadUC3Queue(true);
     } catch (err) {
       showToast(`Confirm failed: ${err.message}`, 'error');
@@ -1824,7 +1949,7 @@
     if (!oid) return;
     const preset = $('uc3-reject-preset').value;
     const custom = $('uc3-reject-custom').value.trim();
-    const reason = preset === 'CUSTOM' ? custom : (custom || preset);
+    const reason = preset === 'CUSTOM' ? custom : preset;
     if (!reason) {
       showToast('Please provide a rejection reason.', 'warning');
       return;
@@ -1836,6 +1961,7 @@
       });
       $('uc3-reject-custom').value = '';
       showToast(res.message || `Order #${oid} rejected (${res.payment_status}).`, 'warning');
+      state.uc4.currentReport = null;
       await loadUC3Queue(true);
     } catch (err) {
       showToast(`Reject failed: ${err.message}`, 'error');
@@ -1878,6 +2004,7 @@
     try {
       const res = await apiFetch(`/api/uc3/orders/${oid}/archive`, { method: 'POST' });
       showToast(res.message || `Order #${oid} archived.`, 'info');
+      state.uc4.currentReport = null;
       await loadUC3Queue(true);
     } catch (err) {
       showToast(`Archive failed: ${err.message}`, 'error');
@@ -1980,7 +2107,7 @@
 
     // 4 Executive KPI Cards
     $('uc4-kpi-sales').textContent = formatVND(rpt.net_sales_amount);
-    $('uc4-kpi-sales-sub').textContent = `${rpt.total_delivered_orders} delivered • Gross: ${formatVND(rpt.gross_sales_amount)} • Disc: ${formatVND(rpt.total_discount_amount)}`;
+    $('uc4-kpi-sales-sub').textContent = `${rpt.total_delivered_orders} delivered • Gross: ${formatVND(rpt.gross_sales_amount)}`;
 
     $('uc4-kpi-accept').textContent = `${Number(rpt.acceptance_rate_pct || 0).toFixed(1)}%`;
     $('uc4-kpi-accept-sub').textContent = `${rpt.total_confirmed_orders} confirmed • ${rpt.total_rejected_orders} rejected`;
@@ -2144,8 +2271,16 @@
     }
     const reportId = state.uc4.currentReport.report_id;
     const url = `/api/uc4/reports/${encodeURIComponent(reportId)}/export?format=${encodeURIComponent(format)}`;
-    window.open(url, '_blank');
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${reportId}.${format.toLowerCase()}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    const statePill = $('uc4-report-state-pill');
+    if (statePill) statePill.textContent = 'Exported';
     showToast(`Exporting ${reportId} as ${format}...`, 'info');
+    setTimeout(() => loadUC4AuditLogs(), 450);
   }
 
   async function loadUC4AuditLogs() {
@@ -2360,7 +2495,7 @@
     $('btn-uc4-refresh-audit').addEventListener('click', loadUC4AuditLogs);
     $('btn-uc4-preset-nov').addEventListener('click', () => {
       $('uc4-start-date').value = '2026-11-01';
-      $('uc4-end-date').value = '2026-11-27';
+      $('uc4-end-date').value = todayISO();
       $('uc4-hub-filter').value = '';
       generateUC4Report();
     });
@@ -2373,6 +2508,20 @@
   }
 
   async function bootstrap() {
+    if ($('uc4-end-date')) {
+      $('uc4-end-date').value = todayISO();
+    }
+    setInterval(() => {
+      document.querySelectorAll('[data-retry-countdown]').forEach((el) => {
+        const cd = formatCountdown(el.dataset.retryCountdown);
+        if (!cd) return;
+        el.textContent = cd.label;
+        if (cd.expired) {
+          el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums bg-rose-100 text-[#E11D48]';
+        }
+      });
+    }, 1000);
+
     setPersonaTheme('uc1');
     bindEvents();
     updateAllowedChannelsUI();

@@ -33,6 +33,7 @@ SaigonBite-OFDH-TeamA1/
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-# Run server (available after Wave 2)
-uvicorn src.main:app --reload
+uvicorn src.main:app --host 127.0.0.1 --port 8000
 ```
+- **Live Web UI**: `http://127.0.0.1:8000/` | **Swagger OpenAPI Docs**: `http://127.0.0.1:8000/docs` (26 paths / 27 REST operations)
+- **Automated Tests**: `PYTHONPATH=. pytest -v` (28 passing tests + 5 NFRs; see [`Readme.txt`](./Readme.txt) and [`requirements-dev.txt`](./requirements-dev.txt) for doc/packaging build tools).

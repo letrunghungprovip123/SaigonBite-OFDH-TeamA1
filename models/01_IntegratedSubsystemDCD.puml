@@ -1,0 +1,589 @@
+@startuml 01_IntegratedSubsystemDCD
+title Figure 4.1 — Integrated Subsystem Final Design Class Diagram (UC1–UC4 Combined)\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 10
+skinparam roundcorner 6
+skinparam nodesep 25
+skinparam ranksep 35
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #334155
+    FontColor #0F2744
+    FontStyle bold
+}
+
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #1E3A5F
+    HeaderBackgroundColor #0F2744
+    FontColor #FFFFFF
+    AttributeFontColor #0F172A
+    AttributeFontSize 9
+    MethodFontSize 9
+}
+
+skinparam stereotypeCBackgroundColor #0D9488
+skinparam stereotypeEBackgroundColor #E85D3F
+
+' ============================================================================
+' 1. VIEW LAYER (Web UI — src/view/)
+' ============================================================================
+package "View Layer (Web UI — src/view/)" as ViewLayer #EFF6FF {
+    class OrderPlacementForm <<Web UI>> {
+        - selectedHubId: int
+        - customerType: CustomerTypeEnum
+        - cartItems: Map<int, int>
+        - currentQuoteOrderId: int
+        - paymentMethod: PaymentMethodEnum
+        - paymentChannel: PaymentChannelEnum
+        + initUC1Map(): void
+        + loadUC1Menu(hubId: int): void
+        + requestUC1Quotation(): QuoteDTO
+        + applyUC1Voucher(): QuoteDTO
+        + submitUC1Order(): OrderConfirmationDTO
+        + loadUC1PendingPayments(): void
+        + renderUC1Receipt(conf: OrderConfirmationDTO): void
+    }
+
+    class HubManagementForm <<Web UI>> {
+        - statusFilter: str
+        - editingHubId: int
+        + loadUC2Data(): void
+        + renderUC2Hubs(): void
+        + submitUC2HubForm(ev: Event): HubResponseDTO
+        + promptSuspendHub(hubId: int): void
+        + activateHub(hubId: int): void
+        + promptArchiveHub(hubId: int): void
+    }
+
+    class KitchenOrderQueueForm <<Web UI>> {
+        - selectedHubId: int
+        - selectedOrderId: int
+        - includeTerminal: bool
+        + loadUC3Queue(): void
+        + loadUC3OrderDetails(orderId: int): KitchenOrderDetailDTO
+        + confirmUC3Order(): OrderDecisionDTO
+        + rejectUC3Order(): OrderDecisionDTO
+        + archiveUC3Order(): OrderDecisionDTO
+        + simulateUC3Sla(): KitchenOrderDTO
+        + simulateUC3Fulfilment(outcome: str): OrderDecisionDTO
+    }
+
+    class ReportDashboardForm <<Web UI>> {
+        - selectedReportType: ReportTypeEnum
+        - startDate: date
+        - endDate: date
+        - hubFilterId: Optional[int]
+        - lastReportId: str
+        + loadUC4Filters(): ReportFilterInitDTO
+        + generateUC4Report(): ManagementReportDTO
+        + renderUC4Report(rpt: ManagementReportDTO): void
+        + exportReport(format: str): Blob
+    }
+}
+
+' ============================================================================
+' 2. API BOUNDARY LAYER (FastAPI Routers — src/api/)
+' ============================================================================
+package "API Boundary Layer (FastAPI — src/api/)" as ApiLayer #F0FDFA {
+    class uc1_routes <<APIRouter>> {
+        + get_hub_menu(hub_id: int): List[MenuItemDTO]
+        + list_vouchers(): List[dict]
+        + create_quotation(req: QuoteRequestDTO): QuoteDTO
+        + apply_voucher(order_id: int, req: ApplyVoucherRequestDTO): QuoteDTO
+        + submit_order(order_id: int, req: SubmitOrderRequestDTO): OrderConfirmationDTO
+        + retry_payment(order_id: int, req: RetryPaymentRequestDTO): OrderConfirmationDTO
+        + list_pending_payment_orders(): List[OrderConfirmationDTO]
+    }
+
+    class uc2_routes <<APIRouter>> {
+        + list_hubs(status_filter: str): List[HubSummaryDTO]
+        + create_hub(payload: CreateHubRequestDTO): HubResponseDTO
+        + update_hub(hub_id: int, payload: UpdateHubRequestDTO): HubResponseDTO
+        + suspend_hub(hub_id: int, payload: SuspendHubRequestDTO): HubResponseDTO
+        + activate_hub(hub_id: int): HubResponseDTO
+        + archive_hub(hub_id: int, payload: ArchiveHubRequestDTO): HubResponseDTO
+        + list_audit_logs(limit: int): List[AdminAuditLogDTO]
+    }
+
+    class uc3_routes <<APIRouter>> {
+        + get_hub_queue(hub_id: int, include_terminal: bool): List[KitchenOrderDTO]
+        + get_order_details(order_id: int): KitchenOrderDetailDTO
+        + confirm_order(order_id: int): OrderDecisionDTO
+        + reject_order(order_id: int, payload: RejectOrderRequestDTO): OrderDecisionDTO
+        + archive_order(order_id: int): OrderDecisionDTO
+        + simulate_sla(order_id: int): KitchenOrderDTO
+        + simulate_fulfilment(order_id: int, outcome: str): OrderDecisionDTO
+    }
+
+    class uc4_routes <<APIRouter>> {
+        + get_report_filters(): ReportFilterInitDTO
+        + generate_management_report(criteria: ReportCriteriaDTO): ManagementReportDTO
+        + export_management_report(report_id: str, format: str): Response
+        + list_report_audit_logs(limit: int): List[ReportAuditLogDTO]
+    }
+}
+
+' ============================================================================
+' 3. CONTROLLER LAYER (Application Services — src/controller/)
+' ============================================================================
+package "Controller Layer (src/controller/)" as ControllerLayer #FEFCE8 {
+    class OrderController <<Controller>> {
+        - db: DatabaseManager
+        - order_dao: OrderDAO
+        - voucher_dao: VoucherDAO
+        - payment_dao: PaymentDAO
+        + get_hub_menu(hub_id: int): List[MenuItemDTO]
+        + list_vouchers(): List[dict]
+        + request_quotation(req: QuoteRequestDTO): QuoteDTO
+        + apply_voucher(order_id: int, voucher_code: str): QuoteDTO
+        + submit_order(order_id: int, req: SubmitOrderRequestDTO): OrderConfirmationDTO
+        + retry_online_payment(order_id: int, req: RetryPaymentRequestDTO): OrderConfirmationDTO
+        + get_pending_payment_orders(): List[OrderConfirmationDTO]
+    }
+
+    class HubController <<Controller>> {
+        - db: DatabaseManager
+        - hub_dao: HubDAO
+        + get_hub_list(status_filter: str): List[HubSummaryDTO]
+        + create_hub(hub_dto: HubInputDTO, cap_dto: CapacityInputDTO): HubResponseDTO
+        + update_hub_capacity(hub_id: int, hub_dto: HubInputDTO, cap_dto: CapacityInputDTO): HubResponseDTO
+        + suspend_hub(hub_id: int, reason: str): HubResponseDTO
+        + activate_hub(hub_id: int): HubResponseDTO
+        + archive_hub(hub_id: int, archive_reason: str): HubResponseDTO
+        + get_audit_logs(limit: int): List[AdminAuditLogDTO]
+    }
+
+    class KitchenController <<Controller>> {
+        - db: DatabaseManager
+        - dao: KitchenDAO
+        + get_incoming_queue(hub_id: int, include_terminal: bool): List[KitchenOrderDTO]
+        + get_order_details(order_id: int): KitchenOrderDetailDTO
+        + confirm_order(order_id: int, inject_failure_after_order_update: bool): OrderDecisionDTO
+        + reject_order(order_id: int, reason: str): OrderDecisionDTO
+        + archive_rejected_order(order_id: int): OrderDecisionDTO
+        + simulate_sla_timeout(order_id: int): KitchenOrderDTO
+        + simulate_fulfilment(order_id: int, outcome: str): OrderDecisionDTO
+    }
+
+    class ReportController <<Controller>> {
+        - db: DatabaseManager
+        - report_dao: ReportDAO
+        - _report_cache: dict[str, ManagementReportDTO]
+        + load_report_filters(): ReportFilterInitDTO
+        + generate_report(criteria: ReportCriteriaDTO, today: Optional[date]): ManagementReportDTO
+        + export_report(report_id: str, fmt: str): tuple[bytes, str, str]
+        + get_report_audit_logs(limit: int): List[ReportAuditLogDTO]
+        - _assemble_report(...): tuple[ManagementReport, ManagementReportDTO]
+        - _rebuild_report_from_audit(report_id: str): Optional[ManagementReportDTO]
+        - _render_csv(dto: ManagementReportDTO): bytes
+        - _render_pdf(dto: ManagementReportDTO): bytes
+    }
+}
+
+' ============================================================================
+' 4. DOMAIN LAYER (Entities & Enums — src/domain/)
+' ============================================================================
+package "Domain Layer (src/domain/)" as DomainLayer #FFF7ED {
+    enum CustomerTypeEnum {
+        LOCAL
+        TOURIST
+    }
+    enum HubStatusEnum {
+        ACTIVE = "Active"
+        BUSY = "Busy"
+        INACTIVE = "Inactive"
+        ARCHIVED = "Archived"
+    }
+    enum OrderStatusEnum {
+        QUOTED
+        PENDING_PAYMENT
+        PENDING_KITCHEN
+        PREPARING
+        READY_FOR_PICKUP
+        DISPATCHED
+        DELIVERED
+        REJECTED
+        CANCELLED
+        DELIVERY_FAILED
+        ARCHIVED
+    }
+    enum PaymentMethodEnum {
+        COD
+        ONLINE
+    }
+    enum PaymentChannelEnum {
+        CASH
+        VNPAY
+        MOMO
+        VISA
+        MASTERCARD
+    }
+    enum PaymentStatusEnum {
+        PENDING
+        CONFIRMED
+        FAILED
+        REFUND_PENDING
+    }
+    enum ReportStateEnum {
+        FILTER_SELECTION
+        VALIDATING_CRITERIA
+        AGGREGATING_METRICS
+        RENDERED
+        EMPTY_DATASET
+        EXPORTED
+    }
+    enum ReportTypeEnum {
+        COMPREHENSIVE
+        SALES_SUMMARY
+        HUB_WORKLOAD
+        DELIVERY_PERFORMANCE
+    }
+
+    class Hub <<Entity>> {
+        + hub_id: int
+        + hub_name: str
+        + district: str
+        + address: str
+        + latitude: float
+        + longitude: float
+        + max_radius_km: float
+        + operating_status: HubStatusEnum
+        + is_archived: bool
+        + archive_reason: Optional[str]
+        + updated_at: datetime
+        + capacity: KitchenCapacity
+        + calculate_distance_km(delivery_lat: float, delivery_lng: float): float
+        + check_eligibility(delivery_lat: float, delivery_lng: float): tuple[bool, float, Optional[str]]
+        + update_profile(...): None
+        + evaluate_operating_status(): HubStatusEnum
+        + can_be_archived(): bool
+        + mark_as_archived(reason: str): None
+        + suspend_hub(reason: str): None
+        + activate_hub(): None
+        + get_utilization_ratio(): float
+    }
+
+    class KitchenCapacity <<Entity>> {
+        + capacity_id: int
+        + hub_id: int
+        + max_concurrent_orders: int
+        + busy_threshold: int
+        + active_orders_count: int
+        + quiet_incentive_rate: float
+        + validate_thresholds(): bool
+        + update_thresholds(max_orders: int, busy_limit: int, incentive: float): bool
+        + is_accepting_orders(): bool
+        + can_accept_order(): bool
+        + is_quiet_kitchen(): bool
+        + get_active_orders_count(): int
+        + get_max_concurrent_orders(): int
+        + get_utilization_ratio(): float
+        + increment_load(): int
+        + decrement_load(): int
+    }
+
+    class VirtualBrand <<Entity>> {
+        + brand_id: int
+        + brand_name_vi: str
+        + brand_name_en: str
+        + cuisine_tag: str
+    }
+
+    class MenuItem <<Entity>> {
+        + menu_item_id: int
+        + brand_id: int
+        + item_name_vi: str
+        + item_name_en: str
+        + description_vi: str
+        + description_en: str
+        + unit_price: Decimal
+        + is_available: bool
+    }
+
+    class Voucher <<Entity>> {
+        + voucher_code: str
+        + discount_amount: Decimal
+        + min_order_value: Decimal
+        + expiry_date: date
+        + is_archived: bool
+        + validate_eligibility(subtotal: Decimal, today: Optional[date]): tuple[bool, Optional[str]]
+    }
+
+    class Order <<Entity>> {
+        + order_id: int
+        + customer_id: int
+        + customer_type: CustomerTypeEnum
+        + customer_name: str
+        + customer_phone: Optional[str]
+        + customer_passport: Optional[str]
+        + hotel_name: Optional[str]
+        + room_number: Optional[str]
+        + hub_id: int
+        + delivery_address: str
+        + delivery_district: str
+        + delivery_lat: float
+        + delivery_lng: float
+        + is_address_locked: bool
+        + distance_km: float
+        + subtotal_amount: Decimal
+        + delivery_fee: Decimal
+        + quiet_discount: Decimal
+        + voucher_code: Optional[str]
+        + voucher_discount: Decimal
+        + discount_amount: Decimal
+        + final_total: Decimal
+        + payment_method: PaymentMethodEnum
+        + payment_channel: PaymentChannelEnum
+        + payment_status: PaymentStatusEnum
+        + order_status: OrderStatusEnum
+        + rejection_reason: Optional[str]
+        + created_at: datetime
+        + confirmed_at: Optional[datetime]
+        + rejected_at: Optional[datetime]
+        + delivered_at: Optional[datetime]
+        + is_archived: bool
+        + order_lines: List[OrderLine]
+        + add_order_line(line: OrderLine): None
+        + calculate_quotation(distance_km: float, is_quiet_kitchen: bool, incentive_rate: float): Decimal
+        + apply_discount(voucher: Voucher, today: Optional[date]): tuple[bool, Optional[str]]
+        + validate_payment_channel(method: PaymentMethodEnum, channel: PaymentChannelEnum): bool
+        + lock_delivery_address(): None
+        + change_status(new_status: OrderStatusEnum): None
+        + confirm_online_payment(gateway_authorized: bool): bool
+        + is_pending_kitchen(): bool
+        + is_sla_alert_triggered(now: Optional[datetime]): bool
+        + confirm_by_kitchen(): None
+        + requires_refund(): bool
+        + reject_by_kitchen(reason: str): None
+        + mark_order_ready(): None
+        + archive_rejected_order(): None
+        + is_delivered(): bool
+        + is_rejected(): bool
+        + get_fulfilment_duration_minutes(): Optional[float]
+    }
+
+    class OrderLine <<Entity>> {
+        + order_line_id: int
+        + order_id: int
+        + menu_item_id: int
+        + item_name: str
+        + quantity: int
+        + unit_price: Decimal
+        + line_total: Decimal
+        + item_notes: str
+        + calculate_line_total(): Decimal
+        + update_quantity(new_qty: int): None
+        + get_preparation_summary(): str
+    }
+
+    class PaymentTransaction <<Entity>> {
+        + transaction_id: int
+        + order_id: int
+        + payment_method: PaymentMethodEnum
+        + payment_channel: PaymentChannelEnum
+        + amount: Decimal
+        + gateway_ref: Optional[str]
+        + payment_status: PaymentStatusEnum
+        + retry_deadline: Optional[datetime]
+        + created_at: datetime
+        + updated_at: datetime
+        + mark_confirmed(gateway_ref: Optional[str]): None
+        + mark_failed(gateway_ref: Optional[str]): None
+        + mark_refund_pending(): None
+    }
+
+    class ManagementReport <<Entity>> {
+        + report_id: str
+        + report_type: str
+        + start_date: date
+        + end_date: date
+        + hub_filter_id: Optional[int]
+        + report_state: ReportStateEnum
+        + total_orders_in_period: int
+        + total_delivered_orders: int
+        + total_confirmed_orders: int
+        + total_rejected_orders: int
+        + total_failed_deliveries: int
+        + gross_sales_amount: Decimal
+        + total_discount_amount: Decimal
+        + net_sales_amount: Decimal
+        + acceptance_rate_pct: float
+        + peak_utilization_pct: float
+        + delivery_success_rate_pct: float
+        + avg_fulfilment_minutes: float
+        + reconciliation_delta: Decimal
+        + generated_at: datetime
+        + {static} validate_criteria(start_date: date, end_date: date, today: Optional[date]): tuple[bool, Optional[str]]
+        + compute_sales_kpis(orders: List[Order]): None
+        + compute_workload_kpis(hubs: List[Hub], orders: List[Order]): None
+        + compute_delivery_kpis(orders: List[Order]): None
+        + mark_empty_dataset(): None
+    }
+}
+
+' ============================================================================
+' 5. DATA ACCESS LAYER (Persistence — src/dao/)
+' ============================================================================
+package "Data Access Layer (src/dao/)" as DaoLayer #F1F5F9 {
+    class DatabaseManager <<Singleton>> {
+        + db_path: Path
+        + get_connection(): sqlite3.Connection
+        + transaction(): Iterator[sqlite3.Connection]
+        + init_schema(): None
+        + seed_sample_data(): None
+        + ensure_initialized(): None
+        + reset_demo_db(): None
+    }
+
+    class HubDAO <<DAO>> {
+        - db: DatabaseManager
+        + find_all_hubs(status_filter: str): list[Hub]
+        + find_hub_by_id(hub_id: int): Optional[Hub]
+        + exists_by_name(hub_name: str, exclude_hub_id: Optional[int]): bool
+        + insert_hub(hub: Hub): int
+        + update_hub_and_capacity(hub: Hub, audit_detail: str): bool
+        + update_hub_status(hub: Hub, action: str, audit_detail: str): bool
+        + archive_hub_record(hub_id: int, reason: str, updated_at: str): bool
+        + get_admin_audit_logs(limit: int): list[dict]
+    }
+
+    class OrderDAO <<DAO>> {
+        - db: DatabaseManager
+        + find_hub_by_id(hub_id: int): Optional[Hub]
+        + find_alternative_quiet_hubs(delivery_lat: float, delivery_lng: float, exclude_hub_id: int): list[tuple[Hub, float]]
+        + get_hub_menu(hub_id: int): list[MenuItemDTO]
+        + get_menu_items_for_hub(hub_id: int, item_ids: list[int]): dict[int, MenuItem]
+        + insert_order(order: Order, conn: Optional[Connection]): int
+        + insert_order_lines(order_id: int, lines: list[OrderLine], conn: Optional[Connection]): int
+        + find_order_by_id(order_id: int): Optional[Order]
+        + update_order_voucher(order: Order, conn: Optional[Connection]): bool
+        + update_order_submission(order: Order, conn: Optional[Connection]): bool
+        + update_order_status(order_id: int, order_status: str, payment_status: Optional[str], conn: Optional[Connection]): bool
+        + find_pending_payment_orders(): list[tuple[Order, Optional[PaymentTransaction], str]]
+    }
+
+    class VoucherDAO <<DAO>> {
+        - db: DatabaseManager
+        + find_by_code(voucher_code: str): Optional[Voucher]
+        + list_all_vouchers(): list[dict]
+    }
+
+    class PaymentDAO <<DAO>> {
+        - db: DatabaseManager
+        + insert_transaction(tx: PaymentTransaction, conn: Optional[Connection]): int
+        + update_transaction(tx: PaymentTransaction, conn: Optional[Connection]): bool
+        + find_latest_by_order_id(order_id: int): Optional[PaymentTransaction]
+    }
+
+    class KitchenDAO <<DAO>> {
+        - db: DatabaseManager
+        + find_orders_by_hub(hub_id: int, include_terminal: bool): list[tuple[Order, int]]
+        + find_order_with_lines(order_id: int, conn: Optional[Connection]): Optional[Order]
+        + find_hub_by_id(hub_id: int, conn: Optional[Connection]): Optional[Hub]
+        + update_kitchen_decision(order: Order, conn: Connection): bool
+        + update_payment_refund_pending(order_id: int, conn: Connection): None
+        + update_hub_load_and_status(hub_id: int, active_load: int, operating_status: str, updated_at: str, conn: Connection): bool
+        + archive_order_record(order_id: int, conn: Connection): bool
+        + update_order_created_at(order_id: int, new_created_at: str): bool
+        + update_fulfilment_outcome(order_id: int, new_status: str, payment_status: str, delivered_at: Optional[str], conn: Connection): bool
+    }
+
+    class ReportDAO <<DAO>> {
+        - db: DatabaseManager
+        + query_orders_by_criteria(start_date: date, end_date: date, hub_id: Optional[int]): list[Order]
+        + query_aggregated_metrics(start_date: date, end_date: date, hub_id: Optional[int]): dict
+        + find_all_active_and_archived_hubs(): list[Hub]
+        + query_hub_workload_snapshot(hub_id: Optional[int]): list[Hub]
+        + save_report_audit_log(report: ManagementReport): bool
+        + update_report_state(report_id: str, new_state: str): bool
+        + get_report_audit_logs(limit: int): list[ReportAuditLogDTO]
+        + get_report_audit_by_id(report_id: str): Optional[dict]
+    }
+}
+
+' ============================================================================
+' RELATIONSHIPS (Strict Top-Down Layering & Domain Semantics)
+' ============================================================================
+
+' View -> API Boundary
+OrderPlacementForm ..> uc1_routes : "<<REST/JSON>>"
+HubManagementForm ..> uc2_routes : "<<REST/JSON>>"
+KitchenOrderQueueForm ..> uc3_routes : "<<REST/JSON>>"
+ReportDashboardForm ..> uc4_routes : "<<REST/JSON / Blob>>"
+
+' API Boundary -> Controller
+uc1_routes --> OrderController : delegates
+uc2_routes --> HubController : delegates
+uc3_routes --> KitchenController : delegates
+uc4_routes --> ReportController : delegates
+
+' Controller -> DAO & DatabaseManager
+OrderController --> OrderDAO
+OrderController --> VoucherDAO
+OrderController --> PaymentDAO
+OrderController --> DatabaseManager : "transaction()"
+HubController --> HubDAO
+KitchenController --> KitchenDAO
+KitchenController --> DatabaseManager : "transaction() [NFR-03]"
+ReportController --> ReportDAO
+
+' Controller -> Domain Entities
+OrderController ..> Order
+OrderController ..> Hub
+OrderController ..> Voucher
+OrderController ..> PaymentTransaction
+HubController ..> Hub
+HubController ..> KitchenCapacity
+KitchenController ..> Order
+KitchenController ..> Hub
+ReportController ..> ManagementReport
+ReportController ..> Hub
+
+' Domain Compositions & Associations
+Hub "1" *-- "1" KitchenCapacity : owns
+VirtualBrand "1" *-- "1..*" MenuItem : offers
+Order "1" *-- "1..*" OrderLine : contains
+OrderLine "0..*" --> "1" MenuItem : references
+Order "1" *-- "0..*" PaymentTransaction : "tracks (DR-01)"
+Order "0..*" --> "0..1" Voucher : applies
+Order "0..*" --> "1" Hub : "assigned to"
+ManagementReport ..> Order : aggregates
+ManagementReport ..> Hub : snapshots
+
+' Domain -> Enums
+Hub ..> HubStatusEnum
+Order ..> CustomerTypeEnum
+Order ..> OrderStatusEnum
+Order ..> PaymentMethodEnum
+Order ..> PaymentChannelEnum
+Order ..> PaymentStatusEnum
+PaymentTransaction ..> PaymentStatusEnum
+ManagementReport ..> ReportStateEnum
+ManagementReport ..> ReportTypeEnum
+
+' DAOs -> DatabaseManager
+HubDAO --> DatabaseManager
+OrderDAO --> DatabaseManager
+VoucherDAO --> DatabaseManager
+PaymentDAO --> DatabaseManager
+KitchenDAO --> DatabaseManager
+ReportDAO --> DatabaseManager
+
+' DAOs -> Domain
+HubDAO ..> Hub
+OrderDAO ..> Order
+OrderDAO ..> MenuItem
+VoucherDAO ..> Voucher
+PaymentDAO ..> PaymentTransaction
+KitchenDAO ..> Order
+KitchenDAO ..> Hub
+ReportDAO ..> ManagementReport
+
+@enduml

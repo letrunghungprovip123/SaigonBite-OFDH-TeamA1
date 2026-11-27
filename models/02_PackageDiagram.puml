@@ -1,0 +1,82 @@
+@startuml 02_PackageDiagram
+title Figure 4.2 — Subsystem Architecture Package Diagram\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle folder
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 11
+skinparam roundcorner 6
+skinparam nodesep 50
+skinparam ranksep 60
+top to bottom direction
+
+package "src.view (Presentation / Web UI)" as P_View #EFF6FF {
+    [index.html\n(Tailwind SPA Shell)] as V_HTML
+    [styles.css\n(Design Tokens & Layout)] as V_CSS
+    [app.js\n(UC1–UC4 Interactive Forms)] as V_JS
+    [Leaflet.js\n(HCMC Radial Map)] as V_Leaflet
+    [Chart.js\n(UC4 KPI Charts)] as V_Chart
+}
+
+package "src.api (FastAPI Boundary Routers)" as P_Api #F0FDFA {
+    [main.py\n(FastAPI App & Static Mount)] as A_Main
+    [uc1_routes.py\n(/api/uc1 & /api/catalog)] as A_UC1
+    [uc2_routes.py\n(/api/uc2)] as A_UC2
+    [uc3_routes.py\n(/api/uc3)] as A_UC3
+    [uc4_routes.py\n(/api/uc4)] as A_UC4
+}
+
+package "src.controller (Application Services)" as P_Ctrl #FEFCE8 {
+    [order_controller.py\n(OrderController)] as C_Order
+    [hub_controller.py\n(HubController)] as C_Hub
+    [kitchen_controller.py\n(KitchenController — NFR-03/04)] as C_Kitchen
+    [report_controller.py\n(ReportController — CSV/PDF)] as C_Report
+}
+
+package "src.dto (Pydantic v2 Data Contracts)" as P_Dto #F5F3FF {
+    [schemas.py\n(QuoteDTO, HubSummaryDTO,\nKitchenOrderDetailDTO,\nManagementReportDTO)] as Dto_Schemas
+}
+
+package "src.domain (Rich Domain Model)" as P_Domain #FFF7ED {
+    [entities.py\n(Hub, KitchenCapacity, Order,\nOrderLine, Voucher,\nPaymentTransaction,\nManagementReport)] as Dom_Entities
+    [enums.py\n(HubStatusEnum, OrderStatusEnum,\nPaymentStatusEnum, ReportStateEnum)] as Dom_Enums
+}
+
+package "src.dao (Persistence & Transaction Layer)" as P_Dao #F1F5F9 {
+    [db.py\n(DatabaseManager: WAL,\nFK=ON, BEGIN IMMEDIATE)] as Dao_DB
+    [order_dao.py\n(OrderDAO)] as Dao_Order
+    [voucher_dao.py\n(VoucherDAO)] as Dao_Voucher
+    [payment_dao.py\n(PaymentDAO — DR-01)] as Dao_Payment
+    [hub_dao.py\n(HubDAO)] as Dao_Hub
+    [kitchen_dao.py\n(KitchenDAO)] as Dao_Kitchen
+    [report_dao.py\n(ReportDAO — NFR-02/05)] as Dao_Report
+}
+
+package "sql / SQLite Database (Persistence Store)" as P_Sql #ECFDF5 {
+    [02_create_tables.sql\n(11 Tables + 5 Composite Indexes)] as Sql_DDL
+    [03_sample_data.sql\n(HCMC Seed Dataset)] as Sql_Seed
+    database "saigonbite_ofdh.db\n(SQLite 3 WAL)" as Sql_DB
+}
+
+' Strict Top-Down Dependencies
+P_View ..> P_Api : "<<use>> HTTP/REST JSON"
+P_Api ..> P_Ctrl : "<<use>> delegates UC1–UC4"
+P_Api ..> P_Dto : "<<use>> request/response validation"
+
+P_Ctrl ..> P_Dto : "<<use>> builds & consumes"
+P_Ctrl ..> P_Domain : "<<use>> enforces domain rules"
+P_Ctrl ..> P_Dao : "<<access>> persists & queries"
+
+P_Dto ..> P_Domain : "<<use>> enum types"
+P_Dao ..> P_Domain : "<<use>> hydrates entities"
+P_Dao ..> P_Dto : "<<use>> MenuItemDTO / AuditDTO"
+P_Dao ..> P_Sql : "<<access>> parameterized SQLite"
+
+note bottom of P_Domain
+  Zero outward dependencies on API, View, or DAO.
+  Enforces Decimal(0.01) arithmetic (NFR-05),
+  Haversine distance (DR-03), and state guards.
+end note
+
+@enduml

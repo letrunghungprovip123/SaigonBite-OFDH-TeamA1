@@ -1,0 +1,193 @@
+@startuml 03_DatabaseERD
+title Figure 4.3 — Relational Database Entity-Relationship Diagram (11 Tables)\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName "Helvetica"
+skinparam defaultFontSize 10
+skinparam roundcorner 6
+skinparam nodesep 55
+skinparam ranksep 55
+
+skinparam entity {
+    BackgroundColor #FFFFFF
+    BorderColor #1E3A5F
+    HeaderBackgroundColor #0F2744
+    FontColor #0F172A
+    AttributeFontSize 9
+}
+
+entity "hubs" as hubs {
+    * **hub_id** : INTEGER <<PK>>
+    --
+    * hub_name : VARCHAR(120) <<UNIQUE>>
+    * district : VARCHAR(80)
+    * address : VARCHAR(255)
+    * latitude : REAL
+    * longitude : REAL
+    * max_radius_km : REAL
+    * operating_status : VARCHAR(20)
+    * is_archived : INTEGER
+      archive_reason : VARCHAR(255)
+    * updated_at : TEXT
+}
+
+entity "kitchen_capacity" as kitchen_capacity {
+    * **capacity_id** : INTEGER <<PK>>
+    --
+    * **hub_id** : INTEGER <<FK, UNIQUE>>
+    * max_concurrent_orders : INTEGER
+    * busy_threshold : INTEGER
+    * active_orders_count : INTEGER
+    * quiet_incentive_rate : REAL
+}
+
+entity "virtual_brands" as virtual_brands {
+    * **brand_id** : INTEGER <<PK>>
+    --
+    * brand_name_vi : VARCHAR(100) <<UNIQUE>>
+    * brand_name_en : VARCHAR(100)
+    * cuisine_tag : VARCHAR(60)
+}
+
+entity "menu_items" as menu_items {
+    * **menu_item_id** : INTEGER <<PK>>
+    --
+    * **brand_id** : INTEGER <<FK>>
+    * item_name_vi : VARCHAR(140)
+    * item_name_en : VARCHAR(140)
+    * description_vi : VARCHAR(255)
+    * description_en : VARCHAR(255)
+    * unit_price : NUMERIC(12,2)
+}
+
+entity "hub_menu_availability" as hub_menu_availability {
+    * **hub_id** : INTEGER <<PK, FK>>
+    * **menu_item_id** : INTEGER <<PK, FK>>
+    --
+    * is_available : INTEGER
+}
+
+entity "vouchers" as vouchers {
+    * **voucher_code** : VARCHAR(40) <<PK>>
+    --
+    * discount_amount : NUMERIC(12,2)
+    * min_order_value : NUMERIC(12,2)
+    * expiry_date : TEXT
+    * is_archived : INTEGER
+}
+
+entity "orders" as orders {
+    * **order_id** : INTEGER <<PK>>
+    --
+    * customer_id : INTEGER
+    * customer_type : VARCHAR(20)
+    * customer_name : VARCHAR(120)
+      customer_phone : VARCHAR(30)
+      customer_passport : VARCHAR(40)
+      hotel_name : VARCHAR(120)
+      room_number : VARCHAR(30)
+    * **hub_id** : INTEGER <<FK>>
+    * delivery_address : VARCHAR(255)
+    * delivery_district : VARCHAR(80)
+    * delivery_lat : REAL
+    * delivery_lng : REAL
+    * is_address_locked : INTEGER
+    * distance_km : REAL
+    * subtotal_amount : NUMERIC(12,2)
+    * delivery_fee : NUMERIC(12,2)
+    * quiet_discount : NUMERIC(12,2)
+      **voucher_code** : VARCHAR(40) <<FK>>
+    * voucher_discount : NUMERIC(12,2)
+    * discount_amount : NUMERIC(12,2)
+    * final_total : NUMERIC(12,2)
+    * payment_method : VARCHAR(20)
+    * payment_channel : VARCHAR(40)
+    * payment_status : VARCHAR(25)
+    * order_status : VARCHAR(25)
+      rejection_reason : VARCHAR(255)
+    * created_at : TEXT
+      confirmed_at : TEXT
+      rejected_at : TEXT
+      delivered_at : TEXT
+    * is_archived : INTEGER
+}
+
+entity "order_lines" as order_lines {
+    * **order_line_id** : INTEGER <<PK>>
+    --
+    * **order_id** : INTEGER <<FK>>
+    * **menu_item_id** : INTEGER <<FK>>
+    * item_name : VARCHAR(140)
+    * quantity : INTEGER
+    * unit_price : NUMERIC(12,2)
+    * line_total : NUMERIC(12,2)
+    * item_notes : VARCHAR(255)
+}
+
+entity "payment_transactions" as payment_transactions {
+    * **transaction_id** : INTEGER <<PK>>
+    --
+    * **order_id** : INTEGER <<FK>>
+    * payment_method : VARCHAR(20)
+    * payment_channel : VARCHAR(40)
+    * amount : NUMERIC(12,2)
+      gateway_ref : VARCHAR(80)
+    * payment_status : VARCHAR(25)
+      retry_deadline : TEXT
+    * created_at : TEXT
+    * updated_at : TEXT
+}
+
+entity "report_audit_logs" as report_audit_logs {
+    * **report_id** : VARCHAR(40) <<PK>>
+    --
+    * report_type : VARCHAR(40)
+    * start_date : TEXT
+    * end_date : TEXT
+      **hub_filter_id** : INTEGER <<FK>>
+    * report_state : VARCHAR(30)
+    * total_delivered_orders : INTEGER
+    * gross_sales_amount : NUMERIC(12,2)
+    * net_sales_amount : NUMERIC(12,2)
+    * acceptance_rate_pct : REAL
+    * peak_utilization_pct : REAL
+    * delivery_success_rate_pct : REAL
+    * generated_at : TEXT
+}
+
+entity "admin_audit_logs" as admin_audit_logs {
+    * **audit_id** : INTEGER <<PK>>
+    --
+    * **hub_id** : INTEGER <<FK>>
+    * action : VARCHAR(40)
+    * actor_id : VARCHAR(40)
+    * details : VARCHAR(255)
+    * created_at : TEXT
+}
+
+' Cardinalities (sql/02_create_tables.sql)
+hubs ||--|| kitchen_capacity : "owns (1:1)"
+hubs ||--o{ hub_menu_availability : "stocks"
+menu_items ||--o{ hub_menu_availability : "available at"
+virtual_brands ||--o{ menu_items : "defines"
+
+hubs ||--o{ orders : "fulfills"
+vouchers |o--o{ orders : "discounts (0..1)"
+orders ||--|{ order_lines : "contains"
+menu_items ||--o{ order_lines : "ordered in"
+orders ||--o{ payment_transactions : "tracks (DR-01)"
+
+hubs |o--o{ report_audit_logs : "filters (nullable)"
+hubs ||--o{ admin_audit_logs : "audits"
+
+note bottom of orders
+  **Performance Indexes (NFR-01 <= 1.5s & NFR-02 <= 3.0s @ 50,000 rows):**
+  • idx_orders_created_hub_status ON orders(created_at, hub_id, order_status)
+  • idx_orders_hub_status_archived ON orders(hub_id, order_status, is_archived)
+  • idx_order_lines_order_id ON order_lines(order_id)
+  • idx_payment_tx_order_id ON payment_transactions(order_id)
+  • idx_hubs_status_archived ON hubs(operating_status, is_archived)
+end note
+
+@enduml

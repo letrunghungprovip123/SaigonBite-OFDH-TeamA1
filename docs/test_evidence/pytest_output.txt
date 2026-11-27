@@ -1,0 +1,48 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- /Users/hung123/.gemini/antigravity/scratch/SaigonBite-OFDH-TeamA1/.venv/bin/python3.14
+cachedir: .pytest_cache
+rootdir: /Users/hung123/.gemini/antigravity/scratch/SaigonBite-OFDH-TeamA1
+plugins: anyio-4.16.0
+collecting ... collected 28 items
+
+tests/test_foundation_gate1.py::test_gate1_schema_and_seed_integrity PASSED
+tests/test_foundation_gate1.py::test_gate1_domain_entities_and_rules PASSED
+tests/test_integration_e2e.py::test_e2e_uc2_uc1_uc3_uc4_full_lifecycle PASSED
+tests/test_nfrs.py::test_nfr01_quotation_latency_200_requests 
+[NFR-01] 200 quotations -> p50=9.26 ms, p95=26.46 ms, max=52.05 ms
+PASSED
+tests/test_nfrs.py::test_nfr02_report_50k_orders_under_3s 
+[NFR-02] 50,000 orders report -> elapsed=221.03 ms (total_orders=50012, delivered=30005)
+PASSED
+tests/test_nfrs.py::test_nfr03_atomic_rollback_fault_injection PASSED
+tests/test_nfrs.py::test_nfr04_kitchen_pii_masking_all_orders PASSED
+tests/test_nfrs.py::test_nfr05_exact_decimal_reconciliation PASSED
+tests/test_postconditions.py::test_T01_uc1_cod_quiet_hub_success PASSED
+tests/test_postconditions.py::test_T02_uc1_online_approved_success PASSED
+tests/test_postconditions.py::test_T03_uc1_out_of_radius_or_busy_hub_blocked PASSED
+tests/test_postconditions.py::test_T04_uc1_voucher_validation_rules PASSED
+tests/test_postconditions.py::test_T05_uc1_online_declined_retry_and_timeout PASSED
+tests/test_postconditions.py::test_T06_uc2_create_hub_persists_active_zero_load PASSED
+tests/test_postconditions.py::test_T07_uc2_reject_duplicate_name_or_invalid_thresholds PASSED
+tests/test_postconditions.py::test_T08_uc2_filter_hubs_by_operating_status PASSED
+tests/test_postconditions.py::test_T09_uc2_update_thresholds_recalculates_status PASSED
+tests/test_postconditions.py::test_T10_uc2_archive_and_suspend_lifecycle_guards PASSED
+tests/test_postconditions.py::test_T11_uc3_kitchen_queue_and_pii_masking PASSED
+tests/test_postconditions.py::test_T12_uc3_confirm_order_atomic_load_increment PASSED
+tests/test_postconditions.py::test_T13_uc3_confirm_blocked_when_not_pending_or_hub_full PASSED
+tests/test_postconditions.py::test_T14_uc3_reject_order_requires_reason_and_flags_refund PASSED
+tests/test_postconditions.py::test_T15_uc3_archive_terminal_order_removes_from_queue PASSED
+tests/test_postconditions.py::test_T16_uc4_report_delivered_sales_and_audit_log PASSED
+tests/test_postconditions.py::test_T17_uc4_filter_by_hub_including_archived PASSED
+tests/test_postconditions.py::test_T18_uc4_invalid_date_range_rejected PASSED
+tests/test_postconditions.py::test_T19_uc4_empty_dataset_zero_metrics_no_div_zero PASSED
+tests/test_postconditions.py::test_T20_uc4_export_csv_bom_and_pdf PASSED
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Users/hung123/.gemini/antigravity/scratch/SaigonBite-OFDH-TeamA1/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /Users/hung123/.gemini/antigravity/scratch/SaigonBite-OFDH-TeamA1/docs/test_evidence/.junit_results.xml -
+======================== 28 passed, 1 warning in 8.52s =========================

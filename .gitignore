@@ -19,3 +19,6 @@ exports/*.csv
 .vscode/
 .idea/
 *.log
+
+# Local PlantUML binary tool (models/ and UC*/ keep tracked .puml & .png files)
+tools/

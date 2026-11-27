@@ -83,6 +83,7 @@ def create_app(db: Optional[DatabaseManager] = None) -> FastAPI:
     def reset_demo_database(request: Request) -> dict:
         db_mgr: DatabaseManager = getattr(request.app.state, "db", default_db)
         db_mgr.reset_demo_db()
+        request.app.state.uc4_controller = None
         return {
             "status": "reset_complete",
             "message": "SaigonBite OFDH demo database reset to clean HCMC seed dataset.",

@@ -1,0 +1,1024 @@
+"""Build Team A1's completed RAD Team Workbook from the official template.
+
+Reads:
+- /Users/hung123/Downloads/RAD_Sem01_2627_Team_Workbook_Template.xlsx
+- docs/test_evidence/test_results.csv
+
+Writes:
+- submission/TeamA1_RAD_Team_Workbook.xlsx
+
+All existing formula cells (starting with '=') and embedded Burndown charts
+are strictly preserved untouched.
+"""
+
+from __future__ import annotations
+
+import csv
+import math
+import shutil
+from copy import copy
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import openpyxl
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.worksheet import Worksheet
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE_PATH = Path("/Users/hung123/Downloads/RAD_Sem01_2627_Team_Workbook_Template.xlsx")
+OUTPUT_PATH = REPO_ROOT / "submission" / "TeamA1_RAD_Team_Workbook.xlsx"
+TEST_CSV_PATH = REPO_ROOT / "docs" / "test_evidence" / "test_results.csv"
+
+STUDENT_ID = "522H0032"
+AUTHOR_NAME = "Le Trung Hung"
+REPO_URL = "https://github.com/letrunghungprovip123/SaigonBite-OFDH-TeamA1"
+FIGMA_KEY = "gkbqR6zUI61bO64CfhfAnH"
+DATE_FMT = r"dd\-mmm\-yy"
+
+
+def dt(year: int, month: int, day: int) -> datetime:
+    """Create a midnight datetime matching openpyxl's Excel date representation."""
+    return datetime(year, month, day, 0, 0)
+
+
+def set_cell(ws: Worksheet, coord: str, value: Any, *, is_date: bool = False) -> None:
+    """Safely assign a value to a non-formula cell while preserving template formatting."""
+    cell = ws[coord]
+    if isinstance(cell.value, str) and cell.value.startswith("="):
+        raise RuntimeError(
+            f"Refusing to overwrite formula cell {ws.title}!{coord}: {cell.value}"
+        )
+    cell.value = value
+    if is_date or isinstance(value, datetime):
+        cell.number_format = DATE_FMT
+    if cell.alignment is not None:
+        al = copy(cell.alignment)
+        al.wrap_text = True
+        cell.alignment = al
+
+
+def adjust_row_heights(ws: Worksheet, start_row: int, end_row: int, cols: list[str]) -> None:
+    """Increase row height when wrapped text exceeds the template's default height."""
+    for r in range(start_row, end_row + 1):
+        max_lines = 1
+        for col_letter in cols:
+            val = ws[f"{col_letter}{r}"].value
+            if not isinstance(val, str) or val.startswith("="):
+                continue
+            width = ws.column_dimensions[col_letter].width or 14.0
+            usable_chars = max(int(width * 0.9), 8)
+            lines = 0
+            for paragraph in val.splitlines() or [""]:
+                lines += max(1, math.ceil(len(paragraph) / usable_chars))
+            if lines > max_lines:
+                max_lines = lines
+        needed_height = max_lines * 14.5 + 6.0
+        current = ws.row_dimensions[r].height or 15.0
+        if needed_height > current:
+            ws.row_dimensions[r].height = round(min(needed_height, 180.0), 1)
+
+
+def populate_team_and_use_cases(wb: openpyxl.Workbook) -> None:
+    ws = wb["Team & Use Cases"]
+    set_cell(ws, "B4", "Team A1 (Solo approved; formerly Team F12 in Part 1-2)")
+    set_cell(ws, "B5", "SaigonBite")
+
+    # Member 1 (Solo approved arrangement covering UC1-UC4)
+    set_cell(ws, "B9", AUTHOR_NAME)
+    set_cell(ws, "C9", STUDENT_ID)
+    set_cell(
+        ws,
+        "D9",
+        "Solo Analyst, Architect, Scrum Master & Developer (UC1–UC4; lecturer-approved solo arrangement)",
+    )
+    set_cell(ws, "E9", "UC1 Place an Order")
+    set_cell(ws, "F9", "UC2 Manage Hubs and Kitchen Capacity")
+    set_cell(ws, "G9", "Yes")
+
+    use_cases = [
+        (
+            15,
+            "UC1 Place an Order (Candidate #3)",
+            "Customer (Local / Foreign Tourist)",
+            "(a) Ordering",
+            "Implemented & Tested: validates 10 km Haversine radius and hub capacity, applies 5% quiet-kitchen discount and <=1 voucher, locks address, authorizes COD/ONLINE payment and 10-min retry.",
+            "Tested",
+        ),
+        (
+            16,
+            "UC2 Manage Hubs and Kitchen Capacity (Candidate #13)",
+            "Administrator",
+            "(c) CRUD management",
+            "Implemented & Tested: full CRUD/Suspend/Activate/Archive on cloud-kitchen hubs and capacity thresholds (maxConcurrentOrders, busyThreshold, quietIncentiveRate) with admin audit logs.",
+            "Tested",
+        ),
+        (
+            17,
+            "UC3 Confirm or Reject an Incoming Order (Candidate #7)",
+            "Kitchen Staff",
+            "(b) Fulfilment",
+            "Implemented & Tested: incoming queue with strict PII masking (NFR-04), atomic Confirm + load increment (NFR-03), mandatory Reject reason + RefundPending, A-06 5-min alert, and archive.",
+            "Tested",
+        ),
+        (
+            18,
+            "UC4 Produce Management Reports (Candidate #16)",
+            "Manager",
+            "(d) Reports",
+            "Implemented & Tested: date-range and hub-filtered Delivered sales, workload & delivery KPIs (VND 0.00 delta), EmptyDataset handling, report audit log, and CSV/PDF export.",
+            "Tested",
+        ),
+    ]
+    for row, name, actor, group, desc, status in use_cases:
+        set_cell(ws, f"B{row}", name)
+        set_cell(ws, f"C{row}", actor)
+        set_cell(ws, f"D{row}", group)
+        set_cell(ws, f"E{row}", desc)
+        set_cell(ws, f"F{row}", STUDENT_ID)
+        set_cell(ws, f"H{row}", status)
+
+    adjust_row_heights(ws, 9, 18, ["B", "C", "D", "E", "F"])
+
+
+def populate_client_qa(wb: openpyxl.Workbook) -> None:
+    ws = wb["Client Q&A"]
+    rows = [
+        (
+            5,
+            "Pricing",
+            "What are the service radius limit, base delivery fee, per-km surcharge, and partial-kilometre rounding rule above 3 km?",
+            "UC1, FR-02, FR-04",
+            "Case study omits numeric radius, delivery fee tiers, fractional-km rounding, and quiet vs voucher discount order.",
+            "Team Baseline (not yet confirmed by client): 10.0 km max radial distance; VND 15,000 up to 3.0 km + VND 5,000/km above 3.0 km. Sprint 2 DR-06 locks partial km above 3.0 km to ceil() and applies Quiet 5% before <=1 voucher.",
+            "High",
+            "Submitted",
+            "A-02, A-12",
+        ),
+        (
+            6,
+            "Business rule",
+            "What numeric thresholds define a Hub's busy blocking limit and the quiet-kitchen incentive eligibility?",
+            "UC1, UC2, FR-03, FR-08",
+            "Without explicit thresholds, UC1 overload blocking and UC2 capacity validation cannot be deterministically tested.",
+            "Team Baseline (not yet confirmed by client): Default maxConcurrentOrders = 20, busyThreshold = 16 (80% blocks new orders), and quietIncentiveRate = 5% when active load <= 30% of max capacity.",
+            "High",
+            "Submitted",
+            "A-01, A-10",
+        ),
+        (
+            7,
+            "Payment",
+            "Which payment methods and customer profile fields apply to Local vs Foreign Tourist customers, and how long is an online payment decline held?",
+            "UC1, FR-01, FR-06, FR-07",
+            "Prevents unpaid online orders from reaching the kitchen while clarifying tourist hotel delivery and card retry behaviour.",
+            "Team Baseline (not yet confirmed by client): Locals use Vietnamese phone + street address (CASH/COD or VNPAY/MOMO); Tourists use passport + hotel/room (VISA/MASTERCARD + CASH per DR-02). Declined ONLINE orders stay in PendingPayment for 10 min.",
+            "High",
+            "Submitted",
+            "A-03, A-07, A-08",
+        ),
+        (
+            8,
+            "Order process",
+            "Does a 5-minute kitchen SLA auto-reject pending orders or only raise an alert, and how are captured online payments flagged on rejection?",
+            "UC3, FR-11, FR-12",
+            "Auto-rejecting orders without staff decision could cancel valid meals; refund flags are needed for finance reconciliation.",
+            "Team Baseline (not yet confirmed by client): 5-minute timer raises an attention alert only (no auto-reject, A-06/DR-05). Rejection requires non-empty rejectionReason and sets paymentStatus = RefundPending for captured online payments without incrementing load.",
+            "High",
+            "Submitted",
+            "A-04, A-06, A-11",
+        ),
+        (
+            9,
+            "Reports",
+            "Which order statuses count toward UC4 net sales revenue, and how should empty date ranges be handled?",
+            "UC4, FR-13, NFR-02, NFR-05",
+            "Including Cancelled or Rejected orders would inflate revenue; empty queries risk division-by-zero errors.",
+            "Team Baseline (not yet confirmed by client): Net sales count strictly Delivered orders within [startDate, endDate] using exact Decimal arithmetic (VND 0.00 delta); empty periods return EmptyDataset with zeroed KPIs and an audit log.",
+            "Medium",
+            "Submitted",
+            "A-05",
+        ),
+    ]
+    for row, cat, q, rel, why, prop, prio, status, aid in rows:
+        set_cell(ws, f"B{row}", cat)
+        set_cell(ws, f"C{row}", q)
+        set_cell(ws, f"D{row}", rel)
+        set_cell(ws, f"E{row}", why)
+        set_cell(ws, f"F{row}", prop)
+        set_cell(ws, f"G{row}", prio)
+        set_cell(ws, f"H{row}", status)
+        # Leave I & J (green lecturer cells) blank intentionally
+        set_cell(ws, f"K{row}", aid)
+        set_cell(ws, f"L{row}", STUDENT_ID)
+
+    adjust_row_heights(ws, 5, 9, ["C", "D", "E", "F"])
+
+
+def populate_assumption_log(wb: openpyxl.Workbook) -> None:
+    ws = wb["Assumption Log"]
+    assumptions = [
+        (
+            5,
+            "Each hub stores configurable capacity parameters: maxConcurrentOrders (default 20), busyThreshold (default 16, or 80% load), and quietIncentiveRate (5% discount when active load <= 30% of max capacity).",
+            "Case study mentions busy limits and quiet-kitchen incentives without specifying numeric values (not yet confirmed by client).",
+            "Q2",
+            "UC1, UC2, FR-03, FR-08",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 5),
+            "I 1.4.2; II 2.1; III 3.1–3.2",
+        ),
+        (
+            6,
+            "Baseline service radius is 10.0 km radial distance. Delivery fee is VND 15,000 up to 3.0 km plus VND 5,000 per additional km. At most one voucher may be applied.",
+            "Deterministic quotation baseline needed for UC1 pricing model; rounding and stacking refined in DR-06 (not yet confirmed by client).",
+            "Q1",
+            "UC1, FR-02, FR-04, FR-05",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 5),
+            "I 1.4.2; II 2.1; III 3.1",
+        ),
+        (
+            7,
+            "Payment status tracks Pending, Confirmed, Failed, and RefundPending. Online orders remain in PendingPayment until gateway authorization succeeds (10-minute retry window) before entering PendingKitchen.",
+            "Prevents kitchens from preparing unpaid online orders and handles card declines cleanly (not yet confirmed by client).",
+            "Q3",
+            "UC1, FR-06, FR-07",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 5),
+            "I 1.4.2; II 2.2.1; III 3.1",
+        ),
+        (
+            8,
+            "Kitchen rejection requires a non-empty rejectionReason, sets status to Rejected, leaves activeOrdersCount unchanged, flags captured online payments as RefundPending, and allows terminal records to be soft-archived.",
+            "Ensures auditability for customer support and closes Order archive lifecycle in UC3 (not yet confirmed by client).",
+            "Q4",
+            "UC3, FR-12, NFR-03",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 5),
+            "I 1.4.2; II 2.2.3, 2.3",
+        ),
+        (
+            9,
+            "Management reports (UC4) compute net sales strictly from Delivered orders within [startDate, endDate], workload from confirmed vs rejected counts & peak utilization, and delivery KPIs from Delivered vs DeliveryFailed.",
+            "Prevents cancelled/rejected orders from inflating revenue and avoids division-by-zero on EmptyDataset (not yet confirmed by client).",
+            "Q5",
+            "UC4, FR-13, NFR-05",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 5),
+            "I 1.4.2; II 2.2.4; III 3.4",
+        ),
+        (
+            10,
+            "A 5-minute PendingKitchen service target raises an attention alert badge only when an order awaits kitchen decision; expiry never auto-rejects the order or changes its status.",
+            "Preserves staff control over confirm/reject decisions while surfacing SLA delays (proposed; not yet confirmed by client).",
+            "Q4",
+            "UC3, EV-11",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 5),
+            "I 1.4.2; II 2.2.3",
+        ),
+        (
+            11,
+            "[DR-01] Add payment_transactions table, PaymentTransaction entity, and PaymentDAO; persist Order, OrderLine, and PaymentTransaction before gateway authorization so declined ONLINE orders stay in PendingPayment.",
+            "Resolves Part 2 Section 2.3.5 Domain Model vs UC1 DCD gap and closes PaymentTransaction CRUD coverage.",
+            "Q3",
+            "UC1, UC3, UC4, FR-07",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 26),
+            "IV 4.1, 4.3.1, 4.3.2",
+        ),
+        (
+            12,
+            "[DR-02] Enforce customer_type (LOCAL/TOURIST), channel rules (VNPAY/MOMO vs VISA/MASTERCARD + CASH), hotel/room fields, bilingual virtual_brands/menu_items/hub_menu_availability, and EN/VI UI toggle.",
+            "Bridges Actor generalization from Part 2 Section 2.1.4 into concrete DB columns, DTO validation, and Web UI.",
+            "Q3",
+            "UC1, FR-01, FR-06",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 26),
+            "IV 4.1, 4.3.1, 4.3.3",
+        ),
+        (
+            13,
+            "[DR-03] Replace calculateDistanceKm(String) with GPS Haversine calculate_distance_km(delivery_lat, delivery_lng) against seeded HCMC Hub coordinates (hubs.latitude, hubs.longitude).",
+            "Provides accurate radial distance calculations within 10.0 km radius and interactive Leaflet map rendering.",
+            "Q1",
+            "UC1, FR-02, NFR-01",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 26),
+            "IV 4.1, 4.3.5",
+        ),
+        (
+            14,
+            "[DR-04] Wire suspend_hub(hub_id, reason) and activate_hub(hub_id) across View/API/Controller/DAO plus admin_audit_logs table matching UC2 Activity & Hub State Machine.",
+            "Part 2 UC2 had suspend/activate on Hub entity only without controller/form wiring or audit trail.",
+            "Q2",
+            "UC2, FR-08, FR-09",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 26),
+            "IV 4.1, 4.3.2, 4.3.5",
+        ),
+        (
+            15,
+            "[DR-05] Unify KitchenCapacity.increment_load() -> int and decrement_load() -> int; add simulate-sla (A-06 badge) and Fulfilment Simulator (markReady -> deliver/failDelivery) for end-to-end live verification.",
+            "Resolves Part 2 return-type mismatch (void vs int) and enables live UC1 -> UC3 -> UC4 demonstration without out-of-scope Shipper UI.",
+            "Q4",
+            "UC2, UC3, UC4, NFR-03",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 26),
+            "IV 4.1, 4.3.6",
+        ),
+        (
+            16,
+            "[DR-06] Finalize Rule A-02 pricing: partial km above 3.0 km rounds up via math.ceil(); Quiet-Kitchen 5% discount (when load <= 30%) applies first on subtotal, followed by at most 1 Voucher (finalTotal >= 0.00) with exact Decimal/xu math.",
+            "Closes open rounding & discount-stacking questions from A-02 and guarantees NFR-05 VND 0.00 reconciliation delta.",
+            "Q1",
+            "UC1, UC4, FR-04, FR-05, NFR-05",
+            "Team decision (not confirmed)",
+            dt(2026, 11, 26),
+            "IV 4.1, 4.3.5; V 5.1",
+        ),
+    ]
+    for row, assump, reason, qid, affects, conf, d, sec in assumptions:
+        set_cell(ws, f"B{row}", assump)
+        set_cell(ws, f"C{row}", reason)
+        set_cell(ws, f"D{row}", qid)
+        set_cell(ws, f"E{row}", affects)
+        set_cell(ws, f"F{row}", conf)
+        set_cell(ws, f"G{row}", d, is_date=True)
+        set_cell(ws, f"H{row}", sec)
+
+    adjust_row_heights(ws, 5, 16, ["B", "C", "E", "H"])
+
+
+def populate_iteration_plan(wb: openpyxl.Workbook) -> None:
+    ws = wb["Iteration Plan"]
+    iterations = [
+        (
+            5,
+            "Planning Sprint (Part 1): Business Vision, Q1–Q5, A-01–A-06, User Stories & Risks",
+            "US-01..US-09 (UC1–UC4)",
+            "System Vision, Stakeholder Table, Client Q&A (Q1–Q5), Assumptions (A-01..A-06), Backlog, Part 1 Proposal & Video",
+            dt(2026, 10, 21),
+            dt(2026, 11, 8),
+            "Done",
+        ),
+        (
+            6,
+            "Sprint 1 (Part 2): Business Processes, Events Table, Actor Hierarchy & Domain Model",
+            "UC1–UC4",
+            "Business Flowchart, 5-Swimlane Activity, Events Table (EV-01..EV-13), Use Case Diagram, Domain Model Class Diagram",
+            dt(2026, 11, 9),
+            dt(2026, 11, 12),
+            "Done",
+        ),
+        (
+            7,
+            "Sprint 1 (Part 2): Detailed Use Case Analysis, State Machines & CRUD Audit",
+            "US-01..US-09 (UC1–UC4)",
+            "Fully Developed UC1–UC4 Descriptions, Activity Diagrams, SSDs, State Machines, Cross-Actor CRUD Verification",
+            dt(2026, 11, 11),
+            dt(2026, 11, 14),
+            "Done",
+        ),
+        (
+            8,
+            "Sprint 1 (Part 2): Three-Layer Object-Oriented Design & Part 2 Report",
+            "UC1–UC4",
+            "UC1–UC4 3-Layer DCDs, CRC Cards, Multilayer Sequence Diagrams, Part 2 BRS/SRS Report (Secs I–III) & Slides",
+            dt(2026, 11, 13),
+            dt(2026, 11, 16),
+            "Done",
+        ),
+        (
+            9,
+            "Sprint 2 (Part 3): SQL Schema, 4-Layer OOP Backend, Culinary OS UI v2.0 & Figma Kit",
+            "US-01..US-09 (UC1–UC4)",
+            "11-table SQL DDL & HCMC Seed, Contracts (DR-01..DR-06), 4-layer FastAPI code, Culinary OS Web UI v2.0, 3-page Figma Kit, UML Figs 4.1–4.7",
+            dt(2026, 11, 17),
+            dt(2026, 11, 26),
+            "Done",
+        ),
+        (
+            10,
+            "Sprint 2 (Part 3 Testing & Release) — Final 15-min video & Exec Summary scheduled for Sprint 3",
+            "US-01..US-10 (UC1–UC4)",
+            "20 Post-Condition Tests + E2E + 5 NFR Benchmarks (28/28 PASS), Team Workbook, Report IV–V & Slides, GitHub Tag v1.0 (Final Video/Exec Summary in Sprint 3)",
+            dt(2026, 11, 25),
+            dt(2026, 11, 29),
+            "Done",
+        ),
+    ]
+    for row, goal, stories, deliv, s_dt, e_dt, status in iterations:
+        set_cell(ws, f"B{row}", goal)
+        set_cell(ws, f"C{row}", stories)
+        set_cell(ws, f"D{row}", deliv)
+        set_cell(ws, f"E{row}", s_dt, is_date=True)
+        set_cell(ws, f"F{row}", e_dt, is_date=True)
+        set_cell(ws, f"G{row}", status)
+
+    day_plan = [
+        (14, "Agree system vision, 4-UC portfolio scope (Groups a–d) & solo governance", STUDENT_ID, "System Vision & Org/Gantt outline", dt(2026, 11, 3), "Yes", "Solo approved arrangement recorded"),
+        (15, "Identify specification gaps and draft Client Q&A (Q1–Q5) & Assumption Log (A-01..A-06)", STUDENT_ID, "Client Q&A & Assumption Log", dt(2026, 11, 4), "Yes", "Marked as Team Baseline pending reply"),
+        (16, "Draft prioritized User Stories (US-01..US-09) & top-5 Risk Register (R-01..R-05)", STUDENT_ID, "Backlog & Risks sheet", dt(2026, 11, 5), "Yes", "Mapped across Iterations 2–5"),
+        (17, "Draft Requirements List (FR-01..FR-13, NFR-01..NFR-05) & Business Flowchart", STUDENT_ID, "Requirements List & Flowchart", dt(2026, 11, 6), "Yes", "Quantified NFR targets"),
+        (18, "Cross-check 6-Iteration roadmap & Part 1 consistency", STUDENT_ID, "Reviewed Part 1 Proposal", dt(2026, 11, 7), "Yes", "Aligned UC1–UC4 boundaries"),
+        (19, "Prepare Part 1 proposal slides and walkthrough presentation", STUDENT_ID, "Part 1 Slides & Video", dt(2026, 11, 8), "Yes", "Completed Iteration 1 milestone"),
+    ]
+    for row, task, who, output, d, done, notes in day_plan:
+        set_cell(ws, f"B{row}", task)
+        set_cell(ws, f"C{row}", who)
+        set_cell(ws, f"D{row}", output)
+        set_cell(ws, f"E{row}", d, is_date=True)
+        set_cell(ws, f"F{row}", done)
+        set_cell(ws, f"G{row}", notes)
+
+    adjust_row_heights(ws, 5, 19, ["B", "C", "D", "G"])
+
+
+def populate_backlog_and_risks(wb: openpyxl.Workbook) -> None:
+    ws = wb["Backlog & Risks"]
+    # Stories US-01..US-09 matching Part 2 Section 1.3 (Priority mapped Must->High, Should->Medium per DV)
+    stories = [
+        (5, "As a customer, I want to select a hub, choose menu items, and enter my delivery address so that I can place a food delivery order.", "High", 2, "UC1", "Done"),
+        (6, "As a customer, I want to see an itemized price quotation including delivery fees, quiet-kitchen incentives, and voucher discounts before submitting so that I know the exact amount to pay.", "High", 2, "UC1", "Done"),
+        (7, "As a customer, I want the system to block hubs outside the 10 km radius or at full kitchen capacity and suggest nearby quiet hubs so that my order can be fulfilled promptly.", "High", 2, "UC1", "Done"),
+        (8, "As an administrator, I want to create, view, update, and archive cloud-kitchen hub records so that platform location data stays accurate.", "High", 3, "UC2", "Done"),
+        (9, "As an administrator, I want to configure each hub's maximum concurrent orders, busy threshold, and quiet-kitchen discount rate so that order intake matches kitchen staffing.", "High", 3, "UC2", "Done"),
+        (10, "As kitchen staff, I want to inspect incoming orders with customer personal details masked and confirm or reject each order so that only feasible orders enter preparation.", "High", 3, "UC3", "Done"),
+        (11, "As a manager, I want to generate a sales summary report for a chosen date range and hub filter so that I can track revenue from delivered orders.", "High", 4, "UC4", "Done"),
+        (12, "As a manager, I want to inspect hub workload, acceptance rates, rejection counts, and delivery success metrics so that I can spot operational bottlenecks.", "High", 4, "UC4", "Done"),
+        (13, "As kitchen staff, I want every order rejection to record a standardized reason and archive completed or rejected orders from the active shift view so that the queue stays clean and auditable.", "Medium", 3, "UC3", "Done"),
+    ]
+    for row, story, prio, it_num, uc, status in stories:
+        set_cell(ws, f"B{row}", story)
+        set_cell(ws, f"C{row}", prio)
+        set_cell(ws, f"D{row}", it_num)
+        set_cell(ws, f"E{row}", uc)
+        set_cell(ws, f"F{row}", STUDENT_ID)
+        set_cell(ws, f"G{row}", status)
+
+    # Risks R-01..R-05 matching Part 2 Section 1.3 (preserve formula in column E!)
+    risks = [
+        (
+            28,
+            "Business thresholds for hub capacity, quiet-kitchen discounts, and distance fees are left open in the case study.",
+            "High",
+            "High",
+            "Mitigated",
+            "Parameterized maxRadiusKm, busyThreshold, quietIncentiveRate, and fee tiers inside Hub/KitchenCapacity entities; locked DR-06 rules in Sprint 2.",
+        ),
+        (
+            29,
+            "Persistent domain classes (Order, Hub) could fail the Section 2.3 CRUD verification gate if archive operations are missing.",
+            "High",
+            "High",
+            "Mitigated",
+            "Implemented soft-archive workflows in UC2 (archive_hub when active_orders_count == 0) and UC3 (archive_rejected_order) retaining UC4 history.",
+        ),
+        (
+            30,
+            "Readers may confuse end-to-end case study processes (courier dispatch, menu editing, office refunds) with the 4-use-case subsystem scope.",
+            "Medium",
+            "High",
+            "Mitigated",
+            "Marked subsystem boundaries explicitly in Sec 1.5, 1.6, 2.1.1, and added lightweight Fulfilment Simulator (DR-05) for E2E demo without scope creep.",
+        ),
+        (
+            31,
+            "Online payment failures could leave orders stuck or push unpaid orders into the kitchen queue.",
+            "Medium",
+            "High",
+            "Mitigated",
+            "Added PendingPayment state + 10-min retry window + PaymentDAO persist-before-gateway (DR-01); verified by T-05 (excluded from UC3 queue).",
+        ),
+        (
+            32,
+            "Method signatures and state names could drift across Activity, SSD, State Machine, Sequence, Design Class Diagrams, and Python code.",
+            "Medium",
+            "High",
+            "Mitigated",
+            "Frozen single source of truth in docs/CONTRACTS.md (DR-01..DR-06) + synced Section IV UML Figs 4.1–4.7 1-to-1 with src/ code.",
+        ),
+    ]
+    for row, desc, lik, imp, status, mit in risks:
+        set_cell(ws, f"B{row}", desc)
+        set_cell(ws, f"C{row}", lik)
+        set_cell(ws, f"D{row}", imp)
+        set_cell(ws, f"F{row}", STUDENT_ID)
+        set_cell(ws, f"G{row}", status)
+        set_cell(ws, f"H{row}", mit)
+
+    adjust_row_heights(ws, 5, 32, ["B", "H"])
+
+
+def populate_requirements_list(wb: openpyxl.Workbook) -> None:
+    ws = wb["Requirements List"]
+    # Column A has formula =IF(C5="","",C5&COUNTIF($C$5:C5,C5)) -> DO NOT TOUCH column A!
+    reqs = [
+        ("FR", "The system shall allow a customer to select a cloud-kitchen hub, specify menu item quantities, and enter a delivery address (Local or Tourist hotel) to initiate an order.", "High", "UC1", "FR-01 / Q3, DR-02", "Tested"),
+        ("FR", "The system shall calculate the radial distance (Haversine) between the selected hub and the customer's delivery address and reject addresses exceeding maxRadiusKm (10.0 km).", "High", "UC1", "FR-02 / Q1, A-02, DR-03", "Tested"),
+        ("FR", "The system shall block new order intake at any hub whose activeOrdersCount has reached or exceeded its configured busyThreshold and return a list of nearby available hubs.", "High", "UC1, UC2", "FR-03 / Q2, A-01", "Tested"),
+        ("FR", "The system shall compute and display an itemized price quotation showing item subtotal, distance-based delivery fee (ceil above 3 km), automatic quiet-kitchen 5% discount (<=30% load), voucher discount, and final total.", "High", "UC1", "FR-04 / Q1, A-02, DR-06", "Tested"),
+        ("FR", "The system shall allow at most one promotional voucher per order after verifying that the voucher is unarchived, unexpired, and meets the minimum order subtotal.", "High", "UC1", "FR-05 / A-02, DR-06", "Tested"),
+        ("FR", "The system shall allow the customer to select a permitted payment method (COD or ONLINE channel), lock the delivery address upon submission, and place COD or gateway-confirmed ONLINE orders into PendingKitchen.", "High", "UC1", "FR-06 / Q3, A-03, DR-01, DR-02", "Tested"),
+        ("FR", "The system shall hold failed online payment orders in the PendingPayment state for up to 10 minutes so the customer can retry payment before automatic cancellation.", "Medium", "UC1", "FR-07 / Q3, A-03, DR-01", "Tested"),
+        ("FR", "The system shall allow an administrator to create a new hub, view hub lists filtered by operating status, suspend/activate hubs, and update profile details and kitchen capacity thresholds.", "High", "UC2", "FR-08 / Q2, A-01, DR-04", "Tested"),
+        ("FR", "The system shall allow an administrator to soft-archive a hub (isArchived = true, operatingStatus = Archived) only when its activeOrdersCount equals zero.", "High", "UC2", "FR-09 / Case study, DR-04", "Tested"),
+        ("FR", "The system shall allow kitchen staff to view the incoming PendingKitchen order queue for their assigned hub with customer phone numbers, passport IDs, and full street addresses masked.", "High", "UC3", "FR-10 / Case study, NFR-04", "Tested"),
+        ("FR", "The system shall allow kitchen staff to confirm an eligible PendingKitchen order, transition it to Preparing, record confirmedAt, increment KitchenCapacity.activeOrdersCount by one, and reevaluate Hub status.", "High", "UC3", "FR-11 / Q4, A-04, DR-05", "Tested"),
+        ("FR", "The system shall allow kitchen staff to reject a PendingKitchen order only when a non-empty rejectionReason is supplied, record rejectedAt, set paymentStatus = RefundPending for captured online payments, and archive eligible terminal orders.", "High", "UC3", "FR-12 / Q4, A-04, A-06", "Tested"),
+        ("FR", "The system shall allow a manager to generate and export (PDF/CSV) management reports on net sales, hub workload, and delivery performance filtered by date range and hub, initializing zeroed metrics when no records match.", "High", "UC4", "FR-13 / Q5, A-05", "Tested"),
+        ("NFR", "The system shall return distance validation and itemized checkout quotations within 1.5 seconds (p95) under 200 sequential/concurrent quotation requests (Verified: p95 = 5.80 ms).", "High", "UC1", "NFR-01 / test_nfrs.py", "Tested"),
+        ("NFR", "The system shall aggregate and render management report datasets across up to 50,000 historical order records within 3.0 seconds (Verified: 149.92 ms for 50,012 rows).", "High", "UC4", "NFR-02 / test_nfrs.py", "Tested"),
+        ("NFR", "The system shall commit Order confirmation and KitchenCapacity load increment in one atomic transaction; if either update fails, both roll back (Verified via fault injection).", "High", "UC2, UC3", "NFR-03 / test_nfrs.py", "Tested"),
+        ("NFR", "The system shall mask customer Personally Identifiable Information (phone, passport, street address) on all kitchen queue APIs & UI views (Verified: 0 raw PII leaks).", "High", "UC3", "NFR-04 / test_nfrs.py", "Tested"),
+        ("NFR", "The system shall use exact Decimal / xu integer arithmetic for currency calculations so reconciliation between order totals and report totals equals VND 0.00 (Verified: VND 0.00 delta).", "High", "UC1, UC4", "NFR-05 / test_nfrs.py", "Tested"),
+    ]
+    for idx, (rtype, text, prio, uc, src, status) in enumerate(reqs, start=5):
+        set_cell(ws, f"B{idx}", text)
+        set_cell(ws, f"C{idx}", rtype)
+        set_cell(ws, f"D{idx}", prio)
+        set_cell(ws, f"E{idx}", uc)
+        set_cell(ws, f"F{idx}", src)
+        set_cell(ws, f"G{idx}", status)
+
+    adjust_row_heights(ws, 5, 22, ["B", "E", "F"])
+
+
+def populate_events_table(wb: openpyxl.Workbook) -> None:
+    ws = wb["Events Table"]
+    events = [
+        (5, "EV-01: Customer requests quote", "External", "requestQuotation(hubId, items, address)", "Customer", "UC1", "Check hub radius & capacity; compute subtotal, fee & 5% quiet discount; return QuoteDTO.", "Customer"),
+        (6, "EV-02: Customer applies voucher", "External", "applyVoucher(orderId, code)", "Customer", "UC1", "Check 1-voucher limit, archived flag, expiry & min spend; return revised or unchanged quote.", "Customer"),
+        (7, "EV-03: Customer submits order", "External", "submitOrder(orderId, method, channel)", "Customer", "UC1", "Lock address; COD -> PendingKitchen; ONLINE persists PendingPayment (DR-01) then authorizes gateway.", "Customer; Gateway; Kitchen"),
+        (8, "EV-04: Administrator creates hub", "External", "createHub(hubDto, capacityDto)", "Administrator", "UC2", "Validate unique name & 0 < busy <= max; persist Hub, KitchenCapacity & CREATE_HUB audit log.", "Administrator"),
+        (9, "EV-05: Administrator updates hub", "External", "updateHubCapacity(hubId, ...)", "Administrator", "UC2", "Validate profile & thresholds; save changes, recalculate Hub status & record admin audit log.", "Administrator"),
+        (10, "EV-06: Hub reaches busy threshold", "State", "activeOrdersCount >= busyThreshold", "System state change", "UC1 / UC2 / UC3", "Set Hub operatingStatus = Busy and block new order intake at that hub.", "Customer; Admin; Kitchen"),
+        (11, "EV-07: Administrator archives hub", "External", "archiveHub(hubId, reason)", "Administrator", "UC2", "Require activeOrdersCount = 0 and non-empty reason; mark Archived and retain history for UC4.", "Administrator"),
+        (12, "EV-08: Online payment retry expires", "Temporal", "10-minute timer in PendingPayment", "System Timer", "UC1", "Cancel unpaid order (status = Cancelled) and release temporary checkout reservation.", "Customer"),
+        (13, "EV-09: Kitchen confirms order", "External", "confirmOrder(orderId)", "Kitchen Staff", "UC3", "Atomically set Preparing, confirmedAt, increment activeOrdersCount & update Hub status (NFR-03).", "Kitchen; Customer"),
+        (14, "EV-10: Kitchen rejects order", "External", "rejectOrder(orderId, reason)", "Kitchen Staff", "UC3", "Require PendingKitchen & non-empty reason; set Rejected, rejectedAt & RefundPending if captured online.", "Kitchen; Customer; Office"),
+        (15, "EV-11: Kitchen decision target reached", "Temporal", "5-minute timer in PendingKitchen (A-06)", "System Timer", "UC3", "Raise visual SLA alert badge only; keep PendingKitchen until staff decide (no auto-rejection).", "Kitchen Staff / Supervisor"),
+        (16, "EV-12: Kitchen archives terminal order", "External", "archiveRejectedOrder(orderId)", "Kitchen Staff", "UC3", "Set is_archived = 1 on eligible terminal order; remove from UC3 queue while retaining UC4 history.", "Kitchen Staff"),
+        (17, "EV-13: Manager requests/exports report", "External", "generateReport(criteria) / exportReport(id, fmt)", "Manager", "UC4", "Validate dates; aggregate Delivered sales/KPIs or EmptyDataset zeros; save audit & stream CSV/PDF.", "Manager"),
+    ]
+    for row, ev, etype, trig, src, uc, resp, dest in events:
+        set_cell(ws, f"B{row}", ev)
+        set_cell(ws, f"C{row}", etype)
+        set_cell(ws, f"D{row}", trig)
+        set_cell(ws, f"E{row}", src)
+        set_cell(ws, f"F{row}", uc)
+        set_cell(ws, f"G{row}", resp)
+        set_cell(ws, f"H{row}", dest)
+
+    adjust_row_heights(ws, 5, 17, ["B", "D", "F", "G", "H"])
+
+
+def populate_crud_check(wb: openpyxl.Workbook) -> None:
+    ws = wb["CRUD Check"]
+    # Column G has formula =IF(B5="","",IF(COUNTBLANK(C5:F5)>0,"Gap","OK")) -> DO NOT TOUCH G!
+    rows = [
+        (5, "Customer", "Order", "UC1 (submit_order)", "UC1 (quote & pending-payment), UC4 (Manager report)", "UC1 (apply_voucher, lock address, retry_payment), UC3 (confirm/reject)", "UC3 (archive terminal order; soft-archive)"),
+        (6, "Customer", "OrderLine", "UC1 (add_order_line on quote)", "UC1 (quote), UC3 (masked prep summary)", "UC1 (update quantity prior to submit)", "UC3 (retained/archived with parent Order)"),
+        (7, "Customer", "PaymentTransaction", "UC1 (DR-01 PaymentDAO.insert_transaction pre-gateway)", "UC1 (pending-payment), UC3 (requires_refund), UC4 (reconcile)", "UC1 (retry_online_payment), UC3 (RefundPending on reject)", "UC3 (retained with parent Order soft-archive; gap closed via DR-01)"),
+        (8, "Customer", "Voucher", "", "UC1 (VoucherDAO.find_by_code & validate_eligibility)", "", ""),
+        (9, "Administrator", "Hub", "UC2 (create_hub)", "UC2 (get_hub_list), UC1 (eligibility), UC4 (filters)", "UC2 (update_hub_capacity, suspend_hub, activate_hub — DR-04)", "UC2 (archive_hub when active_orders_count = 0)"),
+        (10, "Administrator", "KitchenCapacity", "UC2 (create_hub 1:1 composition)", "UC2, UC1 (eligibility/quiet), UC3, UC4 (peak util)", "UC2 (thresholds), UC3 (increment_load/decrement_load — DR-05)", "UC2 (archived with owning Hub; history retained)"),
+        (11, "Administrator", "Voucher", "", "UC1 (read promotional rules)", "", ""),
+        (12, "Kitchen Staff", "Order", "UC1 (upstream creation)", "UC3 (get_incoming_queue & masked get_order_details)", "UC3 (confirm_order, reject_order, simulate_fulfilment)", "UC3 (archive_rejected_order soft-archive)"),
+        (13, "Kitchen Staff", "OrderLine", "UC1 (upstream creation)", "UC3 (preparation lines & notes)", "UC1 (pre-submit update)", "UC3 (retained/archived with parent Order)"),
+        (14, "Kitchen Staff", "KitchenCapacity", "UC2 (created with Hub)", "UC3 (capacity check before confirm)", "UC3 (atomic increment_load on confirm, decrement_load on deliver)", "UC2 (archived with owning Hub)"),
+        (15, "Kitchen Staff", "PaymentTransaction", "UC1 (DR-01 PaymentDAO)", "UC3 (check requires_refund)", "UC3 (set RefundPending on reject for captured ONLINE)", "UC3 (retained with parent Order soft-archive)"),
+        (16, "Manager", "ManagementReport", "UC4 (generate_report + save_report_audit_log)", "UC4 (render KPIs, audit logs & export CSV/PDF)", "UC4 (state transition Rendered -> Exported)", ""),
+        (17, "Manager", "Order", "UC1 (Customer order)", "UC4 (Delivered sales, workload & delivery KPIs)", "UC1, UC3", "UC3 (soft-archived orders retained for UC4)"),
+        (18, "Manager", "Hub", "UC2 (Admin create_hub)", "UC4 (active & archived hub breakdown & filters)", "UC2", "UC2 (archived hubs preserved in UC4 filters)"),
+        (19, "Manager", "PaymentTransaction", "UC1 (DR-01)", "UC4 (reconciliation delta VND 0.00 audit)", "UC1, UC3", "UC3 (retained with parent Order)"),
+    ]
+    for row, actor, entity, c_op, r_op, u_op, d_op in rows:
+        set_cell(ws, f"A{row}", actor)
+        set_cell(ws, f"B{row}", entity)
+        if c_op:
+            set_cell(ws, f"C{row}", c_op)
+        if r_op:
+            set_cell(ws, f"D{row}", r_op)
+        if u_op:
+            set_cell(ws, f"E{row}", u_op)
+        if d_op:
+            set_cell(ws, f"F{row}", d_op)
+
+    # Helpful clarifying notes in column H? No, column H is "Lecturer comment" (green) - leave blank!
+    adjust_row_heights(ws, 5, 19, ["B", "C", "D", "E", "F"])
+
+
+def populate_product_backlog(wb: openpyxl.Workbook) -> None:
+    ws = wb["Product Backlog"]
+    # US-01..US-10 mapped across Sprint 1 (18 pts Done), Sprint 2 (21 pts Done), Sprint 3 (5 pts To do)
+    stories = [
+        (5, "As a customer, I want to select a hub, choose menu items, and enter my delivery address so that I can place a food delivery order.", "UC1", "High", 5, "Sprint 1", "Done", "Customer selects hub & bilingual menu items; Local/Tourist profile & address captured (T-01, T-02)."),
+        (6, "As a customer, I want to see an itemized price quotation including delivery fees, quiet-kitchen incentives, and voucher discounts before submitting so that I know the exact amount to pay.", "UC1", "High", 5, "Sprint 2", "Done", "Itemized quote applies ceil(>3 km) fee, 5% quiet discount first, <=1 valid voucher, exact Decimal math (T-01, T-04, NFR-05)."),
+        (7, "As a customer, I want the system to block hubs outside the 10 km radius or at full kitchen capacity and suggest nearby quiet hubs so that my order can be fulfilled promptly.", "UC1", "High", 3, "Sprint 2", "Done", "Out-of-radius (>10 km) and Busy (>=busyThreshold) quotations blocked with alternative_quiet_hubs returned (T-03, NFR-01)."),
+        (8, "As an administrator, I want to create, view, update, and archive cloud-kitchen hub records so that platform location data stays accurate.", "UC2", "High", 5, "Sprint 1", "Done", "Create/List/Update/Suspend/Activate/Archive work across 4 layers with active-order archive guard & audit trail (T-06..T-10)."),
+        (9, "As an administrator, I want to configure each hub's maximum concurrent orders, busy threshold, and quiet-kitchen discount rate so that order intake matches kitchen staffing.", "UC2", "High", 5, "Sprint 2", "Done", "0 < busy <= max validated (HTTP 400 on error); threshold changes dynamically recalculate Active/Busy status (T-07, T-09)."),
+        (10, "As kitchen staff, I want to inspect incoming orders with customer personal details masked and confirm or reject each order so that only feasible orders enter preparation.", "UC3", "High", 5, "Sprint 1", "Done", "Zero raw phone/passport/street PII exposed (NFR-04); Confirm atomically increments load (NFR-03); T-11..T-13 pass."),
+        (11, "As a manager, I want to generate a sales summary report for a chosen date range and hub filter so that I can track revenue from delivered orders.", "UC4", "High", 3, "Sprint 1", "Done", "Delivered-only net sales with VND 0.00 delta, invalid range HTTP 400, EmptyDataset zero KPIs & audit log (T-16..T-19)."),
+        (12, "As a manager, I want to inspect hub workload, acceptance rates, rejection counts, and delivery success metrics so that I can spot operational bottlenecks.", "UC4", "High", 5, "Sprint 2", "Done", "Per-hub workload & delivery KPIs across 50,000 rows <3.0s (149.92 ms); CSV BOM & %PDF- export (T-17, T-20, NFR-02)."),
+        (13, "As kitchen staff, I want every order rejection to record a standardized reason and archive completed or rejected orders from the active shift view so that the queue stays clean and auditable.", "UC3", "Medium", 3, "Sprint 2", "Done", "Blank reason blocked (400 MISSING_REASON); captured ONLINE reject flags RefundPending; terminal archive hides from UC3 only (T-14, T-15)."),
+        (14, "As a solo developer, I want to record the 15-minute UC1–UC4 demonstration video, prepare the transcript, and finalize the Executive Summary & Marking sheet so that Team A1 completes the Final submission.", "UC1–UC4", "High", 5, "Sprint 3", "To do", "Complete Executive Summary, Conclusions, ~15-min walkthrough video covering UC1–UC4, transcript, signed Contribution Statement & Marking sheet."),
+    ]
+    for row, text, uc, prio, pts, sprint, status, ac in stories:
+        set_cell(ws, f"B{row}", text)
+        set_cell(ws, f"C{row}", uc)
+        set_cell(ws, f"D{row}", prio)
+        set_cell(ws, f"E{row}", pts)
+        set_cell(ws, f"F{row}", sprint)
+        set_cell(ws, f"G{row}", STUDENT_ID)
+        set_cell(ws, f"H{row}", status)
+        set_cell(ws, f"I{row}", ac)
+
+    adjust_row_heights(ws, 5, 14, ["B", "I"])
+
+
+def populate_sprint_backlog(wb: openpyxl.Workbook) -> None:
+    ws = wb["Sprint Backlog"]
+    reviewer = f"{STUDENT_ID} (self-verified)"
+    tasks = [
+        # Sprint 1: 8 tasks = 40 hours, all Done, remaining = 0
+        (5, "Sprint 1", "US-01", "Define System Vision, 6-Iteration Plan, Client Q&A (Q1–Q5), Assumptions (A-01..A-06), Risks & FR/NFR List", 6, 0, "Done", dt(2026, 11, 8), reviewer),
+        (6, "Sprint 1", "US-01", "Create Business Flowchart, 5-Swimlane Activity, Events Table (EV-01..EV-13) & Use Case Diagram", 5, 0, "Done", dt(2026, 11, 10), reviewer),
+        (7, "Sprint 1", "US-04", "Build Domain Model Class Diagram & Cross-Actor CRUD Verification Matrix", 5, 0, "Done", dt(2026, 11, 11), reviewer),
+        (8, "Sprint 1", "US-01", "Author UC1 Fully Developed Description, Activity Diagram, SSD & Order State Machine", 5, 0, "Done", dt(2026, 11, 12), reviewer),
+        (9, "Sprint 1", "US-04", "Author UC2 Fully Developed Description, Activity Diagram, SSD & Hub State Machine", 4, 0, "Done", dt(2026, 11, 13), reviewer),
+        (10, "Sprint 1", "US-06", "Author UC3 & UC4 Descriptions, Activity Diagrams, SSDs & Kitchen/Report State Machines", 5, 0, "Done", dt(2026, 11, 14), reviewer),
+        (11, "Sprint 1", "US-07", "Design 3-Layer DCDs, CRC Cards & Multilayer Sequence Diagrams for UC1–UC4", 6, 0, "Done", dt(2026, 11, 15), reviewer),
+        (12, "Sprint 1", "US-01", "Compile Part 2 BRS/SRS Report (Sections I–III), Slides & Integrated DCD Draft", 4, 0, "Done", dt(2026, 11, 16), reviewer),
+        # Sprint 2: 12 tasks = 64 hours, all Done, remaining = 0
+        (13, "Sprint 2", "US-05", "Implement 11-table SQLite relational DDL (sql/01..03) & HCMC seed dataset", 5, 0, "Done", dt(2026, 11, 18), reviewer),
+        (14, "Sprint 2", "US-02", "Build unified Domain Entities, Pydantic DTOs, DB Manager & frozen docs/CONTRACTS.md (DR-01..DR-06)", 5, 0, "Done", dt(2026, 11, 19), reviewer),
+        (15, "Sprint 2", "US-05", "Implement UC2 HubDAO, HubController, suspend/activate (DR-04), audit logs & /api/uc2 routes", 5, 0, "Done", dt(2026, 11, 21), reviewer),
+        (16, "Sprint 2", "US-02", "Implement UC1 Order/Voucher/Payment DAOs, OrderController (Haversine, 5% quiet, DR-01/02/06) & /api/uc1 routes", 7, 0, "Done", dt(2026, 11, 21), reviewer),
+        (17, "Sprint 2", "US-09", "Implement UC3 atomic KitchenDAO/Controller (NFR-03 rollback), PII masking (NFR-04), A-06 SLA alert & Fulfilment Simulator", 6, 0, "Done", dt(2026, 11, 22), reviewer),
+        (18, "Sprint 2", "US-08", "Implement UC4 ManagementReport analytics (NFR-02/05 Decimal/xu), EmptyDataset & CSV/PDF export", 5, 0, "Done", dt(2026, 11, 24), reviewer),
+        (19, "Sprint 2", "US-03", "Build FastAPI App & Culinary OS v2.0 Web UI (Consumer, Admin Bento Ops, Dark KDS, Executive BI, Leaflet & Chart.js)", 7, 0, "Done", dt(2026, 11, 24), reviewer),
+        (20, "Sprint 2", "US-03", "Design 3-page Figma Culinary OS UI Kit (29 variables, Lo-Fi/Wireframes/Hi-Fi, Prototype & SSD-to-UI Map)", 5, 0, "Done", dt(2026, 11, 25), reviewer),
+        (21, "Sprint 2", "US-05", "Author Section IV UML Models (Integrated DCD Fig 4.1, Package Fig 4.2, ERD Fig 4.3, Modified Sequences Figs 4.4–4.7)", 5, 0, "Done", dt(2026, 11, 26), reviewer),
+        (22, "Sprint 2", "US-09", "Execute 20 Post-Condition Tests (T-01..T-20), E2E integration & 5-NFR benchmarks (28/28 pytest PASS)", 6, 0, "Done", dt(2026, 11, 27), reviewer),
+        (23, "Sprint 2", "US-08", "Update RAD Report with Sections IV & V, Part 3 Presentation Slides, Team Workbook & Readme links", 5, 0, "Done", dt(2026, 11, 29), reviewer),
+        (24, "Sprint 2", "US-08", "Publish verified Part 3 codebase, live screenshots, test evidence & tagged GitHub release v1.0", 3, 0, "Done", dt(2026, 11, 29), reviewer),
+        # Sprint 3: 1 planned task = 8 hours, To do
+        (25, "Sprint 3", "US-10", "Record 15-min UC1–UC4 demo video, produce transcript & finalize Executive Summary / Final Marking package", 8, 8, "To do", None, None),
+    ]
+    for row, sprint, sid, task, est, rem, status, done_dt, rev in tasks:
+        set_cell(ws, f"B{row}", sprint)
+        set_cell(ws, f"C{row}", sid)
+        set_cell(ws, f"D{row}", task)
+        set_cell(ws, f"E{row}", STUDENT_ID)
+        set_cell(ws, f"F{row}", est)
+        set_cell(ws, f"G{row}", rem)
+        set_cell(ws, f"H{row}", status)
+        if done_dt is not None:
+            set_cell(ws, f"I{row}", done_dt, is_date=True)
+        if rev is not None:
+            set_cell(ws, f"J{row}", rev)
+
+    adjust_row_heights(ws, 5, 25, ["D", "J"])
+
+
+def populate_standup_log(wb: openpyxl.Workbook) -> None:
+    ws = wb["Stand-up Log"]
+    standups = [
+        (5, dt(2026, 11, 5), "Sprint 1", "Completed Part 1 System Vision, Client Q&A (Q1–Q5), Assumptions (A-01..A-06), User Stories & Risk Register.", "Draft FR-01..FR-13, NFR-01..NFR-05, Business Flowchart & 5-Swimlane Activity.", "Q1–Q5 awaiting client confirmation; using documented Team Baseline.", "T001, T002"),
+        (6, dt(2026, 11, 9), "Sprint 1", "Completed Part 1 Proposal/Slides; drafted Business Process Flowchart & started Events Table (EV-01..EV-13).", "Finish Events Table, Subsystem Use Case Diagram & Domain Model Class Diagram.", "None", "T002, T003"),
+        (7, dt(2026, 11, 12), "Sprint 1", "Completed Domain Model, CRUD matrix & UC1 Fully Developed Description, Activity, SSD and Order State Machine.", "Write UC2, UC3 & UC4 descriptions, Activity Diagrams, SSDs and State Machines.", "Marked Voucher CRUD gap (Candidate #15) explicitly in CRUD audit.", "T003, T004, T005"),
+        (8, dt(2026, 11, 15), "Sprint 1", "Finished UC2–UC4 analysis models and 3-layer DCDs, CRC cards & Multilayer Sequence Diagrams for UC1–UC4.", "Compile Part 2 BRS/SRS PDF (Secs I–III), Part 2 slides & Integrated DCD draft.", "Logged 6 cross-model alignment items (DR-01..DR-06) for Sprint 2.", "T006, T007, T008"),
+        (9, dt(2026, 11, 18), "Sprint 2", "Initialized GitHub repo, executed 11-table SQLite DDL & HCMC seed data (sql/01..03).", "Freeze docs/CONTRACTS.md (DR-01..DR-06) & build Domain Entities + Pydantic DTOs.", "None", "T009, T010"),
+        (10, dt(2026, 11, 21), "Sprint 2", "Completed Foundation contracts, UC2 Hub CRUD/Suspend/Activate & UC1 Order/Voucher/Payment DAOs & Controller.", "Implement UC3 atomic KitchenController, PII masking (NFR-04), A-06 SLA & Fulfilment Simulator.", "None", "T010, T011, T012, T013"),
+        (11, dt(2026, 11, 24), "Sprint 2", "Completed UC3, UC4 ManagementReport analytics + CSV/PDF export, FastAPI integration & Culinary OS Web UI v2.0.", "Build 3-page Figma Culinary OS UI Kit & verify UC4 demo reset cache fix (bb4b9e9).", "Resolved UC4 report cache staleness on /api/demo/reset.", "T013, T014, T015"),
+        (12, dt(2026, 11, 27), "Sprint 2", "Completed Figma 3-page Kit, Section IV PlantUML Figs 4.1–4.7, and executed all 28 pytest cases (T-01..T-20 + E2E + 5 NFRs).", "Build Team Workbook, update RAD Report Secs IV–V, Part 3 slides & Readme.", "None — all 28 pytest cases & 5 NFR targets passed.", "T016, T017, T018"),
+        (13, dt(2026, 11, 29), "Sprint 2", "Completed Team Workbook, updated Part 3 Report Secs IV–V, Part 3 slides, captured live UI screenshots & tagged GitHub v1.0.", "Sprint 3: Record 15-min UC1–UC4 demo video, transcript & Executive Summary.", "None", "T019, T020"),
+    ]
+    for row, d, sprint, done, nxt, blockers, tids in standups:
+        set_cell(ws, f"A{row}", d, is_date=True)
+        set_cell(ws, f"B{row}", sprint)
+        set_cell(ws, f"C{row}", STUDENT_ID)
+        set_cell(ws, f"D{row}", done)
+        set_cell(ws, f"E{row}", nxt)
+        set_cell(ws, f"F{row}", blockers)
+        set_cell(ws, f"G{row}", tids)
+
+    adjust_row_heights(ws, 5, 13, ["D", "E", "F"])
+
+
+def populate_sprint_review_retro(wb: openpyxl.Workbook) -> None:
+    ws = wb["Sprint Review & Retro"]
+    # Leave F (PO/Lecturer feedback) and J (Lecturer comment) blank intentionally
+    set_cell(ws, "B5", STUDENT_ID)
+    set_cell(ws, "C5", "Complete Business Requirements, Analysis models, CRUD audit & 3-Layer OOP Design (Sections I–III) for UC1–UC4.")
+    set_cell(ws, "D5", 18)
+    set_cell(ws, "E5", 18)
+    set_cell(ws, "G5", "Single method dictionary and PlantUML sources kept UC1–UC4 SSDs, State Machines & 3-layer DCDs consistent across Sections II–III.")
+    set_cell(ws, "H5", "UC1 DCD omitted PaymentTransaction/PaymentDAO from Domain Model, Hub.calculateDistanceKm lacked GPS coords, and UC2/UC3 incrementLoad signatures differed.")
+    set_cell(ws, "I5", "Freeze shared implementation contracts (DR-01..DR-06) before coding; implement 11-table SQLite, 4-layer FastAPI backend & automated 5-NFR pytest suite.")
+
+    set_cell(ws, "B6", STUDENT_ID)
+    set_cell(ws, "C6", "Deliver 11-table SQL schema, 4-layer UC1–UC4 implementation, Culinary OS Web UI v2.0, Figma 3-page Kit, UML Figs 4.1–4.7 & 28/28 passing tests.")
+    set_cell(ws, "D6", 21)
+    set_cell(ws, "E6", 21)
+    set_cell(ws, "G6", "Contract-first Wave 1 foundation (DR-01..DR-06) enabled zero-drift integration across SQLite, Python OOP, Web UI v2.0, Figma Kit & 28/28 pytest pass.")
+    set_cell(ws, "H6", "UC4 report cache needed clearing on demo reset (fixed in bb4b9e9); 15-min walkthrough video & Executive Summary remain for Sprint 3.")
+    set_cell(ws, "I6", "In Sprint 3 (Final), record ~15-min UC1–UC4 demo video + transcript, finalize Executive Summary & Conclusions, and submit Final package.")
+
+    set_cell(ws, "B7", STUDENT_ID)
+    set_cell(ws, "C7", "Produce 15-min UC1–UC4 demonstration video, transcript, polished Executive Summary & Final Marking submission.")
+    set_cell(ws, "D7", 5)
+    set_cell(ws, "E7", 0)
+    set_cell(ws, "G7", "Sprint 3 scoped and ready following Sprint 2 v1.0 release.")
+    set_cell(ws, "H7", "Pending execution in Sprint 3.")
+    set_cell(ws, "I7", "Complete US-10 / T021 before Final course deadline.")
+
+    # Definition of Done checklist (rows 11..16): Yes for Sprint 1 & Sprint 2; No for Sprint 3
+    for r in range(11, 17):
+        set_cell(ws, f"C{r}", "Yes")
+        set_cell(ws, f"D{r}", "Yes")
+        set_cell(ws, f"E{r}", "No")
+
+    adjust_row_heights(ws, 5, 7, ["C", "G", "H", "I"])
+
+
+def populate_burndown(wb: openpyxl.Workbook) -> None:
+    ws = wb["Burndown"]
+    # Preserve Ideal formulas in C5:C14, G5:G14, K5:K14 and all 3 embedded charts!
+    sprint1_points = [
+        (5, dt(2026, 11, 3), 40),
+        (6, dt(2026, 11, 5), 37),
+        (7, dt(2026, 11, 8), 34),
+        (8, dt(2026, 11, 9), 31),
+        (9, dt(2026, 11, 10), 29),
+        (10, dt(2026, 11, 11), 24),
+        (11, dt(2026, 11, 12), 19),
+        (12, dt(2026, 11, 13), 15),
+        (13, dt(2026, 11, 15), 4),
+        (14, dt(2026, 11, 16), 0),
+    ]
+    for row, d, rem in sprint1_points:
+        set_cell(ws, f"A{row}", d, is_date=True)
+        set_cell(ws, f"B{row}", rem)
+
+    sprint2_points = [
+        (5, dt(2026, 11, 17), 64),
+        (6, dt(2026, 11, 18), 59),
+        (7, dt(2026, 11, 19), 54),
+        (8, dt(2026, 11, 21), 42),
+        (9, dt(2026, 11, 22), 36),
+        (10, dt(2026, 11, 24), 24),
+        (11, dt(2026, 11, 25), 19),
+        (12, dt(2026, 11, 26), 14),
+        (13, dt(2026, 11, 27), 8),
+        (14, dt(2026, 11, 29), 0),
+    ]
+    for row, d, rem in sprint2_points:
+        set_cell(ws, f"E{row}", d, is_date=True)
+        set_cell(ws, f"F{row}", rem)
+
+
+def populate_test_cases(wb: openpyxl.Workbook) -> None:
+    ws = wb["Test Cases"]
+    with TEST_CSV_PATH.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        rows = list(reader)
+
+    if len(rows) != 20:
+        raise RuntimeError(f"Expected 20 test cases in {TEST_CSV_PATH}, found {len(rows)}")
+
+    for idx, rec in enumerate(rows, start=5):
+        tid = rec["Test ID"].strip()
+        if ws[f"A{idx}"].value != tid:
+            raise RuntimeError(f"Mismatch at Test Cases row {idx}: expected {tid}, found {ws[f'A{idx}'].value}")
+        raw_status = rec["Pass / fail" if "Pass / fail" in rec else "Pass / Fail"].strip().upper()
+        dv_status = {"PASS": "Pass", "FAIL": "Fail", "NOT RUN": "Not run"}[raw_status]
+        exec_date_str = rec["Executed At"].strip()[:10]
+        exec_dt = datetime.strptime(exec_date_str, "%Y-%m-%d")
+
+        set_cell(ws, f"B{idx}", rec["Use Case"].strip())
+        set_cell(ws, f"C{idx}", rec["Post-condition Tested"].strip())
+        set_cell(ws, f"D{idx}", rec["Input / Steps"].strip())
+        set_cell(ws, f"E{idx}", rec["Expected Result"].strip())
+        set_cell(ws, f"F{idx}", rec["Actual Result"].strip())
+        set_cell(ws, f"G{idx}", dv_status)
+        set_cell(ws, f"H{idx}", STUDENT_ID)
+        set_cell(ws, f"I{idx}", exec_dt, is_date=True)
+
+    adjust_row_heights(ws, 5, 24, ["C", "D", "E", "F"])
+
+
+def populate_contribution_and_commits(wb: openpyxl.Workbook) -> None:
+    ws = wb["Contribution & Commits"]
+    set_cell(ws, "B5", AUTHOR_NAME)
+    set_cell(ws, "C5", STUDENT_ID)
+    set_cell(ws, "D5", 16)
+    set_cell(ws, "E5", "UC1, UC2, UC3, UC4 (Solo approved)")
+    set_cell(
+        ws,
+        "F5",
+        "11-table SQL (sql/01..03); Domain Entities & DTOs; Order/Hub/Voucher/Payment/Kitchen/Report DAOs & Controllers; FastAPI & Culinary OS Web UI v2.0; Figma 3-page Kit; UML Figs 4.1–4.7; 28 pytest cases; Report Secs I–V & Slides",
+    )
+    set_cell(ws, "G5", f"{REPO_URL} (16 commits, tag v1.0)")
+
+    weekly = [
+        (13, "Week 1 (21 Oct – 08 Nov)", "Part 1 Vision, 6-Iteration Plan, Client Q&A (Q1–Q5), Assumptions (A-01..A-06), User Stories (US-01..US-09), Risks (R-01..R-05), FR/NFR List, Part 1 Proposal & Video.", 16, "Part 1 Proposal & Video (pre-repo baseline)", "Q1–Q5 awaiting lecturer reply; logged Team Baseline"),
+        (14, "Week 2 (09 Nov – 16 Nov)", "Part 2 BRS/SRS Secs II–III: Business Flowchart, 5-Swimlane Activity, Events Table (EV-01..EV-13), Domain Model, CRUD Audit, UC1–UC4 Descriptions/Activity/SSD/State Machines, DCDs, CRC & Sequences.", 24, "Part 2 BRS/SRS PDF & Slides (Sprint 1)", "6 cross-model gaps logged for Sprint 2 DR-01..DR-06"),
+        (15, "Week 3 (17 Nov – 24 Nov)", "Init GitHub repo (709e47b); build 11-table SQL DDL & HCMC seed, frozen CONTRACTS.md, Domain/DTOs, UC1–UC4 DAOs/Controllers/APIs, and FastAPI + Leaflet/Chart.js UI (bb4b9e9).", 34, "commits 709e47b..bb4b9e9 (SQL, Foundation, UC1–UC4, UI)", "UC4 cache cleared on demo reset (fixed in bb4b9e9)"),
+        (16, "Week 4 (25 Nov – 29 Nov)", "Upgrade Web UI to Culinary OS v2.0 (ff7d6ea), build 3-page Figma Kit (75796ed), render UML Figs 4.1–4.7, run 28/28 pytest & 5 NFRs (21bdcf6), build Team Workbook, Report IV–V & Slides, tag v1.0.", 30, "commits 21bdcf6..75796ed + Part 3 workbook/report commits (16 total, tag v1.0)", "None (Sprint 3 Final 15-min video scheduled next)"),
+    ]
+    for row, week, did, hrs, link, blockers in weekly:
+        set_cell(ws, f"A{row}", week)
+        set_cell(ws, f"B{row}", STUDENT_ID)
+        set_cell(ws, f"C{row}", did)
+        set_cell(ws, f"D{row}", hrs)
+        set_cell(ws, f"E{row}", link)
+        set_cell(ws, f"F{row}", blockers)
+
+    adjust_row_heights(ws, 5, 16, ["C", "E", "F", "G"])
+
+
+def populate_ai_usage_log(wb: openpyxl.Workbook) -> None:
+    ws = wb["AI Usage Log"]
+    entries = [
+        (5, "ChatGPT (OpenAI), 9–16 Nov 2026", "Draft and refine PlantUML diagrams for UC1–UC4 and system overview models", "Asked for help structuring Activity, SSD, State Machine, Design Sequence, and DCD PlantUML source and fixing layout issues.", "Reviewed and edited generated PlantUML, retained SaigonBite-specific classes/flows, and corrected syntax/naming mismatches.", "Compared diagram text with case study rules, DCD method tables, and rendered previews; author verified final models."),
+        (6, "ChatGPT (OpenAI), 15–16 Nov 2026", "Review UML notation, method/state consistency, and RAD rubric alignment", "Requested detailed cross-check of sequence/state notation against RAD marking rubric and project artifacts.", "Used findings to add missing CRUD limitations and log cross-model state/signature discrepancies.", "Checked findings against PlantUML sources, Case Study, and RAD Workbook templates without inventing lecturer feedback."),
+        (7, "ChatGPT (OpenAI), 16 Nov 2026", "Edit and quality-check Part 2 BRS/SRS report (Sections I–III)", "Requested content review of TOC, Use Case descriptions, CRUD audit, Section III tables, references & AI disclosure.", "Reviewed revised wording and adjusted claims to accurately reflect completed Part 2 artifacts and blank Q&A status.", "Checked report against official rubric, PlantUML source files, and rendered DOCX layout."),
+        (8, "Google Antigravity (Gemini / Claude), 25–27 Nov 2026", "Design 11-table SQLite schema, HCMC seed data & shared contracts (DR-01..DR-06)", "Asked to formalize normalized SQLite DDL, realistic HCMC hubs/orders/vouchers seed, and single-source-of-truth REST/DTO contracts.", "Kept 11-table DDL with xu-scaled integer money columns and foreign keys; tailored seed coordinates and order states to cover T-01..T-20.", "Executed sql/01..03 against SQLite, inspected row counts, FK integrity, and verified exact seed totals."),
+        (9, "Google Antigravity (Gemini / Claude), 26–27 Nov 2026", "Implement 4-layer OOP backend (Domain, DTO, DAO, Controller, FastAPI routes) for UC1–UC4", "Asked to implement each layer strictly matching CONTRACTS.md, including DR-01 payment persistence, NFR-03 rollback & NFR-04 masking.", "Retained strict layer boundaries and Decimal math; fixed UC4 report cache invalidation on demo reset (commit bb4b9e9).", "Ran .venv/bin/pytest -v (28/28 passed) and tested live REST endpoints in Swagger /docs."),
+        (10, "Google Antigravity (Gemini / Claude), 27 Nov 2026", "Build Culinary OS v2.0 Web UI and 3-page Figma Design Kit (gkbqR6zUI61bO64CfhfAnH)", "Asked to build adaptive Consumer/Admin/Dark-KDS/BI web workspaces (Leaflet + Chart.js) and scaffold 3-page Figma design kit + SSD-to-UI map.", "Kept multi-persona design tokens (29 variables) and 8 components; adapted Figma pages cleanly to Starter Tier 3-page limit.", "Captured live Playwright screenshots of all 4 UCs + Swagger and verified Figma frames, prototype links & SSD traceability."),
+        (11, "Google Antigravity (Gemini / Claude), 27 Nov 2026", "Author Section IV UML models (Integrated DCD Fig 4.1, Package Fig 4.2, ERD Fig 4.3, Modified Sequences Figs 4.4–4.7)", "Asked to generate PlantUML models reflecting DR-01..DR-06, SQL tables, and exact Python DAO/Controller method signatures.", "Kept 1-to-1 class, column, and SQL call correspondence; adjusted PlantUML spacing and stereotypes for print clarity.", "Rendered all 7 PNGs headlessly via tools/plantuml.jar (Java 19) and visually verified each output image."),
+        (12, "Google Antigravity (Gemini / Claude), 27 Nov 2026", "Create 20 post-condition tests, E2E test, 5-NFR benchmarks & Team Workbook builder", "Asked to write independent pytest verification for T-01..T-20, 5 NFR benchmarks, and a Python script populating the official workbook template.", "Kept fault-injection rollback test (NFR-03), 50k-row benchmark (NFR-02), and strict formula-preservation guards in build_team_workbook.py.", "Executed pytest (28/28 PASS; NFR-01 p95=5.80 ms; NFR-02 149.92 ms; delta=VND 0.00) and verified all workbook formulas & charts."),
+    ]
+    for row, tool, purpose, prompt_sum, kept, verified in entries:
+        set_cell(ws, f"B{row}", tool)
+        set_cell(ws, f"C{row}", purpose)
+        set_cell(ws, f"D{row}", prompt_sum)
+        set_cell(ws, f"E{row}", kept)
+        set_cell(ws, f"F{row}", verified)
+        set_cell(ws, f"G{row}", STUDENT_ID)
+
+    adjust_row_heights(ws, 5, 12, ["B", "C", "D", "E", "F"])
+
+
+def populate_feedback_log(wb: openpyxl.Workbook) -> None:
+    ws = wb["Feedback Log"]
+    entries = [
+        # Part 1 review actions (from Part 2 Sec 1.1)
+        (5, "Part 1 proposal", "Baseline rules for distance, delivery fees, voucher limits, capacity thresholds, payment failure & report math must be explicit.", "Recorded numeric Team Baseline rules in Assumption Log A-01..A-06 and Client Q&A Q1–Q5 (marked unconfirmed pending reply).", "I 1.1, 1.4.2", "Yes"),
+        (6, "Part 1 proposal", "Domain lifecycle must include a clear archive path for terminal orders and hubs.", "Added archive operations to UC2 and UC3 models and distinguished supported archives vs out-of-scope data in CRUD matrix.", "II 2.2, 2.3", "Yes"),
+        (7, "Part 1 proposal", "End-to-end business process includes activities outside Team A1's four selected use cases.", "Marked UC1–UC4 subsystem boundary separately from registration, catalogue admin, courier delivery & office refund in Flowchart/Swimlane.", "I 1.5, 1.6; II 2.1.1", "Yes"),
+        (8, "Part 1 proposal", "Method names and state labels must remain consistent between analysis and design models.", "Standardized UC1–UC4 class/method tables against PlantUML sources and logged remaining gaps for Sprint 2 resolution.", "III 3.1–3.4", "Yes"),
+        # Sprint 2 Design Refinement Log (DR-01..DR-06)
+        (9, "Part 2 report", "[DR-01] PaymentTransaction appeared in Domain Model & UC1 Activity but was missing from UC1 DCD (Sec 2.3.5).", "Added payment_transactions table, PaymentTransaction entity & PaymentDAO; persisted order+lines+tx before gateway auth so declined ONLINE orders stay in PendingPayment.", "IV 4.1, 4.3.1, 4.3.2", "Yes"),
+        (10, "Part 2 report", "[DR-02] Local vs Tourist generalization existed in Actor Hierarchy only; absent from UC1 DCD.", "Added customer_type (LOCAL/TOURIST), channel validation (VNPAY/MOMO vs VISA/MASTERCARD+CASH), hotel/room fields, bilingual menu tables & EN/VI toggle.", "IV 4.1, 4.3.1, 4.3.3", "Yes"),
+        (11, "Part 2 report", "[DR-03] Hub.calculateDistanceKm(String) in Part 2 lacked numeric GPS coordinates.", "Updated to calculate_distance_km(delivery_lat, delivery_lng) using Haversine formula against real HCMC Hub coordinates.", "IV 4.1, 4.3.5", "Yes"),
+        (12, "Part 2 report", "[DR-04] suspendHub()/activateHub() existed on Hub entity only; not wired in Controller or View.", "Wired suspend_hub(hub_id, reason) & activate_hub(hub_id) across all 4 layers plus admin_audit_logs table (matching UC2 Activity).", "IV 4.1, 4.3.2, 4.3.5", "Yes"),
+        (13, "Part 2 report", "[DR-05] KitchenCapacity.incrementLoad() returned void in UC2 vs int in UC3; no live path to decrement load or Delivered state.", "Unified increment_load() -> int & decrement_load() -> int in domain entities; added A-06 5-min SLA alert & Fulfilment Simulator (markReady -> deliver/failDelivery).", "IV 4.1, 4.3.6", "Yes"),
+        (14, "Part 2 report", "[DR-06] Rule A-02 partial-km rounding and discount stacking order were marked open.", "Locked deterministic pricing: math.ceil() on km > 3.0; 5% Quiet-Kitchen discount (<=30% load) applies first on subtotal, then <=1 Voucher (finalTotal >= 0.00).", "IV 4.1, 4.3.5; V 5.1", "Yes"),
+    ]
+    for row, src, fb, changed, sec, done in entries:
+        set_cell(ws, f"A{row}", src)
+        set_cell(ws, f"B{row}", fb)
+        set_cell(ws, f"C{row}", changed)
+        set_cell(ws, f"D{row}", sec)
+        set_cell(ws, f"E{row}", done)
+
+    adjust_row_heights(ws, 5, 14, ["B", "C", "D"])
+
+
+def populate_submission_checklist(wb: openpyxl.Workbook) -> None:
+    ws = wb["Submission Checklist"]
+    checklist_updates = [
+        # Part 2 items (rows 5..11)
+        (5, "Yes", "TeamA1_BRS_SRS_for_SaigonBite.pdf (Sections I–III; formerly Team F12)"),
+        (6, "Yes", "TeamA1_Part2_Presentation.pptx"),
+        (7, "Yes", "TeamA1_RAD_Team_Workbook.xlsx (Sprint 1 completed)"),
+        (8, "Yes", "Author ID 522H0032 shown on UC1–UC4 & all figures"),
+        (9, "Yes", "Lecturer-approved solo arrangement: 522H0032 owns UC1–UC4 (Groups a–d)"),
+        (10, "Yes", "Submitted on eLearning"),
+        (11, "Yes", "Synced in shared Google Drive folder"),
+        # Part 3 items (rows 12..18)
+        (12, "Yes", "TeamA1_RAD_Report_Part3.pdf / .docx updated with Sections IV & V (DR-01..DR-06)"),
+        (13, "Yes", "PlantUML sources in models/ & UC1..UC4/; tagged GitHub release v1.0 (16 commits)"),
+        (14, "Yes", "TeamA1_Part3_Presentation.pptx updated with Section IV–V, UI & Figma"),
+        (15, "Yes", "submission/TeamA1_RAD_Team_Workbook.xlsx (Sprint 2 completed, 20/20 tests Pass)"),
+        (16, "Yes", f"Readme.txt with GitHub ({REPO_URL}), Figma ({FIGMA_KEY}) & demo video links"),
+        (17, "Yes", "Part 3 package ready for eLearning submission"),
+        (18, "Yes", "Part 3 package ready for shared Google Drive folder"),
+    ]
+    for row, status, note in checklist_updates:
+        set_cell(ws, f"C{row}", status)
+        set_cell(ws, f"E{row}", note)
+
+    adjust_row_heights(ws, 5, 18, ["B", "E"])
+
+
+def snapshot_formulas(wb: openpyxl.Workbook) -> dict[tuple[str, str], str]:
+    """Capture every formula coordinate and formula string in the workbook."""
+    formulas: dict[tuple[str, str], str] = {}
+    for sheetname in wb.sheetnames:
+        ws = wb[sheetname]
+        for r in range(1, ws.max_row + 1):
+            for c in range(1, ws.max_column + 1):
+                val = ws.cell(r, c).value
+                if isinstance(val, str) and val.startswith("="):
+                    coord = f"{get_column_letter(c)}{r}"
+                    formulas[(sheetname, coord)] = val
+    return formulas
+
+
+def verify_output(template_wb: openpyxl.Workbook, out_path: Path) -> None:
+    """Reload generated workbook and verify integrity of sheets, formulas, charts & counts."""
+    expected_formulas = snapshot_formulas(template_wb)
+    wb = openpyxl.load_workbook(out_path, data_only=False)
+
+    if wb.sheetnames != template_wb.sheetnames:
+        raise RuntimeError(f"Sheet names mismatch: {wb.sheetnames} != {template_wb.sheetnames}")
+
+    actual_formulas = snapshot_formulas(wb)
+    missing = set(expected_formulas) - set(actual_formulas)
+    changed = {
+        k: (expected_formulas[k], actual_formulas[k])
+        for k in expected_formulas
+        if k in actual_formulas and expected_formulas[k] != actual_formulas[k]
+    }
+    if missing or changed:
+        raise RuntimeError(f"Formula integrity violation! missing={missing}, changed={changed}")
+
+    burndown = wb["Burndown"]
+    if len(burndown._charts) != 3:
+        raise RuntimeError(f"Expected 3 Burndown charts, found {len(burndown._charts)}")
+
+    # Verify key data counts
+    tc_ws = wb["Test Cases"]
+    pass_count = sum(1 for r in range(5, 25) if tc_ws[f"G{r}"].value == "Pass")
+    if pass_count != 20:
+        raise RuntimeError(f"Expected 20 Pass test cases, found {pass_count}")
+
+    sb_ws = wb["Sprint Backlog"]
+    s1_tasks = [r for r in range(5, 85) if sb_ws[f"B{r}"].value == "Sprint 1"]
+    s2_tasks = [r for r in range(5, 85) if sb_ws[f"B{r}"].value == "Sprint 2"]
+    s1_hrs = sum(sb_ws[f"F{r}"].value or 0 for r in s1_tasks)
+    s2_hrs = sum(sb_ws[f"F{r}"].value or 0 for r in s2_tasks)
+    if burndown["B5"].value != s1_hrs or burndown["B14"].value != 0:
+        raise RuntimeError(f"Sprint 1 burndown mismatch: start={burndown['B5'].value} vs {s1_hrs}")
+    if burndown["F5"].value != s2_hrs or burndown["F14"].value != 0:
+        raise RuntimeError(f"Sprint 2 burndown mismatch: start={burndown['F5'].value} vs {s2_hrs}")
+
+    cc_ws = wb["Contribution & Commits"]
+    if cc_ws["D5"].value != 16:
+        raise RuntimeError(f"Expected 16 commits on Contribution & Commits!D5, found {cc_ws['D5'].value}")
+
+    print(
+        f"[OK] Verified {out_path.name}: "
+        f"{len(wb.sheetnames)} sheets, "
+        f"{len(actual_formulas)}/{len(expected_formulas)} formulas intact, "
+        f"{len(burndown._charts)} Burndown charts preserved, "
+        f"Sprint 1 ({len(s1_tasks)} tasks, {s1_hrs}h->0h), "
+        f"Sprint 2 ({len(s2_tasks)} tasks, {s2_hrs}h->0h), "
+        f"Test Cases ({pass_count}/20 Pass), "
+        f"Commits={cc_ws['D5'].value}."
+    )
+
+
+def main() -> None:
+    if not TEMPLATE_PATH.exists():
+        raise FileNotFoundError(f"Template not found: {TEMPLATE_PATH}")
+    if not TEST_CSV_PATH.exists():
+        raise FileNotFoundError(f"Test CSV not found: {TEST_CSV_PATH}")
+
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(TEMPLATE_PATH, OUTPUT_PATH)
+
+    template_wb = openpyxl.load_workbook(TEMPLATE_PATH, data_only=False)
+    wb = openpyxl.load_workbook(OUTPUT_PATH, data_only=False)
+
+    populate_team_and_use_cases(wb)
+    populate_client_qa(wb)
+    populate_assumption_log(wb)
+    populate_iteration_plan(wb)
+    populate_backlog_and_risks(wb)
+    populate_requirements_list(wb)
+    populate_events_table(wb)
+    populate_crud_check(wb)
+    populate_product_backlog(wb)
+    populate_sprint_backlog(wb)
+    populate_standup_log(wb)
+    populate_sprint_review_retro(wb)
+    populate_burndown(wb)
+    populate_test_cases(wb)
+    populate_contribution_and_commits(wb)
+    populate_ai_usage_log(wb)
+    populate_feedback_log(wb)
+    populate_submission_checklist(wb)
+
+    wb.save(OUTPUT_PATH)
+    verify_output(template_wb, OUTPUT_PATH)
+
+
+if __name__ == "__main__":
+    main()

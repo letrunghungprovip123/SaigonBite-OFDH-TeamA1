@@ -47,10 +47,10 @@ Step 3 — Start the integrated 4-UC application (auto-initializes SQLite DB fro
   uvicorn src.main:app --host 127.0.0.1 --port 8000
 
 Step 4 — Open in browser:
-  - Live Web App (SaigonBite Culinary OS v2.0): http://127.0.0.1:8000
+  - Live Web App (Storefront v3.1 Fresh Emerald & Staff Portal): http://127.0.0.1:8000
   - Swagger Interactive API Docs (26 REST paths / 27 HTTP operations): http://127.0.0.1:8000/docs
   - Health Check: http://127.0.0.1:8000/api/health
-  - 1-Click Reset Demo Data: click "Reset Demo DB" in top navbar (POST /api/demo/reset)
+  - 1-Click Reset Demo Data: Footer -> "Demo Tools" (or Ctrl+Shift+D) -> "Reset Demo DB" (POST /api/demo/reset)
 
 3. HOW TO RUN AUTOMATED TESTS & 5-NFR VERIFICATION SUITE (28/28 PASS)
 --------------------------------------------------------------------------------

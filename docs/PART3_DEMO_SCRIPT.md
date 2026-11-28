@@ -18,7 +18,7 @@
 2. **Pre-verify Health & Tests (Optional Terminal Tab Ready)**:
    - Keep a second terminal open if lecturer asks to run `.venv/bin/pytest -v` (`28 passed in ~8.5s`).
 3. **Browser Setup (2 Tabs Ready at Full Screen / 100% Zoom)**:
-   - **Tab 1**: `http://127.0.0.1:8000` → Click **`Reset Demo DB`** (top right, `#btn-reset-demo`) → Confirm **`Reset Demo DB`** so all 4 Hubs (`Hub #1: 2/20`, `Hub #2: 10/20`, `Hub #3: 16/20 Busy`, `Hub #4: 0/15 Inactive`) and 12 seed orders start clean.
+   - **Tab 1**: `http://127.0.0.1:8000` → Press **`Ctrl + Shift + D`** (or click **`Demo Tools`** in footer) → Click **`Reset Demo DB`** (`#btn-reset-demo`) so all 4 Hubs (`Hub #1: 2/20`, `Hub #2: 10/20`, `Hub #3: 16/20 Busy`, `Hub #4: 0/15 Inactive`) and 12 seed orders start clean. Close the Demo Drawer to showcase the clean commercial **Fresh Emerald Storefront**.
    - **Tab 2**: `http://127.0.0.1:8000/docs` → Open and scroll to **`UC3 - Confirm or Reject an Incoming Order`** so **`GET /api/uc3/orders/{order_id}/details`** is 1 click away for the NFR-04 PII proof trick.
 4. **PowerPoint Ready**: Open `submission/TeamA1_Presentation_for_SaigonBite.pptx` in Slide Show mode, or keep `docs/demo_screenshots/` open in Finder/Preview as instant backup.
 
@@ -51,8 +51,8 @@
 
 ## 4. Part B — 4-Minute Live Demo Click-by-Click (`4:00 – 8:00`)
 
-### Minute 4:00 – 4:45 (45s) — UC2: Admin Hubs & Capacity (`Executive Bento Ops`)
-1. Click top tab **`UC2 Admin Hubs`**.
+### Minute 4:00 – 4:45 (45s) — UC2: Admin Hubs & Capacity (`Staff Portal · Administrator`)
+1. Scroll to Storefront footer and click **`Partner & Staff Portal →`** → click **`Administrator`** (`ADMIN-522H0032`) on the **1-Click Staff Sign-In** screen → opens **Hub Operations**.
 2. Point at the **Segmented Kitchen Load Meter** (`30% Quiet` & `80% Busy` ticks):
    - **Hub #1 (`Ben Thanh`)**: `2 / 20` (`10%`) → green **`⚡ Quiet -5%`** badge.
    - **Hub #3 (`Phu My Hung`)**: `16 / 20` (`80%`) → red **`Busy`** status (auto-blocks UC1 orders).

@@ -985,7 +985,7 @@ def build_docx(
             f"• Figma Design Kit URL: {FIGMA_DESIGN_URL}",
             f"• Interactive Prototype URL: {FIGMA_PROTO_URL}",
             "• Architecture: 3 Figma Pages (00 · Design System & Tokens [29 Color Variables, Plus Jakarta Sans / Inter / JetBrains Mono, 8pt Grid, 8 Components], 01 · Sketch -> Wireframe [4 Lo-Fi + 4 Mid-Fi 1440x900], 02 · Mockups & Prototype [10 High-Fi Desktop + iPhone 15 390x844 Mobile + 15-Row SSD-to-UI Map]).",
-            "• Multi-Persona Surfaces: (A) Consumer Culinary Warm (#FAF7F2 / #E54826 / Quiet Jade #0F766E) for UC1; (B) Obsidian Dark KDS (#0B1120 / #131C31 / 54px Emerald #10B981 & Rose #F43F5E) for UC3; (C) Executive Bento Ops & BI (#F8FAFC / #2563EB) for UC2 & UC4.",
+            "• Multi-Persona Surfaces: (A) Fresh Saigon Emerald Consumer Storefront (#F7FAF8 / #00B14F / #009944) for UC1; (B) Role-Based 1-Click Staff Sign-In separating Hub Operations (UC2), Obsidian Dark KDS (#0B1120 / #131C31 / #10B981) for UC3, and Analytics BI (#F8FAFC / #2563EB) for UC4; plus (C) Hidden Demo Drawer (Ctrl+Shift+D).",
         ],
     )
     for key, cap in [
@@ -1196,7 +1196,7 @@ def build_docx(
         "Release Packaging & Live Verification Endpoints",
         [
             f"• GitHub Source Repository & Release Tag v1.0: {REPO_URL} ({RELEASE_TAG_URL})",
-            "• Interactive Web Application (Culinary OS v2.0): http://127.0.0.1:8000/",
+            "• Interactive Web Application (Storefront v3.1 + Staff Portal): http://127.0.0.1:8000/",
             "• OpenAPI / Swagger Interactive Docs: http://127.0.0.1:8000/docs (26 REST paths / 27 HTTP operations across Reference Catalogue & UC1–UC4)",
             "• System Health Probe: GET http://127.0.0.1:8000/api/health -> {status: 'ok', team: 'Team A1', author: 'Le Trung Hung (522H0032)'}",
             "• 1-Click Demo Reset: POST http://127.0.0.1:8000/api/demo/reset -> wipes and re-seeds clean HCMC dataset deterministically.",
@@ -1821,7 +1821,7 @@ def build_part_c_html(
     <li><strong>Figma Design URL:</strong> <a href="{FIGMA_DESIGN_URL}">{FIGMA_DESIGN_URL}</a></li>
     <li><strong>Interactive Prototype URL:</strong> <a href="{FIGMA_PROTO_URL}">{FIGMA_PROTO_URL}</a></li>
     <li><strong>Design System:</strong> 3 Figma Pages (<code>00 · Design System &amp; Tokens</code> with 29 color variables &amp; 8 reusable components, <code>01 · Sketch &rarr; Wireframe</code>, <code>02 · Mockups &amp; Prototype</code> across 1440&times;900 desktop + 390&times;844 iPhone 15 mobile).</li>
-    <li><strong>Adaptive Personas:</strong> Consumer Culinary Warm (<code>#FAF7F2</code> / <code>#E54826</code> / Quiet Jade <code>#0F766E</code>), Obsidian Dark KDS (<code>#0B1120</code> / <code>54px</code> Emerald <code>#10B981</code>), and Executive Bento Ops &amp; BI (<code>#F8FAFC</code> / Cobalt <code>#2563EB</code>).</li>
+    <li><strong>Adaptive Personas:</strong> Fresh Saigon Emerald Customer Storefront (<code>#F7FAF8</code> / <code>#00B14F</code> / <code>#009944</code>), 1-Click Role-Based Staff Sign-In (<code>ADMIN-522H0032</code>, <code>KDS-HUB1</code>, <code>MGR-OPS</code>), Obsidian Dark KDS (<code>#0B1120</code> / Emerald <code>#10B981</code>), and Executive Bento Ops &amp; BI (<code>#F8FAFC</code> / Cobalt <code>#2563EB</code>).</li>
   </ul>
 </div>
 {render_figure_html("fig4_8", "Figure 4.8 — UI Stage 1: Lo-Fi Sketch — UC1 Customer Ordering (Author: Le Trung Hung – 522H0032).", max_height_mm=92)}
@@ -1873,7 +1873,7 @@ def build_part_c_html(
   <div class="callout-title">Release Repository, Live UI &amp; Health Verification</div>
   <ul>
     <li><strong>GitHub Repository &amp; Release v1.0:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (<a href="{RELEASE_TAG_URL}">Tag v1.0</a>)</li>
-    <li><strong>Culinary OS v2.0 Web UI:</strong> <code>http://127.0.0.1:8000/</code> &nbsp;|&nbsp; <strong>OpenAPI Swagger Docs:</strong> <code>http://127.0.0.1:8000/docs</code> (26 REST paths / 27 HTTP operations)</li>
+    <li><strong>Web UI (Storefront v3.1 &amp; Staff Portal):</strong> <code>http://127.0.0.1:8000/</code> &nbsp;|&nbsp; <strong>OpenAPI Swagger Docs:</strong> <code>http://127.0.0.1:8000/docs</code> (26 REST paths / 27 HTTP operations)</li>
     <li><strong>Health Probe:</strong> <code>GET /api/health</code> &rarr; <code>{{"status": "ok", "team": "Team A1", "author": "Le Trung Hung (522H0032)"}}</code></li>
     <li><strong>1-Click Reset:</strong> <code>POST /api/demo/reset</code> cleanly restores the seeded HCMC dataset and live-shift timestamps for repeatable demonstrations.</li>
   </ul>

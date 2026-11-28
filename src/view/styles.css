@@ -1,26 +1,28 @@
 /* ============================================================================
- * SaigonBite Culinary OS v2.0 — Multi-Persona Adaptive Design System
- * Team A1 • Author: Le Trung Hung (522H0032)
- * Personas:
- *   1. Consumer Culinary Warm (UC1): #FAF7F2 / #FFFFFF / #ECE7DF / #E54826 / #0F766E
- *   2. Obsidian Dark KDS (UC3):      #0B1120 / #131C31 / #38BDF8 / #F59E0B / #10B981 / #F43F5E
- *   3. Executive Bento Ops & BI (UC2 & UC4): #F8FAFC / #FFFFFF / #E2E8F0 / #0F172A / #2563EB
+ * SaigonBite v3.1 — Fresh Saigon Emerald Food Hall & Role-Scoped Portal
+ * Themes:
+ *   1. Customer Storefront (consumer): #F7FAF8 / #FFFFFF / #E2ECE7 / #00B14F / #0F766E
+ *   2. Operations & Analytics (ops):   #F8FAFC / #FFFFFF / #E2E8F0 / #0F172A / #2563EB
+ *   3. Kitchen Display (kds):          #0B1120 / #131C31 / #38BDF8 / #F59E0B / #10B981 / #F43F5E
  * ============================================================================ */
 
 :root {
   --sb-navy: #0F172A;
   --sb-navy-light: #1E293B;
-  --sb-vermilion: #E54826;
-  --sb-vermilion-dark: #C93818;
+  --sb-emerald: #00B14F;
+  --sb-emerald-dark: #009944;
+  --sb-emerald-light: #4ADE80;
+  --sb-emerald-tint: #E6F9EE;
+  --sb-emerald-border: #A7F3D0;
   --sb-jade: #0F766E;
   --sb-jade-soft: #CCFBF1;
   --sb-cobalt: #2563EB;
   --sb-cobalt-dark: #1D4ED8;
 
-  /* Default (Consumer Culinary) */
-  --sb-bg: #FAF7F2;
+  /* Default (Customer Storefront) */
+  --sb-bg: #F7FAF8;
   --sb-surface: #FFFFFF;
-  --sb-border: #ECE7DF;
+  --sb-border: #E2ECE7;
   --sb-text: #1C1917;
   --sb-muted: #78716C;
 }
@@ -32,13 +34,13 @@
 body {
   background-color: var(--sb-bg);
   color: var(--sb-text);
-  transition: background-color 0.24s ease, color 0.2s ease;
+  transition: background-color 0.22s ease, color 0.18s ease;
 }
 
 body[data-persona="consumer"] {
-  --sb-bg: #FAF7F2;
+  --sb-bg: #F7FAF8;
   --sb-surface: #FFFFFF;
-  --sb-border: #ECE7DF;
+  --sb-border: #E2ECE7;
   --sb-text: #1C1917;
   --sb-muted: #78716C;
 }
@@ -65,7 +67,15 @@ body[data-persona="kds"] .app-footer {
   color: #94A3B8;
 }
 
-/* Global Tabular Numerals for VND, Order IDs, Coordinates, Metrics, SLA, KPIs */
+body[data-persona="kds"] .app-footer button {
+  color: #CBD5E1;
+}
+
+body[data-persona="kds"] .app-footer button:hover {
+  color: #FFFFFF;
+}
+
+/* Global Tabular Numerals for VND, Order IDs, Coordinates, Metrics, Timers, KPIs */
 .tabular-nums,
 .font-mono,
 .kpi-value,
@@ -81,12 +91,12 @@ body[data-persona="kds"] .app-footer {
   background: var(--sb-surface);
   border: 1px solid var(--sb-border);
   border-radius: 1rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.035);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.03);
 }
 
 .consumer-card {
-  border-color: #ECE7DF;
-  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.03), 0 10px 24px rgba(28, 25, 23, 0.035);
+  border-color: #E2ECE7;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 10px 24px rgba(15, 23, 42, 0.04);
 }
 
 .bento-card {
@@ -101,14 +111,43 @@ body[data-persona="kds"] .app-footer {
   letter-spacing: -0.015em;
 }
 
-/* ---------- Topbar Workspace Switcher Tabs ---------- */
+/* ---------- Storefront Hero Banner ---------- */
+.hero-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: linear-gradient(125deg, #062112 0%, #0C3F23 52%, #136B3B 100%);
+  box-shadow: 0 12px 30px rgba(6, 33, 18, 0.16);
+}
+
+.hero-scrim {
+  background: linear-gradient(
+    95deg,
+    rgba(6, 24, 14, 0.90) 0%,
+    rgba(9, 34, 20, 0.72) 55%,
+    rgba(9, 34, 20, 0.35) 100%
+  );
+}
+
+/* ---------- Storefront Language Toggle & Header Controls ---------- */
+.sf-lang-btn {
+  color: #57534E;
+  cursor: pointer;
+}
+
+.sf-lang-btn.active {
+  background: #1C1917;
+  color: #FFFFFF;
+}
+
+/* ---------- Portal Header Tabs & Language Toggle ---------- */
 .nav-tab {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.38rem 0.65rem;
-  border-radius: 0.6rem;
-  font-size: 0.76rem;
+  gap: 0.4rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 0.65rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: #CBD5E1;
   transition: all 0.16s ease;
@@ -122,38 +161,23 @@ body[data-persona="kds"] .app-footer {
 }
 
 .nav-tab.active {
-  background: var(--sb-vermilion);
+  background: var(--sb-emerald);
   color: #FFFFFF;
-  box-shadow: 0 2px 10px rgba(229, 72, 38, 0.4);
-}
-
-body[data-persona="ops"] .nav-tab.active {
-  background: var(--sb-cobalt);
-  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+  box-shadow: 0 2px 10px rgba(0, 177, 79, 0.35);
 }
 
 body[data-persona="kds"] .nav-tab.active {
-  background: #0284C7;
-  box-shadow: 0 2px 12px rgba(56, 189, 248, 0.35);
+  background: var(--sb-emerald);
+  box-shadow: 0 2px 12px rgba(0, 177, 79, 0.35);
 }
 
-.nav-tab .tab-uc {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.1rem 0.38rem;
-  border-radius: 0.35rem;
-  background: rgba(15, 23, 42, 0.35);
-}
-
-/* Language Toggle */
 .lang-btn {
   color: #94A3B8;
   cursor: pointer;
 }
 
 .lang-btn.active {
-  background: var(--sb-jade);
+  background: var(--sb-emerald);
   color: #FFFFFF;
 }
 
@@ -172,11 +196,11 @@ body[data-persona="ops"] .field-label {
 
 .field-input {
   width: 100%;
-  padding: 0.54rem 0.78rem;
+  padding: 0.52rem 0.76rem;
   font-size: 0.84rem;
   color: var(--sb-text);
   background: #FFFFFF;
-  border: 1px solid #D6D3CD;
+  border: 1px solid #D0DDD6;
   border-radius: 0.65rem;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -187,8 +211,8 @@ body[data-persona="ops"] .field-input {
 }
 
 .field-input:focus {
-  border-color: var(--sb-jade);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  border-color: var(--sb-emerald);
+  box-shadow: 0 0 0 3px rgba(0, 177, 79, 0.15);
 }
 
 /* ---------- Buttons ---------- */
@@ -210,14 +234,19 @@ body[data-persona="ops"] .field-input {
 }
 
 .btn-primary {
-  background: var(--sb-vermilion);
+  background: var(--sb-emerald);
   color: #FFFFFF;
-  box-shadow: 0 2px 8px rgba(229, 72, 38, 0.28);
+  box-shadow: 0 2px 8px rgba(0, 177, 79, 0.28);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--sb-vermilion-dark);
+  background: var(--sb-emerald-dark);
   transform: translateY(-0.5px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .btn-ops {
@@ -279,110 +308,6 @@ body[data-persona="ops"] .field-input {
   border-color: #94A3B8;
 }
 
-.step-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.3rem;
-  height: 1.3rem;
-  border-radius: 9999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  background: rgba(255, 255, 255, 0.24);
-  color: #FFFFFF;
-}
-
-/* ---------- 3-Step SSD Visual Stepper (UC1) ---------- */
-.ssd-stepper {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: #FFFFFF;
-  border: 1px solid #ECE7DF;
-  border-radius: 1rem;
-  padding: 0.65rem 0.8rem;
-  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04);
-}
-
-.ssd-step {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.42rem 0.55rem;
-  border-radius: 0.7rem;
-  background: #FAF7F2;
-  border: 1px solid #ECE7DF;
-  color: #78716C;
-  transition: all 0.2s ease;
-}
-
-.ssd-step-num {
-  width: 1.45rem;
-  height: 1.45rem;
-  border-radius: 9999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
-  font-weight: 700;
-  background: #E7E5E4;
-  color: #57534E;
-  flex-shrink: 0;
-}
-
-.ssd-step-title {
-  display: block;
-  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ssd-step-sub {
-  display: block;
-  font-size: 0.62rem;
-  opacity: 0.78;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ssd-connector {
-  width: 0.75rem;
-  height: 2px;
-  background: #ECE7DF;
-  flex-shrink: 0;
-}
-
-.ssd-step.is-active {
-  background: #FFF1ED;
-  border-color: #E54826;
-  color: #1C1917;
-  box-shadow: 0 2px 8px rgba(229, 72, 38, 0.14);
-}
-
-.ssd-step.is-active .ssd-step-num {
-  background: #E54826;
-  color: #FFFFFF;
-}
-
-.ssd-step.is-done {
-  background: #CCFBF1;
-  border-color: #0F766E;
-  color: #0F766E;
-}
-
-.ssd-step.is-done .ssd-step-num {
-  background: #0F766E;
-  color: #FFFFFF;
-}
-
 /* ---------- Map Floating Distance Badge ---------- */
 .map-floating-badge {
   position: absolute;
@@ -411,9 +336,9 @@ body[data-persona="ops"] .field-input {
 }
 
 .map-floating-badge.is-eligible {
-  background: rgba(204, 251, 241, 0.94);
-  color: #0F766E;
-  border: 1.5px solid #0F766E;
+  background: rgba(230, 249, 238, 0.95);
+  color: #009944;
+  border: 1.5px solid #00B14F;
 }
 
 .map-floating-badge.is-oob {
@@ -424,9 +349,9 @@ body[data-persona="ops"] .field-input {
 
 /* ---------- Segmented & Filter Controls ---------- */
 .seg-btn {
-  padding: 0.38rem 0.85rem;
+  padding: 0.36rem 0.75rem;
   border-radius: 0.55rem;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: #78716C;
   transition: all 0.15s ease;
@@ -436,7 +361,7 @@ body[data-persona="ops"] .field-input {
 .seg-btn.active {
   background: #FFFFFF;
   color: #1C1917;
-  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.12);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
 
 .landmark-btn {
@@ -447,36 +372,32 @@ body[data-persona="ops"] .field-input {
   border-radius: 9999px;
   font-size: 0.74rem;
   font-weight: 600;
-  background: #FAF7F2;
+  background: #F7FAF8;
   color: #1C1917;
-  border: 1px solid #ECE7DF;
+  border: 1px solid #E2ECE7;
   transition: all 0.15s ease;
   cursor: pointer;
 }
 
 .landmark-btn:hover {
   background: #FFFFFF;
-  border-color: var(--sb-jade);
-  box-shadow: 0 1px 4px rgba(28, 25, 23, 0.08);
-}
-
-.landmark-btn.landmark-danger:hover {
-  border-color: #E11D48;
-  color: #E11D48;
+  border-color: var(--sb-emerald);
+  box-shadow: 0 1px 4px rgba(0, 177, 79, 0.12);
 }
 
 .brand-pill,
 .filter-pill,
 .q-filter-btn {
-  padding: 0.34rem 0.78rem;
+  padding: 0.42rem 0.9rem;
   border-radius: 9999px;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  background: #F5F2EC;
+  background: #FFFFFF;
   color: #57534E;
-  border: 1px solid #ECE7DF;
+  border: 1px solid #DCE6E0;
   transition: all 0.15s ease;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 body[data-persona="ops"] .filter-pill {
@@ -487,7 +408,8 @@ body[data-persona="ops"] .filter-pill {
 
 .brand-pill:hover,
 .filter-pill:hover {
-  background: #E7E5E4;
+  background: #EDF5F0;
+  border-color: #C4D6CC;
 }
 
 .brand-pill.active {
@@ -503,47 +425,41 @@ body[data-persona="ops"] .filter-pill {
 }
 
 .voucher-pill {
-  padding: 0.24rem 0.58rem;
-  border-radius: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.26rem 0.62rem;
+  border-radius: 9999px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.69rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  background: #CCFBF1;
-  color: #0F766E;
-  border: 1px solid #5EEAD4;
+  background: #E6F9EE;
+  color: #009944;
+  border: 1px solid #A7F3D0;
   cursor: pointer;
   transition: all 0.14s ease;
 }
 
 .voucher-pill:hover {
-  background: #99F6E4;
-}
-
-.voucher-pill-warn {
-  background: #FFF7ED;
-  color: #C2410C;
-  border-color: #FED7AA;
-}
-
-.voucher-pill-warn:hover {
-  background: #FFEDD5;
+  background: #D1FAE5;
+  border-color: #4ADE80;
 }
 
 .pay-method-btn {
-  padding: 0.58rem 0.78rem;
+  padding: 0.55rem 0.75rem;
   border-radius: 0.75rem;
-  border: 1.5px solid #ECE7DF;
+  border: 1.5px solid #E2ECE7;
   background: #FFFFFF;
   color: #57534E;
   text-align: left;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   transition: all 0.15s ease;
   cursor: pointer;
 }
 
 .pay-method-btn.active {
-  border-color: var(--sb-vermilion);
-  background: #FFF1ED;
+  border-color: var(--sb-emerald);
+  background: var(--sb-emerald-tint);
   color: #1C1917;
 }
 
@@ -610,50 +526,77 @@ body[data-persona="ops"] .filter-pill {
   color: #475569;
 }
 
-/* ---------- Virtual Brand Dish Cards (UC1) ---------- */
+/* ---------- Food-First Storefront Dish Cards ---------- */
 .menu-card {
   position: relative;
-  border: 1px solid #ECE7DF;
-  border-radius: 1rem;
-  padding: 0.9rem;
-  padding-top: 1.05rem;
+  border: 1px solid #E2ECE7;
+  border-radius: 1.1rem;
   background: #FFFFFF;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.65rem;
   overflow: hidden;
 }
 
-.menu-card .brand-accent-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
+.menu-card:hover:not(.menu-card-oos) {
+  border-color: #B7D8C5;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  transform: translateY(-2px);
 }
 
-.menu-card:hover:not(.menu-card-oos) {
-  border-color: #D6D0C4;
-  box-shadow: 0 6px 18px rgba(28, 25, 23, 0.07);
-  transform: translateY(-1px);
+.menu-card:hover:not(.menu-card-oos) .menu-card-photo {
+  transform: scale(1.04);
 }
 
 .menu-card.in-cart {
-  border-color: var(--sb-vermilion);
-  background: #FFF9F7;
-  box-shadow: 0 0 0 1px rgba(229, 72, 38, 0.25);
+  border-color: var(--sb-emerald);
+  box-shadow: 0 0 0 1.5px rgba(0, 177, 79, 0.35), 0 8px 20px rgba(0, 177, 79, 0.10);
 }
 
 .menu-card-oos {
-  background: #F5F3EE;
-  opacity: 0.64;
-  border-style: dashed;
-  filter: grayscale(0.35);
+  background: #F1F5F3;
+  opacity: 0.7;
 }
 
-/* ---------- Segmented Kitchen Load Meter (UC2 & UC4) ---------- */
+.menu-card-oos .menu-card-photo-wrap {
+  filter: grayscale(0.7);
+}
+
+.menu-card-photo-wrap {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.menu-card-photo {
+  transition: transform 0.35s ease, opacity 0.2s ease;
+}
+
+/* ---------- Location Modal Hub Selector Cards ---------- */
+.loc-hub-card {
+  border: 1.5px solid #E2ECE7;
+  border-radius: 0.9rem;
+  padding: 0.75rem 0.85rem;
+  background: #FFFFFF;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.loc-hub-card:hover {
+  border-color: #B7D8C5;
+  background: #F7FAF8;
+}
+
+.loc-hub-card.selected {
+  border-color: var(--sb-emerald);
+  background: var(--sb-emerald-tint);
+  box-shadow: 0 0 0 1px rgba(0, 177, 79, 0.28);
+}
+
+/* ---------- Segmented Kitchen Load Meter (Hub Operations & Analytics) ---------- */
 .load-meter-box {
   padding: 0.8rem 0.85rem;
   border-radius: 0.85rem;
@@ -761,7 +704,7 @@ body[data-persona="ops"] .filter-pill {
   background: #64748B;
 }
 
-/* ---------- Obsidian Dark KDS Theme (UC3) ---------- */
+/* ---------- Obsidian Dark KDS Theme (Kitchen Display) ---------- */
 .kds-panel {
   background: #131C31;
   border: 1px solid #1E293B;
@@ -771,8 +714,8 @@ body[data-persona="ops"] .filter-pill {
 
 .kds-input {
   width: 100%;
-  padding: 0.52rem 0.78rem;
-  font-size: 0.84rem;
+  padding: 0.48rem 0.72rem;
+  font-size: 0.82rem;
   color: #F8FAFC;
   background: #0B1120;
   border: 1px solid #334155;
@@ -827,7 +770,7 @@ body[data-persona="ops"] .filter-pill {
   border-left-width: 3px;
   border-left-color: #38BDF8;
   border-radius: 0.9rem;
-  padding: 0.95rem 1.05rem;
+  padding: 0.9rem 1rem;
   background: #131C31;
   color: #F8FAFC;
   cursor: pointer;
@@ -871,7 +814,7 @@ body[data-persona="ops"] .filter-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.22rem 0.65rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 9999px;
   font-size: 0.72rem;
   font-weight: 700;
@@ -894,7 +837,7 @@ body[data-persona="ops"] .filter-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.22rem 0.6rem;
+  padding: 0.2rem 0.58rem;
   border-radius: 9999px;
   font-size: 0.68rem;
   font-weight: 700;
@@ -913,14 +856,14 @@ body[data-persona="ops"] .filter-pill {
   animation: slaPulse 1.4s infinite;
 }
 
-/* Frosted Indigo PII Shield (NFR-04) */
+/* Frosted Indigo Privacy Shield */
 .kds-pii-shield {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.32rem 0.75rem;
+  padding: 0.28rem 0.7rem;
   border-radius: 9999px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   background: rgba(99, 102, 241, 0.16);
@@ -930,10 +873,10 @@ body[data-persona="ops"] .filter-pill {
 }
 
 .kds-pii-box {
-  border-radius: 0.9rem;
-  padding: 1rem;
-  background: rgba(99, 102, 241, 0.16);
-  border: 1px solid #818CF8;
+  border-radius: 0.85rem;
+  padding: 0.72rem 0.85rem;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(129, 140, 248, 0.55);
   backdrop-filter: blur(8px);
 }
 
@@ -942,15 +885,15 @@ body[data-persona="ops"] .filter-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.18rem 0.55rem;
-  border-radius: 0.45rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.4rem;
   background: #FEF08A;
   color: #713F12;
   font-weight: 700;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
 }
 
-/* Touch-Friendly >= 52px KDS Buttons */
+/* Touch-Friendly KDS Buttons */
 .kds-btn-confirm,
 .kds-btn-reject,
 .kds-btn-sla,
@@ -958,9 +901,9 @@ body[data-persona="ops"] .filter-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 52px;
-  padding: 0.75rem 1rem;
-  border-radius: 0.8rem;
+  min-height: 46px;
+  padding: 0.65rem 0.95rem;
+  border-radius: 0.78rem;
   font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
@@ -1013,17 +956,17 @@ body[data-persona="ops"] .filter-pill {
     transform: scale(1);
   }
   50% {
-    opacity: 0.7;
-    transform: scale(0.97);
+    opacity: 0.72;
+    transform: scale(0.98);
   }
 }
 
-/* ---------- UC4 Bento KPI Cards ---------- */
+/* ---------- Analytics Bento KPI Cards ---------- */
 .kpi-card {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
   border-radius: 1rem;
-  padding: 1.15rem 1.25rem;
+  padding: 1.1rem 1.2rem;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 16px rgba(15, 23, 42, 0.025);
 }
 
@@ -1047,7 +990,7 @@ body[data-persona="ops"] .filter-pill {
 
 .kpi-value {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   font-weight: 800;
   margin-top: 0.4rem;
   line-height: 1.2;
@@ -1133,9 +1076,9 @@ body[data-persona="ops"] .filter-pill {
   height: 32px;
   border-radius: 9999px 9999px 9999px 0;
   transform: rotate(-45deg);
-  background: #E54826;
+  background: #00B14F;
   border: 2.5px solid #FFFFFF;
-  box-shadow: 0 4px 12px rgba(229, 72, 38, 0.5);
+  box-shadow: 0 4px 12px rgba(0, 177, 79, 0.5);
 }
 
 .delivery-map-pin span {
@@ -1143,11 +1086,39 @@ body[data-persona="ops"] .filter-pill {
   font-size: 14px;
 }
 
-/* ---------- Modal Animation ---------- */
+/* ---------- 1-Click Role-Based Staff Sign-In Cards (v3.1) ---------- */
+.staff-role-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.35rem;
+  border-radius: 1.15rem;
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 10px 24px rgba(15, 23, 42, 0.03);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  cursor: pointer;
+  text-align: left;
+}
+
+.staff-role-card:hover {
+  border-color: var(--sb-emerald);
+  box-shadow: 0 0 0 1.5px rgba(0, 177, 79, 0.28), 0 12px 28px rgba(0, 177, 79, 0.10);
+  transform: translateY(-2px);
+}
+
+.staff-role-card:focus-visible {
+  outline: none;
+  border-color: var(--sb-emerald);
+  box-shadow: 0 0 0 3px rgba(0, 177, 79, 0.28);
+}
+
+/* ---------- Modals & Demo Drawer Animations ---------- */
 @keyframes modalPop {
   from {
     opacity: 0;
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
   to {
     opacity: 1;
@@ -1157,4 +1128,19 @@ body[data-persona="ops"] .filter-pill {
 
 .animate-modal {
   animation: modalPop 0.16s ease-out;
+}
+
+@keyframes drawerSlideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer {
+  animation: drawerSlideLeft 0.18s ease-out;
 }

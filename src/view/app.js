@@ -1,90 +1,121 @@
 /**
- * SaigonBite Culinary OS v2.0 — Frontend SPA Controller (UC1–UC4)
- * Team A1 • Author: Le Trung Hung (522H0032)
- * Strictly aligned with docs/CONTRACTS.md and src/dto/schemas.py
+ * SaigonBite v3.1 — Fresh Saigon Emerald Storefront, Role-Scoped Staff Portal & QA Drawer
+ * Strictly aligned with FastAPI endpoints (/api/catalog/*, /api/uc1/*, /api/uc2/*, /api/uc3/*, /api/uc4/*, /api/demo/reset)
  */
 
 (() => {
   'use strict';
 
   // ==========================================================================
-  // BILINGUAL DICTIONARY (EN / VI) — UC1 & Topbar
+  // BILINGUAL DICTIONARY (EN / VI) — Storefront + Portal
   // ==========================================================================
   const I18N = {
     en: {
-      brand_subtitle: 'Ho Chi Minh City Cloud-Kitchen Delivery Hub Platform',
-      tab_uc1: 'Customer Order',
-      tab_uc2: 'Admin Hubs',
-      tab_uc3: 'Kitchen Queue',
-      tab_uc4: 'Manager Reports',
-      btn_swagger: 'Swagger API',
-      btn_reset_demo: 'Reset Demo DB',
-      uc1_title: 'Place an Order — Multi-Brand Hub Checkout',
-      uc1_subtitle: 'Select hub & HCMC drop-off pin, browse virtual brands, request real-time quotation, apply voucher, and pay via COD or Online Gateway.',
-      uc1_pending_drawer_btn: 'PendingPayment Retry',
-      uc1_pending_drawer_title: 'PendingPayment Retry Queue (10-Minute Recovery Window • DR-01)',
-      uc1_pending_drawer_desc: 'Declined ONLINE orders stay persisted in PendingPayment for retry or 10-minute expiration to Cancelled.',
-      uc1_customer_heading: '1. Customer Profile',
-      cust_local: 'Local Customer',
-      cust_tourist: 'Foreign Tourist',
-      lbl_customer_name: 'Customer Name',
-      lbl_vn_phone: 'VN Phone Number',
-      lbl_guest_name: 'Guest Full Name',
-      lbl_passport: 'Passport Number',
-      lbl_hotel_name: 'Hotel Name',
-      lbl_room_number: 'Room Number',
-      lbl_allowed_channels: 'Allowed Payment Channels:',
-      uc1_hub_map_heading: '2. Cloud-Kitchen Hub & HCMC Delivery Map',
-      lbl_select_hub: 'Select Fulfillment Hub',
-      lbl_live_distance: 'Estimated Radial Distance',
-      lbl_quick_landmarks: 'Quick HCMC Demo Landmarks (Click to Drop Pin)',
-      preset_benthanh: 'Ben Thanh Market (Q1 ~0.6 km)',
-      preset_landmark81: 'Landmark 81 (Binh Thanh ~3.9 km)',
-      preset_cuchi: 'Cu Chi (> 25 km — Out of Radius)',
-      map_hint: 'Click anywhere on Ho Chi Minh City or drag the coral delivery pin to test Haversine radius validation.',
-      lbl_delivery_address: 'Delivery Address',
-      lbl_delivery_district: 'District',
-      uc1_menu_heading: '3. Virtual Brand & Menu Browser',
-      uc1_menu_sub: 'Availability is synced per selected Hub (e.g., Cold-Press Juice #9 is Out of Stock at Hub 1).',
-      uc1_checkout_heading: 'Checkout & SSD Quotation Flow',
-      btn_clear_cart: 'Clear Cart',
-      btn_step1_quote: '1. Request Quotation',
-      uc1_alt_hubs_title: 'Alternative Quiet / Available Hubs (1-Click Switch):',
+      search_placeholder: 'Search pho, banh mi, salad...',
+      header_pending_payment: 'Pending Payment',
+      portal_back_storefront: '← Back to Storefront',
+      portal_title_suffix: 'Operations',
+      portal_tab_hubs: 'Hub Operations',
+      portal_tab_kitchen: 'Kitchen Display',
+      portal_tab_analytics: 'Analytics',
+      btn_switch_role: 'Switch Role',
+      btn_staff_signout: 'Sign Out',
+      signin_eyebrow: 'SaigonBite Staff & Partner Portal',
+      signin_heading: 'Sign in to your workspace',
+      signin_subheading: 'Choose an operational role for 1-click scoped access across hubs, kitchen display, and analytics.',
+      signin_admin_title: 'Administrator',
+      signin_admin_desc: 'Manage Hubs & Kitchen Capacity',
+      signin_admin_cta: 'Open Hub Operations →',
+      signin_kitchen_title: 'Kitchen Staff — Hub Q1',
+      signin_kitchen_desc: 'View Masked Queue, Confirm or Reject Orders',
+      signin_kitchen_cta: 'Open Kitchen Display →',
+      signin_manager_title: 'Operations Manager',
+      signin_manager_desc: 'Analytics, Hub Utilization & Export Reports',
+      signin_manager_cta: 'Open Analytics →',
+      signin_footer_hint: 'Your role session persists in this browser tab. Switch roles or sign out anytime from the header.',
+      role_badge_admin: 'Administrator',
+      role_badge_kitchen: 'Kitchen Staff — Hub Q1',
+      role_badge_manager: 'Operations Manager',
+      hero_quiet_pill: 'Off-Peak Kitchen Savings (-5% on subtotal)',
+      hero_headline: "Saigon's virtual kitchens — one bag, one delivery fee",
+      hero_subtitle: 'Mix & match pho, craft banh mi, and fresh bowls from one neighborhood kitchen with instant local delivery.',
+      hero_change_kitchen: 'Change Kitchen / Map',
+      bag_heading: 'Your Bag & Checkout',
+      btn_clear_cart: 'Clear bag',
+      bag_change_hub: 'Change',
+      bag_items_subtotal: 'Items subtotal',
+      btn_review_checkout: 'Review Total & Checkout',
+      uc1_alt_hubs_title: 'Switch to a nearby available kitchen:',
+      quote_summary_title: 'Order Summary',
       lbl_subtotal: 'Subtotal',
       lbl_delivery_fee: 'Delivery Fee',
-      lbl_quiet_discount: 'Quiet-Kitchen Incentive (5%)',
-      lbl_voucher_discount: 'Voucher',
-      lbl_final_total: 'Final Total',
-      lbl_step2_voucher: '2. Apply Promotional Voucher (Optional)',
-      btn_step2_voucher: '2. Apply Voucher',
-      lbl_step3_payment: '3. Payment Method & Submit',
+      lbl_quiet_discount: 'Off-Peak Kitchen (-5%)',
+      lbl_voucher_discount: 'Promo Discount',
+      lbl_final_total: 'Total',
+      lbl_promo_code: 'Promo Code',
+      promo_placeholder: 'Enter promo code',
+      btn_apply_promo: 'Apply',
+      delivery_details_heading: 'Delivery Details',
+      cust_local: 'Local Resident',
+      cust_tourist: 'Tourist / Hotel',
+      btn_edit: 'Edit',
+      lbl_customer_name: 'Full Name',
+      lbl_vn_phone: 'Phone Number',
+      lbl_guest_name: 'Guest Name',
+      lbl_passport: 'Passport',
+      lbl_hotel_name: 'Hotel',
+      lbl_room_number: 'Room',
+      lbl_payment_method: 'Payment',
+      pay_cod_title: 'Cash on Delivery',
+      pay_cod_sub: 'Pay courier CASH',
+      pay_online_title: 'Online Payment',
+      pay_online_sub: 'E-Wallet / Card',
       lbl_pay_channel: 'Payment Channel',
-      lbl_gateway_sim: 'Gateway Simulator',
-      btn_step3_submit: '3. Submit Order',
-      all_brands: 'All Brands',
-      out_of_stock: 'Out of Stock',
+      btn_place_order: 'Place Order',
+      all_brands: 'All Kitchens',
+      out_of_stock: 'Sold Out',
       add_to_cart: 'Add',
-      cart_empty: 'Cart is empty. Add items from the menu to request a quotation.',
-      item_note_placeholder: 'Special kitchen note (e.g., less chili)...',
+      cart_empty: 'Your bag is empty. Add dishes from our virtual kitchens to start an order.',
+      item_note_placeholder: 'Kitchen note (e.g., less chili, no herbs)...',
+      item_add_note: '+ Add kitchen note',
+      item_edit_note: 'Edit note',
       within_radius: 'Within',
-      outside_radius: 'Exceeds',
-      step1_title: 'Quote & Distance',
-      step1_sub: 'Haversine + Fee',
-      step2_title: 'Voucher',
-      step2_sub: 'Promo / Quiet',
-      step3_title: 'Payment & Lock',
-      step3_sub: 'COD / Gateway',
+      outside_radius: 'Outside',
       eligible_badge: 'Eligible',
-      oob_badge: 'Out of Radius',
-      uc2_title: 'Manage Hubs & Kitchen Capacity',
-      uc2_subtitle: 'Configure HCMC cloud-kitchen hubs, live segmented capacity meters (30% Quiet / 80% Busy), lifecycle controls, and audit trail.',
-      uc3_title: 'Kitchen Order Queue & Atomic Confirmation',
-      uc3_subtitle: 'High-contrast KDS display • Strict NFR-04 PII masking • Atomic confirm/load increment (NFR-03) • A-06 5-min SLA alert.',
-      uc3_inspector_title: 'Order Preparation Inspector',
-      uc3_inspector_sub: 'Select a ticket from the queue to inspect masked details and act.',
-      uc3_prep_ticket: 'Kitchen Preparation Ticket',
-      uc4_title: 'Executive Management Reports & Analytics',
-      uc4_subtitle: 'Exact Decimal reconciliation (NFR-05), sub-3s aggregation (NFR-02), hub workload breakdown, and CSV/PDF export.',
+      oob_badge: 'Out of Range',
+      footer_copyright: '© 2026 SaigonBite · Ho Chi Minh City Virtual Food Hall',
+      footer_portal_link: 'Partner & Staff Portal →',
+      loc_modal_title: 'Delivery Location & Kitchen Hub',
+      loc_modal_sub: 'Drop your delivery pin in Ho Chi Minh City and choose a fulfillment kitchen within 10 km.',
+      loc_choose_kitchen: 'Choose Kitchen',
+      loc_quick_spots: 'Quick spots:',
+      preset_benthanh: 'Ben Thanh Market (Q1)',
+      preset_landmark81: 'Landmark 81 (Binh Thanh)',
+      map_hint: 'Click map or drag the pin to update your drop-off location.',
+      lbl_delivery_address: 'Delivery Address',
+      lbl_delivery_district: 'District',
+      btn_cancel: 'Cancel',
+      btn_confirm_location: 'Confirm Location',
+      pending_modal_title: 'Pending Online Payments (10-Minute Recovery Window)',
+      pending_modal_sub: 'Switch payment channel or retry authorization before the 10-minute timer expires.',
+      receipt_retry_heading: 'Retry Payment Before Expiry',
+      btn_retry_payment: 'Retry Payment',
+      btn_cancel_order: 'Cancel',
+      btn_close: 'Close',
+      btn_start_new_order: 'Order More Food',
+      uc2_title: 'Hub Operations & Capacity',
+      uc2_subtitle: 'Manage SaigonBite kitchen hubs, live 20-segment load thresholds (30% off-peak / 80% busy), lifecycle status, and activity logs.',
+      uc2_activity_title: 'Activity Log',
+      uc2_activity_sub: 'Audit trail of hub creations, capacity edits, suspensions, and archives.',
+      uc3_title: 'Kitchen Display',
+      uc3_subtitle: 'Live preparation queue, masked customer privacy view, and instant kitchen dispatch actions.',
+      uc3_queue_heading: 'Kitchen Queue',
+      uc3_inspector_title: 'Preparation Ticket',
+      uc3_inspector_sub: 'Select an order from the queue to confirm, prepare, or update fulfilment.',
+      uc3_privacy_badge: 'Privacy Protected',
+      uc3_prep_ticket: 'Items to Prepare',
+      uc4_title: 'Operations Analytics & Reports',
+      uc4_subtitle: 'Reconciled revenue KPIs, kitchen acceptance & capacity utilization across all SaigonBite hubs.',
       btn_export_csv: '⬇ Export CSV',
       btn_export_pdf: '⬇ Export PDF',
       lbl_report_type: 'Report Type',
@@ -94,85 +125,117 @@
       btn_generate_report: 'Generate Report',
     },
     vi: {
-      brand_subtitle: 'Nền tảng Bếp Trung Tâm & Giao Đồ Ăn TP.HCM',
-      tab_uc1: 'Đặt Hàng (Khách)',
-      tab_uc2: 'Quản Lý Hub (Admin)',
-      tab_uc3: 'Hàng Đợi Bếp',
-      tab_uc4: 'Báo Cáo Quản Lý',
-      btn_swagger: 'Tài Liệu API',
-      btn_reset_demo: 'Khôi Phục Dữ Liệu',
-      uc1_title: 'Đặt Món — Thanh Toán Đa Thương Hiệu Theo Hub',
-      uc1_subtitle: 'Chọn Hub & ghim vị trí giao tại TP.HCM, chọn món từ các thương hiệu ảo, lấy báo giá, áp mã giảm giá và thanh toán COD / Trực tuyến.',
-      uc1_pending_drawer_btn: 'Thử Lại Thanh Toán',
-      uc1_pending_drawer_title: 'Đơn Chờ Thanh Toán Lại (Cửa Sổ 10 Phút • DR-01)',
-      uc1_pending_drawer_desc: 'Đơn ONLINE bị từ chối được lưu ở trạng thái PendingPayment để thử lại hoặc tự hủy sau 10 phút.',
-      uc1_customer_heading: '1. Hồ Sơ Khách Hàng',
-      cust_local: 'Khách Nội Địa',
-      cust_tourist: 'Khách Du Lịch Quốc Tế',
-      lbl_customer_name: 'Họ Tên Khách Hàng',
-      lbl_vn_phone: 'Số Điện Thoại VN',
-      lbl_guest_name: 'Họ Tên Du Khách',
-      lbl_passport: 'Số Hộ Chiếu (Passport)',
-      lbl_hotel_name: 'Tên Khách Sạn',
-      lbl_room_number: 'Số Phòng',
-      lbl_allowed_channels: 'Kênh Thanh Toán Hỗ Trợ:',
-      uc1_hub_map_heading: '2. Chọn Bếp Trung Tâm & Bản Đồ Giao Hàng TP.HCM',
-      lbl_select_hub: 'Chọn Hub Thực Hiện Đơn',
-      lbl_live_distance: 'Khoảng Cách Đường Chim Bay',
-      lbl_quick_landmarks: 'Địa Điểm Demo Nhanh Tại TP.HCM (Nhấn Để Ghim)',
-      preset_benthanh: 'Chợ Bến Thành (Q1 ~0.6 km)',
-      preset_landmark81: 'Landmark 81 (Bình Thạnh ~3.9 km)',
-      preset_cuchi: 'Củ Chi (> 25 km — Ngoài Bán Kính)',
-      map_hint: 'Nhấn bất kỳ vị trí nào trên TP.HCM hoặc kéo ghim màu đỏ cam để kiểm tra bán kính Haversine.',
-      lbl_delivery_address: 'Địa Chỉ Giao Hàng',
-      lbl_delivery_district: 'Quận / Huyện',
-      uc1_menu_heading: '3. Thực Đơn Thương Hiệu Ảo',
-      uc1_menu_sub: 'Tình trạng còn món đồng bộ theo từng Hub (VD: Nước ép #9 hết hàng tại Hub 1).',
-      uc1_checkout_heading: 'Giỏ Hàng & Quy Trình Báo Giá (SSD)',
-      btn_clear_cart: 'Xóa Giỏ',
-      btn_step1_quote: '1. Yêu Cầu Báo Giá',
-      uc1_alt_hubs_title: 'Hub Thay Thế Khả Dụng / Ít Tải (Chuyển 1 Chạm):',
+      search_placeholder: 'Tìm phở, bánh mì, salad...',
+      header_pending_payment: 'Chờ Thanh Toán',
+      portal_back_storefront: '← Về Trang Đặt Món',
+      portal_title_suffix: 'Vận Hành',
+      portal_tab_hubs: 'Quản Lý Bếp Hub',
+      portal_tab_kitchen: 'Màn Hình Bếp',
+      portal_tab_analytics: 'Phân Tích & Báo Cáo',
+      btn_switch_role: 'Đổi vai trò',
+      btn_staff_signout: 'Đăng xuất',
+      signin_eyebrow: 'Cổng Nhân Viên & Đối Tác SaigonBite',
+      signin_heading: 'Đăng nhập khu vực làm việc',
+      signin_subheading: 'Chọn vai trò vận hành để truy cập nhanh một chạm vào quản lý bếp Hub, màn hình bếp hoặc báo cáo phân tích.',
+      signin_admin_title: 'Quản Trị Viên',
+      signin_admin_desc: 'Quản lý Hub & Công suất bếp',
+      signin_admin_cta: 'Mở Quản Lý Bếp Hub →',
+      signin_kitchen_title: 'Nhân Viên Bếp — Hub Q1',
+      signin_kitchen_desc: 'Xem hàng đợi ẩn thông tin, xác nhận hoặc từ chối đơn',
+      signin_kitchen_cta: 'Mở Màn Hình Bếp →',
+      signin_manager_title: 'Quản Lý Vận Hành',
+      signin_manager_desc: 'Phân tích, hiệu suất Hub & xuất báo cáo',
+      signin_manager_cta: 'Mở Phân Tích & Báo Cáo →',
+      signin_footer_hint: 'Phiên vai trò được lưu trên tab trình duyệt này. Bạn có thể đổi vai trò hoặc đăng xuất bất kỳ lúc nào.',
+      role_badge_admin: 'Quản Trị Viên',
+      role_badge_kitchen: 'Nhân Viên Bếp — Hub Q1',
+      role_badge_manager: 'Quản Lý Vận Hành',
+      hero_quiet_pill: 'Ưu Đãi Giờ Thấp Điểm (-5% tạm tính)',
+      hero_headline: 'Các bếp ảo Sài Gòn — một giỏ hàng, một phí giao',
+      hero_subtitle: 'Kết hợp phở, bánh mì thủ công và salad tươi từ cùng một bếp khu vực chỉ với một lần giao.',
+      hero_change_kitchen: 'Đổi Bếp / Bản Đồ',
+      bag_heading: 'Giỏ Hàng & Thanh Toán',
+      btn_clear_cart: 'Xóa giỏ',
+      bag_change_hub: 'Đổi',
+      bag_items_subtotal: 'Tạm tính món ăn',
+      btn_review_checkout: 'Xem Tổng Tiền & Đặt Món',
+      uc1_alt_hubs_title: 'Chuyển nhanh sang bếp lân cận đang mở:',
+      quote_summary_title: 'Chi Tiết Đơn Hàng',
       lbl_subtotal: 'Tạm Tính',
       lbl_delivery_fee: 'Phí Giao Hàng',
-      lbl_quiet_discount: 'Ưu Đãi Bếp Ít Tải (5%)',
-      lbl_voucher_discount: 'Mã Giảm Giá',
-      lbl_final_total: 'Tổng Thanh Toán',
-      lbl_step2_voucher: '2. Áp Dụng Mã Khuyến Mãi (Tùy Chọn)',
-      btn_step2_voucher: '2. Áp Mã',
-      lbl_step3_payment: '3. Thanh Toán & Gửi Đơn',
+      lbl_quiet_discount: 'Ưu Đãi Bếp Ít Tải (-5%)',
+      lbl_voucher_discount: 'Mã Khuyến Mãi',
+      lbl_final_total: 'Tổng Cộng',
+      lbl_promo_code: 'Mã Khuyến Mãi',
+      promo_placeholder: 'Nhập mã giảm giá',
+      btn_apply_promo: 'Áp Dụng',
+      delivery_details_heading: 'Thông Tin Giao Hàng',
+      cust_local: 'Khách Nội Địa',
+      cust_tourist: 'Khách Du Lịch / Khách Sạn',
+      btn_edit: 'Sửa',
+      lbl_customer_name: 'Họ Tên',
+      lbl_vn_phone: 'Số Điện Thoại',
+      lbl_guest_name: 'Tên Khách',
+      lbl_passport: 'Hộ Chiếu',
+      lbl_hotel_name: 'Khách Sạn',
+      lbl_room_number: 'Số Phòng',
+      lbl_payment_method: 'Thanh Toán',
+      pay_cod_title: 'Tiền Mặt (COD)',
+      pay_cod_sub: 'Trả tiền mặt khi nhận',
+      pay_online_title: 'Thanh Toán Online',
+      pay_online_sub: 'Ví / Thẻ quốc tế',
       lbl_pay_channel: 'Kênh Thanh Toán',
-      lbl_gateway_sim: 'Giả Lập Cổng Thanh Toán',
-      btn_step3_submit: '3. Đặt Hàng Ngay',
-      all_brands: 'Tất Cả Thương Hiệu',
+      btn_place_order: 'Đặt Đơn Ngay',
+      all_brands: 'Tất Cả Bếp',
       out_of_stock: 'Hết Món',
       add_to_cart: 'Thêm',
-      cart_empty: 'Giỏ hàng đang trống. Vui lòng chọn món từ thực đơn để lấy báo giá.',
-      item_note_placeholder: 'Ghi chú cho bếp (VD: ít cay, tách nước)...',
+      cart_empty: 'Giỏ hàng đang trống. Chọn món từ thực đơn để bắt đầu đặt hàng.',
+      item_note_placeholder: 'Ghi chú cho bếp (VD: ít cay, không hành)...',
+      item_add_note: '+ Thêm ghi chú',
+      item_edit_note: 'Sửa ghi chú',
       within_radius: 'Trong',
-      outside_radius: 'Vượt quá',
-      step1_title: 'Báo Giá & Khoảng Cách',
-      step1_sub: 'Haversine + Phí Giao',
-      step2_title: 'Mã Giảm Giá',
-      step2_sub: 'Voucher / Ít Tải',
-      step3_title: 'Thanh Toán & Khóa',
-      step3_sub: 'COD / Cổng Online',
+      outside_radius: 'Ngoài',
       eligible_badge: 'Hợp Lệ',
-      oob_badge: 'Ngoài Bán Kính',
-      uc2_title: 'Quản Lý Hub & Công Suất Bếp',
-      uc2_subtitle: 'Cấu hình bếp trung tâm TP.HCM, thanh tải 20 mức (30% Ít tải / 80% Bận), trạng thái hoạt động và nhật ký kiểm toán.',
-      uc3_title: 'Hàng Đợi Bếp & Xác Nhận Giao Dịch Nguyên Tử',
-      uc3_subtitle: 'Giao diện Bếp tối tương phản cao • Ẩn PII ở backend (NFR-04) • Cộng tải nguyên tử (NFR-03) • Cảnh báo SLA 5 phút (A-06).',
-      uc3_inspector_title: 'Chi Tiết Đơn Chuẩn Bị (Đã Ẩn PII)',
-      uc3_inspector_sub: 'Chọn một phiếu đơn bên trái để xem món và thao tác xác nhận/từ chối.',
-      uc3_prep_ticket: 'Phiếu Chế Biến Tại Bếp',
-      uc4_title: 'Báo Cáo Điều Hành & Phân Tích Dữ Liệu',
-      uc4_subtitle: 'Đối soát Decimal tuyệt đối (NFR-05), tổng hợp 50k đơn < 3s (NFR-02), hiệu suất theo Hub và xuất CSV/PDF.',
+      oob_badge: 'Ngoài Phạm Vi',
+      footer_copyright: '© 2026 SaigonBite · Nền Tảng Bếp Ảo TP.HCM',
+      footer_portal_link: 'Cổng Đối Tác & Nhân Viên →',
+      loc_modal_title: 'Địa Chỉ Giao & Bếp Thực Hiện',
+      loc_modal_sub: 'Chọn vị trí giao hàng tại TP.HCM và bếp trung tâm trong bán kính 10 km.',
+      loc_choose_kitchen: 'Chọn Bếp Hub',
+      loc_quick_spots: 'Điểm nhanh:',
+      preset_benthanh: 'Chợ Bến Thành (Q1)',
+      preset_landmark81: 'Landmark 81 (Bình Thạnh)',
+      map_hint: 'Nhấn trên bản đồ hoặc kéo ghim để đổi vị trí giao hàng.',
+      lbl_delivery_address: 'Địa Chỉ Giao Hàng',
+      lbl_delivery_district: 'Quận / Huyện',
+      btn_cancel: 'Hủy',
+      btn_confirm_location: 'Xác Nhận Vị Trí',
+      pending_modal_title: 'Đơn Chờ Thanh Toán Lại (Cửa Sổ 10 Phút)',
+      pending_modal_sub: 'Đổi kênh thanh toán hoặc thử lại trước khi hết hạn 10 phút.',
+      receipt_retry_heading: 'Thử Lại Thanh Toán Trước Khi Hết Hạn',
+      btn_retry_payment: 'Thanh Toán Lại',
+      btn_cancel_order: 'Hủy Đơn',
+      btn_close: 'Đóng',
+      btn_start_new_order: 'Đặt Thêm Món',
+      uc2_title: 'Quản Lý Bếp Hub & Công Suất',
+      uc2_subtitle: 'Điều phối các bếp trung tâm TP.HCM, thanh tải 20 mức (30% thấp điểm / 80% quá tải), trạng thái hoạt động và nhật ký.',
+      uc2_activity_title: 'Nhật Ký Hoạt Động',
+      uc2_activity_sub: 'Lịch sử tạo mới, chỉnh công suất, tạm ngưng và lưu trữ bếp Hub.',
+      uc3_title: 'Màn Hình Bếp',
+      uc3_subtitle: 'Hàng đợi chế biến trực tiếp, bảo vệ thông tin khách hàng và thao tác xác nhận tức thì.',
+      uc3_queue_heading: 'Danh Sách Đơn Bếp',
+      uc3_inspector_title: 'Phiếu Chế Biến',
+      uc3_inspector_sub: 'Chọn một đơn bên trái để xác nhận, chế biến hoặc cập nhật giao hàng.',
+      uc3_privacy_badge: 'Bảo Mật Thông Tin',
+      uc3_prep_ticket: 'Món Cần Chuẩn Bị',
+      uc4_title: 'Phân Tích Vận Hành & Báo Cáo',
+      uc4_subtitle: 'Doanh thu đối soát chính xác, tỷ lệ nhận đơn và hiệu suất công suất các bếp SaigonBite.',
       btn_export_csv: '⬇ Xuất CSV',
       btn_export_pdf: '⬇ Xuất PDF',
       lbl_report_type: 'Loại Báo Cáo',
       lbl_start_date: 'Từ Ngày',
       lbl_end_date: 'Đến Ngày',
-      lbl_hub_filter: 'Lọc Theo Hub (Gồm Đã Lưu Trữ)',
+      lbl_hub_filter: 'Lọc Theo Bếp (Gồm Đã Lưu Trữ)',
       btn_generate_report: 'Tạo Báo Cáo',
     },
   };
@@ -209,36 +272,63 @@
   ]);
 
   const PERSONA_META = {
-    uc1: {
-      persona: 'consumer',
-      label: 'Consumer Culinary',
-      pillClass: 'hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E54826]/15 text-[#FF9B85] border border-[#E54826]/30 whitespace-nowrap',
+    uc1: 'consumer',
+    uc2: 'ops',
+    uc3: 'kds',
+    uc4: 'ops',
+    'portal-signin': 'ops',
+  };
+
+  const STAFF_ROLE_STORAGE_KEY = 'saigonbite_staff_role';
+
+  const STAFF_ROLES = {
+    admin: {
+      role: 'admin',
+      tab: 'uc2',
+      code: 'ADMIN-522H0032',
+      hash: '#portal/admin',
+      badgeKey: 'role_badge_admin',
     },
-    uc2: {
-      persona: 'ops',
-      label: 'Executive Bento Ops',
-      pillClass: 'hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-400/30 whitespace-nowrap',
+    kitchen: {
+      role: 'kitchen',
+      tab: 'uc3',
+      code: 'KDS-HUB1',
+      hash: '#portal/kitchen',
+      badgeKey: 'role_badge_kitchen',
     },
-    uc3: {
-      persona: 'kds',
-      label: 'Obsidian Dark KDS',
-      pillClass: 'hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-[#38BDF8] border border-sky-400/35 whitespace-nowrap',
-    },
-    uc4: {
-      persona: 'ops',
-      label: 'Executive Bento BI',
-      pillClass: 'hidden 2xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 whitespace-nowrap',
+    manager: {
+      role: 'manager',
+      tab: 'uc4',
+      code: 'MGR-OPS',
+      hash: '#portal/analytics',
+      badgeKey: 'role_badge_manager',
     },
   };
+
+  const TAB_TO_ROLE = {
+    uc2: 'admin',
+    uc3: 'kitchen',
+    uc4: 'manager',
+  };
+
+  function readStoredStaffRole() {
+    try {
+      const saved = sessionStorage.getItem(STAFF_ROLE_STORAGE_KEY);
+      return saved && Object.prototype.hasOwnProperty.call(STAFF_ROLES, saved) ? saved : null;
+    } catch {
+      return null;
+    }
+  }
 
   // ==========================================================================
   // APPLICATION STATE
   // ==========================================================================
   const state = {
     activeTab: 'uc1',
+    staffRole: readStoredStaffRole(),
     lang: 'en',
     hubs: [],
-    // UC1
+    // Storefront (UC1)
     uc1: {
       customerType: 'LOCAL',
       selectedHubId: 1,
@@ -246,9 +336,11 @@
       deliveryLng: 106.7035,
       menu: [],
       selectedBrandId: 'ALL',
+      searchQuery: '',
       cart: {}, // { [menu_item_id]: { item, quantity, notes } }
+      expandedNoteIds: new Set(),
       activeQuote: null,
-      hasReceipt: false,
+      latestReceipt: null,
       paymentMethod: 'COD',
       pendingOrders: [],
       map: null,
@@ -257,14 +349,14 @@
       distanceLine: null,
       deliveryMarker: null,
     },
-    // UC2
+    // Portal: Hub Operations (UC2)
     uc2: {
       statusFilter: 'ALL',
       hubs: [],
       auditLogs: [],
       editingHubId: null,
     },
-    // UC3
+    // Portal: Kitchen Display (UC3)
     uc3: {
       selectedHubId: 1,
       queueFilter: 'ALL',
@@ -272,7 +364,7 @@
       selectedOrderId: null,
       selectedOrderDetail: null,
     },
-    // UC4
+    // Portal: Analytics (UC4)
     uc4: {
       filtersLoaded: false,
       currentReport: null,
@@ -301,6 +393,14 @@
       .replace(/'/g, '&#39;');
   }
 
+  function normalizeSearch(value) {
+    return String(value || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+  }
+
   function formatVND(amount) {
     const num = Number(amount || 0);
     if (!Number.isFinite(num)) return '0 VND';
@@ -311,6 +411,24 @@
     const num = Number(amount || 0);
     if (!Number.isFinite(num)) return 'VND 0.00';
     return `VND ${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function formatMaskedOrderId(orderId) {
+    const str = String(orderId || '');
+    if (str.length <= 2) return `SB-••${str}`;
+    return `SB-••${str.slice(-2)}`;
+  }
+
+  function formatMaskedGatewayRef(ref) {
+    const str = String(ref || '');
+    if (!str) return '';
+    if (str.length <= 6) return `•••${str}`;
+    return `••••${str.slice(-6)}`;
+  }
+
+  function shortHubLabel(hubName) {
+    if (!hubName) return 'Kitchen Hub';
+    return String(hubName).replace(/^SaigonBite\s+Hub\s+/i, '');
   }
 
   function todayISO() {
@@ -385,21 +503,50 @@
   function getBrandVisualMeta(item) {
     const brandName = `${item.brand_name_en || ''} ${item.brand_name_vi || ''}`.toLowerCase();
     if (brandName.includes('pho') || brandName.includes('phở') || item.brand_id === 1) {
-      return { color: '#DC2626', softBg: '#FEF2F2', border: '#FECACA', icon: '🍜' };
+      return {
+        color: '#DC2626',
+        softBg: '#FEF2F2',
+        border: '#FECACA',
+        gradient: 'linear-gradient(135deg, #7F1D1D 0%, #DC2626 55%, #F97316 100%)',
+        icon: '🍜',
+      };
     }
     if (brandName.includes('banh mi') || brandName.includes('bánh mì') || item.brand_id === 2) {
-      return { color: '#D97706', softBg: '#FFFBEB', border: '#FDE68A', icon: '🥖' };
+      return {
+        color: '#D97706',
+        softBg: '#FFFBEB',
+        border: '#FDE68A',
+        gradient: 'linear-gradient(135deg, #78350F 0%, #D97706 60%, #FBBF24 100%)',
+        icon: '🥖',
+      };
     }
     if (brandName.includes('green') || brandName.includes('salad') || item.brand_id === 3) {
-      return { color: '#16A34A', softBg: '#F0FDF4', border: '#BBF7D0', icon: '🥗' };
+      return {
+        color: '#16A34A',
+        softBg: '#F0FDF4',
+        border: '#BBF7D0',
+        gradient: 'linear-gradient(135deg, #14532D 0%, #16A34A 60%, #4ADE80 100%)',
+        icon: '🥗',
+      };
     }
-    return { color: '#0F766E', softBg: '#F0FDFA', border: '#99F6E4', icon: '🍱' };
+    return {
+      color: '#0F766E',
+      softBg: '#F0FDFA',
+      border: '#99F6E4',
+      gradient: 'linear-gradient(135deg, #134E4A 0%, #0F766E 60%, #2DD4BF 100%)',
+      icon: '🍱',
+    };
+  }
+
+  function getGatewaySimResult() {
+    const el = $('demo-gateway-sim');
+    return el ? el.value : 'APPROVED';
   }
 
   // ==========================================================================
   // TOAST & MODAL SYSTEM
   // ==========================================================================
-  function showToast(message, type = 'info', durationMs = 4200) {
+  function showToast(message, type = 'info', durationMs = 4000) {
     const container = $('toast-container');
     if (!container) return;
     const icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
@@ -408,7 +555,7 @@
     toast.innerHTML = `
       <span class="font-bold text-sm leading-tight mt-0.5">${icons[type] || 'ℹ'}</span>
       <div class="flex-1 leading-snug">${escapeHtml(message)}</div>
-      <button type="button" class="opacity-70 hover:opacity-100 text-xs font-bold ml-1" aria-label="Dismiss">✕</button>
+      <button type="button" class="opacity-70 hover:opacity-100 text-xs font-bold ml-1 cursor-pointer" aria-label="Dismiss">✕</button>
     `;
     const closeBtn = toast.querySelector('button');
     const remove = () => {
@@ -517,17 +664,54 @@
   }
 
   // ==========================================================================
-  // MULTI-PERSONA THEME SWITCHER, LANGUAGE & TAB NAVIGATION
+  // MODE SWITCHING, ROLE-BASED PORTAL SIGN-IN, HASH ROUTING & TRANSLATIONS
   // ==========================================================================
   function setPersonaTheme(tabName) {
-    const meta = PERSONA_META[tabName] || PERSONA_META.uc1;
-    document.body.setAttribute('data-persona', meta.persona);
-    const pill = $('persona-pill');
-    const pillLabel = $('persona-pill-label');
-    if (pill && pillLabel) {
-      pill.className = meta.pillClass;
-      pillLabel.textContent = meta.label;
+    const persona = PERSONA_META[tabName] || 'consumer';
+    document.body.setAttribute('data-persona', persona);
+  }
+
+  function persistStaffRole(role) {
+    state.staffRole = role && STAFF_ROLES[role] ? role : null;
+    try {
+      if (state.staffRole) {
+        sessionStorage.setItem(STAFF_ROLE_STORAGE_KEY, state.staffRole);
+      } else {
+        sessionStorage.removeItem(STAFF_ROLE_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage failures in restricted contexts
     }
+  }
+
+  function updatePortalChrome() {
+    const roleMeta = state.staffRole ? STAFF_ROLES[state.staffRole] : null;
+    const isSignedIn = Boolean(roleMeta);
+    const tabsEl = $('portal-tabs');
+    const roleBadgeEl = $('portal-role-badge');
+    const switchBtn = $('btn-switch-role');
+    const signoutBtn = $('btn-staff-signout');
+
+    if (tabsEl) {
+      tabsEl.classList.toggle('hidden', !isSignedIn);
+      document.querySelectorAll('.portal-tab').forEach((btn) => {
+        const isAllowed = Boolean(roleMeta && btn.dataset.tab === roleMeta.tab);
+        btn.classList.toggle('hidden', !isAllowed);
+        const active = isAllowed && state.activeTab === roleMeta.tab;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    }
+
+    if (roleBadgeEl) {
+      roleBadgeEl.classList.toggle('hidden', !isSignedIn);
+      if (roleMeta) {
+        if ($('portal-role-label')) $('portal-role-label').textContent = t(roleMeta.badgeKey);
+        if ($('portal-role-code')) $('portal-role-code').textContent = roleMeta.code;
+      }
+    }
+    if (switchBtn) switchBtn.classList.toggle('hidden', !isSignedIn);
+    if (signoutBtn) signoutBtn.classList.toggle('hidden', !isSignedIn);
   }
 
   function applyTranslations() {
@@ -535,39 +719,133 @@
       const key = el.getAttribute('data-i18n');
       if (key) el.textContent = t(key);
     });
-    $('lang-vi').classList.toggle('active', state.lang === 'vi');
-    $('lang-en').classList.toggle('active', state.lang === 'en');
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.setAttribute('placeholder', t(key));
+    });
 
-    // Re-render dynamic bilingual areas in UC1
+    ['lang-vi', 'portal-lang-vi'].forEach((id) => {
+      if ($(id)) $(id).classList.toggle('active', state.lang === 'vi');
+    });
+    ['lang-en', 'portal-lang-en'].forEach((id) => {
+      if ($(id)) $(id).classList.toggle('active', state.lang === 'en');
+    });
+
+    updatePortalChrome();
     renderUC1BrandFilters();
     renderUC1Menu();
     renderUC1Cart();
+    renderLocationHubCards();
     updateUC1LiveDistance();
+    updateStorefrontChrome();
   }
 
-  async function switchTab(tabName) {
+  async function showStaffSignInView(syncHash = true) {
+    state.activeTab = 'portal-signin';
+    setPersonaTheme('portal-signin');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    $('storefront-header').classList.add('hidden');
+    $('portal-header').classList.remove('hidden');
+    if ($('btn-open-portal')) $('btn-open-portal').classList.add('hidden');
+
+    document.querySelectorAll('.tab-panel').forEach((panel) => {
+      panel.classList.add('hidden');
+    });
+    if ($('staff-signin-view')) $('staff-signin-view').classList.remove('hidden');
+
+    updatePortalChrome();
+
+    if (syncHash && window.location.hash !== '#portal') {
+      history.replaceState(null, '', '#portal');
+    }
+  }
+
+  async function openStaffPortal(syncHash = true) {
+    const storedRole = readStoredStaffRole();
+    if (storedRole && !state.staffRole) {
+      state.staffRole = storedRole;
+    }
+    if (state.staffRole && STAFF_ROLES[state.staffRole]) {
+      await switchTab(STAFF_ROLES[state.staffRole].tab, syncHash);
+    } else {
+      await showStaffSignInView(syncHash);
+    }
+  }
+
+  async function signInStaffRole(role, syncHash = true) {
+    const meta = STAFF_ROLES[role];
+    if (!meta) {
+      await showStaffSignInView(syncHash);
+      return;
+    }
+    persistStaffRole(role);
+    if (role === 'kitchen') {
+      state.uc3.selectedHubId = 1;
+    }
+    await switchTab(meta.tab, syncHash);
+  }
+
+  async function switchStaffRole() {
+    persistStaffRole(null);
+    await showStaffSignInView(true);
+  }
+
+  async function signOutStaff() {
+    persistStaffRole(null);
+    await switchTab('uc1', true);
+  }
+
+  async function switchTab(tabName, syncHash = true) {
+    const isStorefront = tabName === 'uc1';
+    if (!isStorefront) {
+      const requiredRole = TAB_TO_ROLE[tabName];
+      if (!requiredRole) {
+        await showStaffSignInView(syncHash);
+        return;
+      }
+      if (!state.staffRole) {
+        await showStaffSignInView(syncHash);
+        return;
+      }
+      if (state.staffRole !== requiredRole) {
+        tabName = STAFF_ROLES[state.staffRole].tab;
+      }
+    }
+
     state.activeTab = tabName;
     setPersonaTheme(tabName);
     window.scrollTo({ top: 0, behavior: 'instant' });
 
-    document.querySelectorAll('.nav-tab').forEach((btn) => {
-      const active = btn.dataset.tab === tabName;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
+    $('storefront-header').classList.toggle('hidden', !isStorefront);
+    $('portal-header').classList.toggle('hidden', isStorefront);
+    if ($('btn-open-portal')) $('btn-open-portal').classList.toggle('hidden', !isStorefront);
+    if ($('staff-signin-view')) $('staff-signin-view').classList.add('hidden');
+
+    updatePortalChrome();
+
     document.querySelectorAll('.tab-panel').forEach((panel) => {
       panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
     });
 
+    if (syncHash) {
+      if (isStorefront) {
+        if (window.location.hash) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } else {
+        const subHash = STAFF_ROLES[state.staffRole]?.hash || '#portal';
+        if (window.location.hash !== subHash) {
+          history.replaceState(null, '', subHash);
+        }
+      }
+    }
+
     if (tabName === 'uc1') {
       await refreshHubsCache();
-      renderUC1HubSelector();
-      if (state.uc1.map) {
-        setTimeout(() => {
-          state.uc1.map.invalidateSize();
-          renderUC1MapLayers();
-        }, 60);
-      }
+      renderLocationHubCards();
+      updateStorefrontChrome();
+      updateUC1LiveDistance();
       await loadUC1PendingPayments();
     } else if (tabName === 'uc2') {
       await loadUC2Data();
@@ -585,53 +863,146 @@
     }
   }
 
+  async function navigateFromHash(syncHash = false) {
+    const h = (window.location.hash || '').toLowerCase().replace(/\/+$/, '');
+    if (h === '#portal/admin' || h === '#uc2') {
+      await signInStaffRole('admin', syncHash);
+      return;
+    }
+    if (h === '#portal/kitchen' || h === '#uc3') {
+      await signInStaffRole('kitchen', syncHash);
+      return;
+    }
+    if (h === '#portal/analytics' || h === '#portal/manager' || h === '#uc4') {
+      await signInStaffRole('manager', syncHash);
+      return;
+    }
+    if (h === '#portal') {
+      await openStaffPortal(syncHash);
+      return;
+    }
+    if (state.activeTab !== 'uc1') {
+      await switchTab('uc1', syncHash);
+    } else {
+      setPersonaTheme('uc1');
+      updatePortalChrome();
+    }
+  }
+
   async function refreshHubsCache() {
     try {
       const hubs = await apiFetch('/api/uc2/hubs?status_filter=ALL');
       state.hubs = Array.isArray(hubs) ? hubs : [];
     } catch (err) {
-      showToast(`Failed to load hubs: ${err.message}`, 'error');
+      showToast(`Failed to load kitchens: ${err.message}`, 'error');
     }
   }
 
   // ==========================================================================
-  // UC1 — ORDER PLACEMENT FORM (MAP, MENU, QUOTATION, VOUCHER, PAYMENT, RETRY)
+  // DEMO & QA DRAWER (MODE 3 — CLOSED BY DEFAULT)
   // ==========================================================================
-  function updateUC1Stepper() {
-    const s1 = $('uc1-step-1');
-    const s2 = $('uc1-step-2');
-    const s3 = $('uc1-step-3');
-    if (!s1 || !s2 || !s3) return;
+  function openDemoDrawer() {
+    $('demo-drawer').classList.remove('hidden');
+  }
 
-    [s1, s2, s3].forEach((el) => el.classList.remove('is-active', 'is-done'));
+  function closeDemoDrawer() {
+    $('demo-drawer').classList.add('hidden');
+  }
 
-    if (state.uc1.hasReceipt) {
-      s1.classList.add('is-done');
-      s2.classList.add('is-done');
-      s3.classList.add('is-done');
-      return;
+  function toggleDemoDrawer() {
+    const drawer = $('demo-drawer');
+    if (drawer.classList.contains('hidden')) openDemoDrawer();
+    else closeDemoDrawer();
+  }
+
+  // ==========================================================================
+  // STOREFRONT CHROME, LOCATION MODAL, MAP & MENU (MODE 1)
+  // ==========================================================================
+  function updateStorefrontChrome() {
+    const selectedHub = state.hubs.find((h) => h.hub_id === Number(state.uc1.selectedHubId));
+    const address = ($('uc1-address')?.value || '120 Nguyen Hue').trim();
+    const district = ($('uc1-district')?.value || 'District 1').trim();
+    const shortAddr = address.split(',')[0] || address;
+
+    if ($('header-delivery-summary')) {
+      $('header-delivery-summary').textContent = `${shortAddr} · ${district}`;
+    }
+    if ($('bag-address-preview')) {
+      $('bag-address-preview').textContent = address;
+    }
+    if ($('bag-district-preview')) {
+      $('bag-district-preview').textContent = district;
     }
 
-    const q = state.uc1.activeQuote;
-    if (!q || !q.eligible) {
-      s1.classList.add('is-active');
-      return;
+    if (selectedHub) {
+      const isQuiet = Boolean(selectedHub.is_quiet_kitchen && selectedHub.operating_status === 'Active');
+      const isBusy = selectedHub.operating_status === 'Busy';
+      const dist = haversineKm(
+        selectedHub.latitude,
+        selectedHub.longitude,
+        state.uc1.deliveryLat,
+        state.uc1.deliveryLng
+      );
+
+      if ($('header-hub-name')) $('header-hub-name').textContent = shortHubLabel(selectedHub.hub_name);
+      if ($('storefront-header-quiet-badge')) $('storefront-header-quiet-badge').classList.toggle('hidden', !isQuiet);
+      if ($('hero-quiet-pill')) $('hero-quiet-pill').classList.toggle('hidden', !isQuiet);
+
+      if ($('bag-hub-name')) $('bag-hub-name').textContent = selectedHub.hub_name;
+      if ($('bag-hub-quiet-badge')) $('bag-hub-quiet-badge').classList.toggle('hidden', !isQuiet);
+      if ($('bag-hub-busy-badge')) $('bag-hub-busy-badge').classList.toggle('hidden', !isBusy);
+      if ($('bag-hub-distance')) {
+        const outOfRange = dist > selectedHub.max_radius_km;
+        $('bag-hub-distance').textContent = outOfRange
+          ? `${dist.toFixed(2)} km · ${t('oob_badge')}`
+          : `${dist.toFixed(2)} km`;
+        $('bag-hub-distance').className = outOfRange
+          ? 'text-[11px] text-[#E11D48] font-mono tabular-nums font-semibold'
+          : 'text-[11px] text-[#78716C] font-mono tabular-nums';
+      }
     }
 
-    // Quote is active & eligible
-    s1.classList.add('is-done');
-    const hasVoucher = Boolean(q.voucher_code && Number(q.voucher_discount || 0) > 0);
-    if (hasVoucher) {
-      s2.classList.add('is-done');
-      s3.classList.add('is-active');
-    } else {
-      s2.classList.add('is-active');
-      s3.classList.add('is-active');
+    // Header Cart Badge
+    const entries = Object.values(state.uc1.cart);
+    const totalQty = entries.reduce((sum, e) => sum + e.quantity, 0);
+    const subtotal = entries.reduce((sum, e) => sum + Number(e.item.unit_price) * e.quantity, 0);
+    const cartBadge = $('header-cart-badge');
+    if (cartBadge) {
+      cartBadge.textContent = totalQty > 0 ? `${totalQty} · ${formatVND(subtotal)}` : '0';
     }
+  }
+
+  function openLocationModal() {
+    $('location-modal').classList.remove('hidden');
+    renderLocationHubCards();
+    updateUC1LiveDistance();
+    setTimeout(() => {
+      initUC1Map();
+      if (state.uc1.map) {
+        state.uc1.map.invalidateSize();
+        renderUC1MapLayers();
+        const selectedHub = state.hubs.find((h) => h.hub_id === Number(state.uc1.selectedHubId));
+        if (selectedHub) {
+          const bounds = L.latLngBounds(
+            [selectedHub.latitude, selectedHub.longitude],
+            [state.uc1.deliveryLat, state.uc1.deliveryLng]
+          );
+          state.uc1.map.fitBounds(bounds.pad(0.35), { maxZoom: 13 });
+        }
+      }
+    }, 60);
+  }
+
+  function closeLocationModal() {
+    $('location-modal').classList.add('hidden');
+    updateStorefrontChrome();
   }
 
   function initUC1Map() {
     if (state.uc1.map || typeof L === 'undefined') return;
+    const el = $('uc1-map');
+    if (!el) return;
+
     const map = L.map('uc1-map', { zoomControl: true }).setView([10.7725, 106.6980], 12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -651,7 +1022,7 @@
       zIndexOffset: 500,
     }).addTo(map);
 
-    marker.bindTooltip('Customer Delivery Pin (Drag me)', { direction: 'top', offset: [0, -28] });
+    marker.bindTooltip('Delivery Pin (Drag me)', { direction: 'top', offset: [0, -28] });
 
     marker.on('dragend', () => {
       const pos = marker.getLatLng();
@@ -671,7 +1042,6 @@
     const map = state.uc1.map;
     if (!map || typeof L === 'undefined') return;
 
-    // Clear existing hub pins, radius circle, and connecting polyline
     state.uc1.hubMarkers.forEach((m) => m.remove());
     state.uc1.hubMarkers = [];
     if (state.uc1.radiusCircle) {
@@ -705,7 +1075,7 @@
         <div style="font-family:Inter,sans-serif;font-size:12px;line-height:1.45;">
           <strong>${escapeHtml(hub.hub_name)}</strong><br/>
           Status: <b>${escapeHtml(hub.operating_status)}</b> (${hub.active_orders_count}/${hub.max_concurrent_orders})<br/>
-          ${hub.is_quiet_kitchen ? '<span style="color:#0F766E;font-weight:700;">⚡ Quiet Kitchen 5% Off</span><br/>' : ''}
+          ${hub.is_quiet_kitchen ? '<span style="color:#0F766E;font-weight:700;">⚡ Off-Peak -5% Off</span><br/>' : ''}
           Radius: ${hub.max_radius_km} km
         </div>
       `);
@@ -717,7 +1087,6 @@
       state.uc1.hubMarkers.push(m);
     });
 
-    // Draw selected hub's service radius circle + dashed connecting polyline
     if (selectedHub) {
       const dist = haversineKm(
         selectedHub.latitude,
@@ -743,7 +1112,7 @@
           [state.uc1.deliveryLat, state.uc1.deliveryLng],
         ],
         {
-          color: outOfRange ? '#E11D48' : '#E54826',
+          color: outOfRange ? '#E11D48' : '#00B14F',
           weight: 2.5,
           dashArray: '7 7',
           opacity: 0.9,
@@ -759,9 +1128,11 @@
   function setDeliveryCoords(lat, lng, address, district, panMap = false) {
     state.uc1.deliveryLat = Number(lat.toFixed(4));
     state.uc1.deliveryLng = Number(lng.toFixed(4));
-    $('uc1-coords-readout').textContent = `${state.uc1.deliveryLat.toFixed(4)}, ${state.uc1.deliveryLng.toFixed(4)}`;
-    if (address !== null && address !== undefined) $('uc1-address').value = address;
-    if (district !== null && district !== undefined) $('uc1-district').value = district;
+    if ($('uc1-coords-readout')) {
+      $('uc1-coords-readout').textContent = `${state.uc1.deliveryLat.toFixed(4)}, ${state.uc1.deliveryLng.toFixed(4)}`;
+    }
+    if (address !== null && address !== undefined && $('uc1-address')) $('uc1-address').value = address;
+    if (district !== null && district !== undefined && $('uc1-district')) $('uc1-district').value = district;
 
     if (state.uc1.deliveryMarker) {
       state.uc1.deliveryMarker.setLatLng([state.uc1.deliveryLat, state.uc1.deliveryLng]);
@@ -780,14 +1151,15 @@
     }
     invalidateUC1Quote();
     updateUC1LiveDistance();
+    renderLocationHubCards();
     renderUC1MapLayers();
+    updateStorefrontChrome();
   }
 
   function updateUC1LiveDistance() {
     const selectedHub = state.hubs.find((h) => h.hub_id === Number(state.uc1.selectedHubId));
     const valEl = $('uc1-live-distance-val');
     const stEl = $('uc1-live-distance-status');
-    const quietBadge = $('uc1-hub-quiet-badge');
     const floatBadge = $('uc1-map-floating-badge');
     const floatText = $('uc1-map-badge-text');
     if (!selectedHub) return;
@@ -798,52 +1170,91 @@
       state.uc1.deliveryLat,
       state.uc1.deliveryLng
     );
-    valEl.textContent = `${dist.toFixed(2)} km`;
+    if (valEl) valEl.textContent = `${dist.toFixed(2)} km`;
 
     const ok = dist <= selectedHub.max_radius_km;
-    stEl.textContent = ok
-      ? `${t('within_radius')} ${selectedHub.max_radius_km} km`
-      : `${t('outside_radius')} ${selectedHub.max_radius_km} km`;
-    stEl.className = ok
-      ? 'text-xs font-sans font-semibold px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E]'
-      : 'text-xs font-sans font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-[#E11D48]';
+    if (stEl) {
+      stEl.textContent = ok
+        ? `${t('within_radius')} ${selectedHub.max_radius_km} km`
+        : `${t('outside_radius')} ${selectedHub.max_radius_km} km`;
+      stEl.className = ok
+        ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E]'
+        : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-[#E11D48]';
+    }
 
     if (floatBadge && floatText) {
       floatBadge.className = `map-floating-badge tabular-nums ${ok ? 'is-eligible' : 'is-oob'}`;
       floatText.textContent = `${dist.toFixed(2)} km • ${ok ? t('eligible_badge') : t('oob_badge')}`;
     }
-
-    quietBadge.classList.toggle('hidden', !selectedHub.is_quiet_kitchen);
   }
 
-  function renderUC1HubSelector() {
-    const sel = $('uc1-hub-select');
-    if (!sel) return;
-    const prev = state.uc1.selectedHubId;
-    sel.innerHTML = '';
-    state.hubs.forEach((hub) => {
-      const opt = document.createElement('option');
-      opt.value = hub.hub_id;
-      const quietTag = hub.is_quiet_kitchen ? ' ⚡ Quiet -5%' : '';
-      opt.textContent = `#${hub.hub_id} ${hub.hub_name} [${hub.operating_status} • ${hub.active_orders_count}/${hub.max_concurrent_orders}]${quietTag}`;
-      sel.appendChild(opt);
-    });
-    if (state.hubs.some((h) => h.hub_id === Number(prev))) {
-      sel.value = String(prev);
-    } else if (state.hubs.length > 0) {
-      state.uc1.selectedHubId = state.hubs[0].hub_id;
-      sel.value = String(state.uc1.selectedHubId);
+  function renderLocationHubCards() {
+    const wrap = $('location-hub-cards');
+    if (!wrap) return;
+    const activeHubs = state.hubs.filter((h) => !h.is_archived);
+    if (activeHubs.length === 0) {
+      wrap.innerHTML = `<div class="text-xs text-[#78716C] py-4 text-center">No kitchens available.</div>`;
+      return;
     }
-    updateUC1LiveDistance();
-    renderUC1MapLayers();
+
+    wrap.innerHTML = activeHubs.map((hub) => {
+      const isSelected = Number(state.uc1.selectedHubId) === hub.hub_id;
+      const dist = haversineKm(hub.latitude, hub.longitude, state.uc1.deliveryLat, state.uc1.deliveryLng);
+      const outOfRange = dist > hub.max_radius_km;
+      const pct = Math.min(100, Math.max(0, Number(hub.utilization_pct || 0)));
+      const isQuiet = Boolean(hub.is_quiet_kitchen && hub.operating_status === 'Active');
+      const isBusy = hub.operating_status === 'Busy';
+      const isInactive = hub.operating_status === 'Inactive';
+
+      let badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700">Open</span>`;
+      let barColor = '#2563EB';
+      if (isQuiet) {
+        badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#CCFBF1] text-[#0F766E]">⚡ Quiet -5%</span>`;
+        barColor = '#10B981';
+      } else if (isBusy) {
+        badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-[#E11D48]">Busy</span>`;
+        barColor = '#E11D48';
+      } else if (isInactive) {
+        badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Closed</span>`;
+        barColor = '#D97706';
+      }
+
+      return `
+        <button type="button" data-loc-hub="${hub.hub_id}" class="loc-hub-card ${isSelected ? 'selected' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-display font-bold text-xs text-[#1C1917] truncate">${escapeHtml(hub.hub_name)}</div>
+              <div class="text-[11px] text-[#78716C] truncate">${escapeHtml(hub.district)}</div>
+            </div>
+            ${badgeHtml}
+          </div>
+          <div class="mt-2 flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-mono tabular-nums ${outOfRange ? 'text-[#E11D48] font-bold' : 'text-[#57534E]'}">
+              ${dist.toFixed(2)} km ${outOfRange ? '· Out of range' : ''}
+            </span>
+            <span class="font-mono tabular-nums text-[#78716C]">${hub.active_orders_count}/${hub.max_concurrent_orders} orders</span>
+          </div>
+          <div class="mt-1.5 w-full h-1.5 rounded-full bg-stone-200 overflow-hidden">
+            <div class="h-full rounded-full transition-all" style="width:${pct}%;background:${barColor};"></div>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    wrap.querySelectorAll('[data-loc-hub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectUC1Hub(Number(btn.dataset.locHub));
+      });
+    });
   }
 
   async function selectUC1Hub(hubId) {
     state.uc1.selectedHubId = Number(hubId);
-    $('uc1-hub-select').value = String(state.uc1.selectedHubId);
     invalidateUC1Quote();
     updateUC1LiveDistance();
+    renderLocationHubCards();
     renderUC1MapLayers();
+    updateStorefrontChrome();
     await loadUC1Menu(state.uc1.selectedHubId);
   }
 
@@ -851,25 +1262,26 @@
     try {
       const menu = await apiFetch(`/api/catalog/hubs/${hubId}/menu`);
       state.uc1.menu = Array.isArray(menu) ? menu : [];
-      // Prune unavailable items from cart if user switched hubs
       let removedCount = 0;
       Object.keys(state.uc1.cart).forEach((idStr) => {
         const item = state.uc1.menu.find((m) => m.menu_item_id === Number(idStr));
         if (!item || !item.is_available) {
           delete state.uc1.cart[idStr];
+          state.uc1.expandedNoteIds.delete(Number(idStr));
           removedCount += 1;
         } else {
           state.uc1.cart[idStr].item = item;
         }
       });
       if (removedCount > 0) {
-        showToast(`${removedCount} unavailable item(s) removed after switching hub.`, 'warning');
+        showToast(`${removedCount} unavailable dish(es) removed after switching kitchen.`, 'warning');
       }
       renderUC1BrandFilters();
       renderUC1Menu();
       renderUC1Cart();
+      updateStorefrontChrome();
     } catch (err) {
-      showToast(`Could not load hub menu: ${err.message}`, 'error');
+      showToast(`Could not load kitchen menu: ${err.message}`, 'error');
     }
   }
 
@@ -910,12 +1322,47 @@
   function renderUC1Menu() {
     const grid = $('uc1-menu-grid');
     if (!grid) return;
-    const items = state.uc1.menu.filter(
-      (m) => state.uc1.selectedBrandId === 'ALL' || String(m.brand_id) === String(state.uc1.selectedBrandId)
-    );
+
+    const queryNorm = normalizeSearch(state.uc1.searchQuery.trim());
+    const items = state.uc1.menu.filter((m) => {
+      const brandMatch = state.uc1.selectedBrandId === 'ALL' || String(m.brand_id) === String(state.uc1.selectedBrandId);
+      if (!brandMatch) return false;
+      if (!queryNorm) return true;
+      const haystack = normalizeSearch([
+        m.item_name_en,
+        m.item_name_vi,
+        m.description_en,
+        m.description_vi,
+        m.brand_name_en,
+        m.brand_name_vi,
+        m.cuisine_tag,
+      ].join(' '));
+      return haystack.includes(queryNorm);
+    });
+
+    if ($('menu-results-count')) {
+      $('menu-results-count').textContent = state.lang === 'vi'
+        ? `${items.length} món`
+        : `${items.length} ${items.length === 1 ? 'dish' : 'dishes'}`;
+    }
 
     if (items.length === 0) {
-      grid.innerHTML = `<div class="col-span-2 py-8 text-center text-sm text-[#78716C]">No menu items found.</div>`;
+      grid.innerHTML = `
+        <div class="col-span-full py-12 px-4 text-center rounded-2xl bg-white border border-[#E2ECE7]">
+          <p class="text-sm font-semibold text-[#1C1917]">No dishes match your search.</p>
+          <button type="button" id="btn-reset-menu-filter" class="mt-3 btn-outline text-xs py-1.5 px-3">Show all dishes</button>
+        </div>
+      `;
+      if ($('btn-reset-menu-filter')) {
+        $('btn-reset-menu-filter').addEventListener('click', () => {
+          state.uc1.selectedBrandId = 'ALL';
+          state.uc1.searchQuery = '';
+          if ($('menu-search-input')) $('menu-search-input').value = '';
+          if ($('btn-clear-search')) $('btn-clear-search').classList.add('hidden');
+          renderUC1BrandFilters();
+          renderUC1Menu();
+        });
+      }
       return;
     }
 
@@ -930,60 +1377,61 @@
       const brandMeta = getBrandVisualMeta(m);
 
       return `
-        <div class="menu-card ${oos ? 'menu-card-oos' : ''} ${qty > 0 ? 'in-cart' : ''}">
-          <div class="brand-accent-bar" style="background:${oos ? '#CBD5E1' : brandMeta.color};"></div>
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border"
-                    style="background:${brandMeta.softBg};color:${brandMeta.color};border-color:${brandMeta.border};">
+        <article class="menu-card ${oos ? 'menu-card-oos' : ''} ${qty > 0 ? 'in-cart' : ''}">
+          <!-- Dish Photography (aspect-[4/3] with graceful brand culinary fallback) -->
+          <div class="menu-card-photo-wrap" style="background:${brandMeta.gradient};">
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-white/90 select-none pointer-events-none">
+              <span class="text-4xl drop-shadow">${brandMeta.icon}</span>
+              <span class="text-[10px] font-bold uppercase tracking-widest mt-1.5 opacity-80">${escapeHtml(brand)}</span>
+            </div>
+            <img src="/static/assets/food/item_${m.menu_item_id}.webp"
+                 loading="lazy"
+                 alt="${escapeHtml(name)}"
+                 class="menu-card-photo relative z-10 w-full aspect-[4/3] object-cover"
+                 onerror="this.style.opacity='0'" />
+            <div class="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5">
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm shadow-sm border"
+                    style="color:${brandMeta.color};border-color:${brandMeta.border};">
                 <span>${brandMeta.icon}</span>
                 <span>${escapeHtml(brand)}</span>
               </span>
-              ${oos
-                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-[#E11D48]">${escapeHtml(t('out_of_stock'))}</span>`
-                : `<span class="text-[10px] text-[#78716C] font-mono tabular-nums">#${m.menu_item_id}</span>`}
             </div>
-            <h3 class="font-display font-bold text-[15px] text-[#1C1917] mt-2 leading-snug">${escapeHtml(name)}</h3>
-            <p class="text-[11px] font-medium text-[#78716C] mt-0.5 truncate">${escapeHtml(altName)}</p>
-            <p class="text-xs text-[#78716C] mt-1 line-clamp-2 leading-relaxed">${escapeHtml(desc)}</p>
+            ${oos ? `
+              <div class="absolute inset-0 z-20 bg-stone-900/45 flex items-center justify-center">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-white text-[#E11D48] shadow-md">${escapeHtml(t('out_of_stock'))}</span>
+              </div>
+            ` : ''}
           </div>
 
-          <div class="space-y-2 pt-2.5 border-t border-[#ECE7DF]">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono font-bold tabular-nums text-sm text-[#E54826]">${formatVND(m.unit_price)}</span>
+          <!-- Dish Content -->
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-[15px] text-[#1C1917] leading-snug">${escapeHtml(name)}</h3>
+              <p class="text-[11px] font-medium text-[#78716C] mt-0.5 truncate">${escapeHtml(altName)}</p>
+              <p class="text-xs text-[#78716C] mt-1.5 line-clamp-2 leading-relaxed">${escapeHtml(desc)}</p>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E2ECE7]">
+              <span class="font-mono font-bold tabular-nums text-[15px] text-[#1C1917]">${formatVND(m.unit_price)}</span>
               ${oos
-                ? `<button type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 text-stone-500 cursor-not-allowed" title="Unavailable at selected Hub">${escapeHtml(t('out_of_stock'))}</button>`
+                ? `<button type="button" disabled class="px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-200 text-stone-500 cursor-not-allowed">${escapeHtml(t('out_of_stock'))}</button>`
                 : qty === 0
-                  ? `<button type="button" data-add="${m.menu_item_id}" class="btn-primary text-xs py-1.5 px-3.5">+ ${escapeHtml(t('add_to_cart'))}</button>`
-                  : `<div class="inline-flex items-center gap-1.5 bg-[#FAF7F2] rounded-lg p-0.5 border border-[#ECE7DF]">
-                      <button type="button" data-dec="${m.menu_item_id}" class="w-7 h-7 rounded-md bg-white hover:bg-stone-100 border border-[#ECE7DF] font-bold text-[#1C1917] cursor-pointer">−</button>
+                  ? `<button type="button" data-add="${m.menu_item_id}" class="btn-primary text-xs py-1.5 px-4 rounded-full">+ ${escapeHtml(t('add_to_cart'))}</button>`
+                  : `<div class="inline-flex items-center gap-1 bg-[#F7FAF8] rounded-full p-0.5 border border-[#E2ECE7]">
+                      <button type="button" data-dec="${m.menu_item_id}" class="w-7 h-7 rounded-full bg-white hover:bg-stone-100 border border-[#E2ECE7] font-bold text-[#1C1917] cursor-pointer">−</button>
                       <span class="w-6 text-center font-mono tabular-nums text-xs font-bold text-[#1C1917]">${qty}</span>
-                      <button type="button" data-inc="${m.menu_item_id}" class="w-7 h-7 rounded-md bg-[#E54826] hover:bg-[#C93818] font-bold text-white cursor-pointer">+</button>
+                      <button type="button" data-inc="${m.menu_item_id}" class="w-7 h-7 rounded-full bg-[#00B14F] hover:bg-[#009944] font-bold text-white cursor-pointer">+</button>
                     </div>`
               }
             </div>
-            ${qty > 0 && !oos ? `
-              <input type="text" data-note="${m.menu_item_id}" value="${escapeHtml(cartEntry.notes || '')}"
-                     placeholder="${escapeHtml(t('item_note_placeholder'))}"
-                     class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#ECE7DF] bg-[#FAF7F2] focus:bg-white focus:border-[#0F766E] outline-none" />
-            ` : ''}
           </div>
-        </div>
+        </article>
       `;
     }).join('');
 
     grid.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => updateCartQty(Number(b.dataset.add), 1)));
     grid.querySelectorAll('[data-inc]').forEach((b) => b.addEventListener('click', () => updateCartQty(Number(b.dataset.inc), 1)));
     grid.querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', () => updateCartQty(Number(b.dataset.dec), -1)));
-    grid.querySelectorAll('[data-note]').forEach((inp) => {
-      inp.addEventListener('input', () => {
-        const id = Number(inp.dataset.note);
-        if (state.uc1.cart[id]) {
-          state.uc1.cart[id].notes = inp.value;
-          invalidateUC1Quote();
-        }
-      });
-    });
   }
 
   function updateCartQty(menuItemId, delta) {
@@ -993,6 +1441,7 @@
     const nextQty = (current ? current.quantity : 0) + delta;
     if (nextQty <= 0) {
       delete state.uc1.cart[menuItemId];
+      state.uc1.expandedNoteIds.delete(menuItemId);
     } else {
       state.uc1.cart[menuItemId] = {
         item,
@@ -1003,51 +1452,112 @@
     invalidateUC1Quote();
     renderUC1Menu();
     renderUC1Cart();
+    updateStorefrontChrome();
   }
 
   function renderUC1Cart() {
     const wrap = $('uc1-cart-items');
     if (!wrap) return;
     const entries = Object.values(state.uc1.cart);
-    if (entries.length === 0) {
-      wrap.innerHTML = `<div class="p-4 rounded-xl bg-[#FAF7F2] border border-dashed border-[#ECE7DF] text-xs text-[#78716C] text-center">${escapeHtml(t('cart_empty'))}</div>`;
+    const hasItems = entries.length > 0;
+
+    if ($('btn-clear-cart')) $('btn-clear-cart').classList.toggle('hidden', !hasItems);
+    if ($('bag-prequote-summary')) $('bag-prequote-summary').classList.toggle('hidden', !hasItems);
+    if ($('btn-request-quote')) $('btn-request-quote').disabled = !hasItems;
+
+    if (!hasItems) {
+      wrap.innerHTML = `<div class="p-4 rounded-xl bg-[#F7FAF8] border border-dashed border-[#E2ECE7] text-xs text-[#78716C] text-center leading-relaxed">${escapeHtml(t('cart_empty'))}</div>`;
       return;
     }
 
-    wrap.innerHTML = entries.map(({ item, quantity, notes }) => {
-      const name = state.lang === 'vi' ? item.item_name_vi : item.item_name_en;
-      const lineTotal = Number(item.unit_price) * quantity;
-      return `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF7F2] border border-[#ECE7DF] text-xs">
-          <div class="min-w-0 flex-1">
-            <div class="font-semibold text-[#1C1917] truncate"><span class="font-mono tabular-nums">${quantity}×</span> ${escapeHtml(name)}</div>
-            ${notes ? `<div class="text-[11px] text-[#78716C] italic truncate">Note: ${escapeHtml(notes)}</div>` : ''}
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="font-mono font-bold tabular-nums text-[#1C1917]">${formatVND(lineTotal)}</span>
-            <button type="button" data-remove="${item.menu_item_id}" class="text-[#78716C] hover:text-[#E11D48] font-bold" title="Remove">✕</button>
-          </div>
-        </div>
-      `;
-    }).join('');
+    const subtotal = entries.reduce((sum, e) => sum + Number(e.item.unit_price) * e.quantity, 0);
+    if ($('bag-prequote-subtotal')) $('bag-prequote-subtotal').textContent = formatVND(subtotal);
 
-    wrap.querySelectorAll('[data-remove]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        delete state.uc1.cart[Number(btn.dataset.remove)];
-        invalidateUC1Quote();
-        renderUC1Menu();
+    // Group entries neatly by virtual brand
+    const groups = new Map();
+    entries.forEach((entry) => {
+      const bid = entry.item.brand_id;
+      if (!groups.has(bid)) {
+        groups.set(bid, {
+          brandName: state.lang === 'vi' ? entry.item.brand_name_vi : entry.item.brand_name_en,
+          meta: getBrandVisualMeta(entry.item),
+          items: [],
+        });
+      }
+      groups.get(bid).items.push(entry);
+    });
+
+    wrap.innerHTML = Array.from(groups.values()).map((g) => `
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-1.5 px-1 text-[10.5px] font-bold uppercase tracking-wider" style="color:${g.meta.color};">
+          <span>${g.meta.icon}</span>
+          <span>${escapeHtml(g.brandName)}</span>
+        </div>
+        ${g.items.map(({ item, quantity, notes }) => {
+          const name = state.lang === 'vi' ? item.item_name_vi : item.item_name_en;
+          const lineTotal = Number(item.unit_price) * quantity;
+          const noteOpen = state.uc1.expandedNoteIds.has(item.menu_item_id) || Boolean(notes);
+          return `
+            <div class="p-2.5 rounded-xl bg-[#F7FAF8] border border-[#E2ECE7] text-xs space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-[#1C1917] truncate">${escapeHtml(name)}</div>
+                  <div class="flex items-center gap-2 mt-1">
+                    <div class="inline-flex items-center gap-1 bg-white rounded-full p-0.5 border border-[#E2ECE7]">
+                      <button type="button" data-cart-dec="${item.menu_item_id}" class="w-5 h-5 rounded-full hover:bg-stone-100 font-bold text-[#1C1917] cursor-pointer">−</button>
+                      <span class="w-5 text-center font-mono tabular-nums text-[11px] font-bold text-[#1C1917]">${quantity}</span>
+                      <button type="button" data-cart-inc="${item.menu_item_id}" class="w-5 h-5 rounded-full bg-[#00B14F] hover:bg-[#009944] text-white font-bold cursor-pointer">+</button>
+                    </div>
+                    <button type="button" data-toggle-note="${item.menu_item_id}" class="text-[11px] font-medium text-[#009944] hover:underline cursor-pointer">
+                      ${notes ? escapeHtml(t('item_edit_note')) : escapeHtml(t('item_add_note'))}
+                    </button>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="font-mono font-bold tabular-nums text-[#1C1917]">${formatVND(lineTotal)}</div>
+                </div>
+              </div>
+              ${noteOpen ? `
+                <input type="text" data-note="${item.menu_item_id}" value="${escapeHtml(notes || '')}"
+                       placeholder="${escapeHtml(t('item_note_placeholder'))}"
+                       class="w-full px-2.5 py-1.5 text-[11px] rounded-lg border border-[#E2ECE7] bg-white focus:border-[#00B14F] outline-none" />
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `).join('');
+
+    wrap.querySelectorAll('[data-cart-inc]').forEach((b) => b.addEventListener('click', () => updateCartQty(Number(b.dataset.cartInc), 1)));
+    wrap.querySelectorAll('[data-cart-dec]').forEach((b) => b.addEventListener('click', () => updateCartQty(Number(b.dataset.cartDec), -1)));
+    wrap.querySelectorAll('[data-toggle-note]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const id = Number(b.dataset.toggleNote);
+        if (state.uc1.expandedNoteIds.has(id)) {
+          if (!state.uc1.cart[id]?.notes) state.uc1.expandedNoteIds.delete(id);
+        } else {
+          state.uc1.expandedNoteIds.add(id);
+        }
         renderUC1Cart();
+      });
+    });
+    wrap.querySelectorAll('[data-note]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const id = Number(inp.dataset.note);
+        if (state.uc1.cart[id]) {
+          state.uc1.cart[id].notes = inp.value;
+          invalidateUC1Quote();
+        }
       });
     });
   }
 
   function invalidateUC1Quote() {
     state.uc1.activeQuote = null;
-    state.uc1.hasReceipt = false;
-    $('uc1-quote-result').classList.add('hidden');
-    $('uc1-quote-error').classList.add('hidden');
+    if ($('uc1-quote-result')) $('uc1-quote-result').classList.add('hidden');
+    if ($('uc1-quote-error')) $('uc1-quote-error').classList.add('hidden');
     if ($('uc1-voucher-error')) $('uc1-voucher-error').classList.add('hidden');
-    updateUC1Stepper();
+    if ($('btn-submit-order')) $('btn-submit-order').disabled = true;
   }
 
   function setCustomerType(type) {
@@ -1063,16 +1573,18 @@
   function updateAllowedChannelsUI() {
     const isLocal = state.uc1.customerType === 'LOCAL';
     const allowedAll = isLocal ? ['CASH', 'VNPAY', 'MOMO'] : ['CASH', 'VISA', 'MASTERCARD'];
-    $('uc1-allowed-channels-badges').innerHTML = allowedAll
-      .map((ch) => `<span class="px-2 py-0.5 rounded bg-[#FAF7F2] border border-[#ECE7DF] font-mono text-[11px] font-semibold text-[#1C1917]">${ch}</span>`)
-      .join('');
+    if ($('uc1-allowed-channels-badges')) {
+      $('uc1-allowed-channels-badges').innerHTML = allowedAll
+        .map((ch) => `<span class="px-1.5 py-0.5 rounded bg-[#F7FAF8] border border-[#E2ECE7] font-mono text-[10px] font-semibold text-[#57534E]">${ch}</span>`)
+        .join('');
+    }
 
     const channelSel = $('uc1-pay-channel');
-    const gwWrap = $('uc1-gateway-sim-wrap');
-    const isCod = state.uc1.paymentMethod === 'COD';
-    const channels = isCod ? ['CASH'] : (isLocal ? ['VNPAY', 'MOMO'] : ['VISA', 'MASTERCARD']);
-    channelSel.innerHTML = channels.map((c) => `<option value="${c}">${c}</option>`).join('');
-    gwWrap.classList.toggle('hidden', isCod);
+    if (channelSel) {
+      const isCod = state.uc1.paymentMethod === 'COD';
+      const channels = isCod ? ['CASH'] : (isLocal ? ['VNPAY', 'MOMO'] : ['VISA', 'MASTERCARD']);
+      channelSel.innerHTML = channels.map((c) => `<option value="${c}">${c}</option>`).join('');
+    }
   }
 
   function setPaymentMethod(method) {
@@ -1085,14 +1597,14 @@
   async function requestUC1Quotation() {
     const entries = Object.values(state.uc1.cart);
     if (entries.length === 0) {
-      showToast('Please add at least one menu item before requesting a quotation.', 'warning');
+      showToast('Please add at least one dish to your bag first.', 'warning');
       return;
     }
 
     const isLocal = state.uc1.customerType === 'LOCAL';
     const customerName = (isLocal ? $('uc1-local-name').value : $('uc1-tourist-name').value).trim();
     if (!customerName) {
-      showToast('Customer name is required.', 'warning');
+      showToast('Please enter a recipient name.', 'warning');
       return;
     }
     const deliveryAddress = $('uc1-address').value.trim();
@@ -1128,13 +1640,11 @@
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      state.uc1.hasReceipt = false;
-      $('uc1-receipt-card').classList.add('hidden');
       renderUC1Quote(quote);
     } catch (err) {
-      showToast(`Quotation failed: ${err.message}`, 'error');
+      showToast(`Could not calculate order total: ${err.message}`, 'error');
     } finally {
-      btn.disabled = false;
+      btn.disabled = Object.values(state.uc1.cart).length === 0;
     }
   }
 
@@ -1149,13 +1659,17 @@
       state.uc1.activeQuote = null;
       okBox.classList.add('hidden');
       errBox.classList.remove('hidden');
-      updateUC1Stepper();
+      if ($('btn-submit-order')) $('btn-submit-order').disabled = true;
 
-      $('uc1-quote-err-code').textContent = quote.error_code || 'INELIGIBLE';
-      $('uc1-quote-err-reason').textContent = quote.error_reason || 'Selected hub cannot fulfil this order.';
-      $('uc1-quote-err-ms').textContent = quote.response_time_ms != null
-        ? `NFR-01: ${Number(quote.response_time_ms).toFixed(1)} ms`
-        : '';
+      const titleMap = {
+        OUT_OF_RADIUS: 'Outside Delivery Radius',
+        HUB_OVERLOADED: 'Kitchen Currently Busy',
+        HUB_INACTIVE: 'Kitchen Closed',
+        HUB_ARCHIVED: 'Kitchen Unavailable',
+        ITEM_UNAVAILABLE_AT_HUB: 'Dish Sold Out at This Kitchen',
+      };
+      $('uc1-quote-err-title').textContent = titleMap[quote.error_code] || 'Kitchen Unavailable';
+      $('uc1-quote-err-reason').textContent = quote.error_reason || 'Selected kitchen cannot fulfil this order.';
 
       const altWrap = $('uc1-alt-hubs-wrap');
       const altList = $('uc1-alt-hubs-list');
@@ -1164,16 +1678,16 @@
         altWrap.classList.remove('hidden');
         altList.innerHTML = alts.map((h) => `
           <button type="button" data-switch-hub="${h.hub_id}"
-                  class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-[#CCFBF1]/40 border border-[#ECE7DF] hover:border-[#0F766E] flex items-center justify-between gap-2 transition cursor-pointer">
-            <div>
-              <div class="text-xs font-bold text-[#1C1917]">#${h.hub_id} ${escapeHtml(h.hub_name)}</div>
+                  class="w-full text-left p-2.5 rounded-xl bg-white hover:bg-[#E6F9EE]/60 border border-[#E2ECE7] hover:border-[#00B14F] flex items-center justify-between gap-2 transition cursor-pointer">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#1C1917] truncate">${escapeHtml(h.hub_name)}</div>
               <div class="text-[11px] text-[#78716C] tabular-nums">
-                ${escapeHtml(h.district)} • ${h.distance_km != null ? `${Number(h.distance_km).toFixed(2)} km` : ''} • Load ${h.active_orders_count}/${h.max_concurrent_orders}
+                ${escapeHtml(h.district)} • ${h.distance_km != null ? `${Number(h.distance_km).toFixed(2)} km` : ''}
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${h.is_quiet_kitchen ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#CCFBF1] text-[#0F766E]">Quiet -5%</span>' : ''}
-              <span class="text-xs font-bold text-[#E54826]">Switch →</span>
+              ${h.is_quiet_kitchen ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F9EE] text-[#009944] border border-[#A7F3D0]">-5%</span>' : ''}
+              <span class="text-xs font-bold text-[#00B14F]">Switch →</span>
             </div>
           </button>
         `).join('');
@@ -1182,14 +1696,14 @@
           b.addEventListener('click', async () => {
             const targetHubId = Number(b.dataset.switchHub);
             await selectUC1Hub(targetHubId);
-            showToast(`Switched to Hub #${targetHubId}. Click "1. Request Quotation" again.`, 'info');
+            if (Object.values(state.uc1.cart).length > 0) {
+              await requestUC1Quotation();
+            }
           });
         });
       } else {
         altWrap.classList.add('hidden');
       }
-
-      showToast(`Quotation rejected (${quote.error_code || 'INELIGIBLE'})`, 'warning');
       return;
     }
 
@@ -1197,12 +1711,9 @@
     state.uc1.activeQuote = quote;
     errBox.classList.add('hidden');
     okBox.classList.remove('hidden');
+    if ($('btn-submit-order')) $('btn-submit-order').disabled = false;
 
-    $('uc1-q-order-id').textContent = `#${quote.order_id}`;
-    $('uc1-q-hub-meta').textContent = `${quote.hub_name} • ${Number(quote.distance_km).toFixed(2)} km / ${quote.max_radius_km} km`;
-    const ms = quote.response_time_ms != null ? Number(quote.response_time_ms).toFixed(1) : '—';
-    $('uc1-q-latency').textContent = `NFR-01: ${ms} ms`;
-
+    $('uc1-q-hub-meta').textContent = `${shortHubLabel(quote.hub_name)} · ${Number(quote.distance_km).toFixed(2)} km`;
     $('uc1-q-subtotal').textContent = formatVND(quote.subtotal_amount);
     $('uc1-q-dist').textContent = `(${Number(quote.distance_km).toFixed(2)} km)`;
     $('uc1-q-fee').textContent = formatVND(quote.delivery_fee);
@@ -1218,16 +1729,15 @@
 
     $('uc1-q-total').textContent = formatVND(quote.final_total);
     updateAllowedChannelsUI();
-    updateUC1Stepper();
 
     if (!silent) {
-      showToast(`Quotation #${quote.order_id} ready (${ms} ms)`, 'success');
+      showToast('Total updated — ready to place order.', 'success', 2600);
     }
   }
 
   async function applyUC1Voucher() {
     if (!state.uc1.activeQuote || !state.uc1.activeQuote.order_id) {
-      showToast('Please request a quotation first (Step 1).', 'warning');
+      showToast('Click "Review Total & Checkout" first to apply a promo code.', 'warning');
       return;
     }
     const vErrBox = $('uc1-voucher-error');
@@ -1235,7 +1745,10 @@
 
     const code = $('uc1-voucher-input').value.trim().toUpperCase();
     if (!code) {
-      showToast('Enter a voucher code (e.g., SAIGON10).', 'warning');
+      if (vErrBox) {
+        vErrBox.textContent = 'Please enter a promo code.';
+        vErrBox.classList.remove('hidden');
+      }
       return;
     }
 
@@ -1245,35 +1758,35 @@
         body: JSON.stringify({ voucher_code: code }),
       });
       if (!updatedQuote.eligible) {
-        const msg = `${updatedQuote.error_code || 'VOUCHER_INVALID'}: ${updatedQuote.error_reason || 'Voucher cannot be applied.'}`;
+        // Inline rose error WITHOUT clearing active quote or showing a false toast
+        const msg = updatedQuote.error_reason || `Promo code '${code}' is invalid or cannot be applied.`;
         if (vErrBox) {
           vErrBox.textContent = msg;
           vErrBox.classList.remove('hidden');
         }
-        showToast(msg, 'warning');
         return;
       }
       renderUC1Quote(updatedQuote, { silent: true });
-      showToast(`Voucher ${code} applied successfully!`, 'success');
+      showToast(`Promo code ${code} applied!`, 'success');
     } catch (err) {
+      // Inline rose error WITHOUT clearing active quote or showing a false toast
       if (vErrBox) {
         vErrBox.textContent = err.message;
         vErrBox.classList.remove('hidden');
       }
-      showToast(`Voucher rejected: ${err.message}`, 'error');
     }
   }
 
   async function submitUC1Order() {
     if (!state.uc1.activeQuote || !state.uc1.activeQuote.order_id) {
-      showToast('Please request a quotation first (Step 1).', 'warning');
+      showToast('Click "Review Total & Checkout" before placing your order.', 'warning');
       return;
     }
     const orderId = state.uc1.activeQuote.order_id;
     const payload = {
       payment_method: state.uc1.paymentMethod,
       payment_channel: $('uc1-pay-channel').value,
-      simulate_gateway_result: state.uc1.paymentMethod === 'ONLINE' ? $('uc1-gateway-sim').value : 'APPROVED',
+      simulate_gateway_result: state.uc1.paymentMethod === 'ONLINE' ? getGatewaySimResult() : 'APPROVED',
     };
 
     const btn = $('btn-submit-order');
@@ -1284,68 +1797,179 @@
         body: JSON.stringify(payload),
       });
       state.uc4.currentReport = null;
+
+      // Clear active draft bag cleanly after submission so order cannot be double-submitted
+      state.uc1.cart = {};
+      state.uc1.expandedNoteIds.clear();
+      invalidateUC1Quote();
+      if ($('uc1-voucher-input')) $('uc1-voucher-input').value = '';
+      renderUC1Menu();
+      renderUC1Cart();
+      updateStorefrontChrome();
+
       renderUC1Receipt(conf);
       await loadUC1PendingPayments();
+
       if (conf.order_status === 'PendingPayment') {
-        showToast(`Order #${conf.order_id}: Online payment declined → PendingPayment retry window active.`, 'warning');
+        showToast('Online payment declined — you can retry within 10 minutes.', 'warning');
       } else {
-        showToast(`Order #${conf.order_id} submitted (${conf.order_status})!`, 'success');
+        showToast('Order placed! Sent to kitchen.', 'success');
       }
     } catch (err) {
-      showToast(`Submit order failed: ${err.message}`, 'error');
-    } finally {
-      btn.disabled = false;
+      showToast(`Could not place order: ${err.message}`, 'error');
+      btn.disabled = !state.uc1.activeQuote;
     }
   }
 
-  function renderUC1Receipt(conf) {
-    state.uc1.hasReceipt = true;
-    updateUC1Stepper();
+  function renderReceiptTimeline(status) {
+    const tl = $('receipt-timeline');
+    if (!tl) return;
+    let activeStep = 2;
+    let isWarn = false;
+    let isCancelled = false;
 
+    if (status === 'PendingPayment') {
+      activeStep = 1;
+      isWarn = true;
+    } else if (status === 'Cancelled') {
+      activeStep = 1;
+      isCancelled = true;
+    } else if (status === 'PendingKitchen') {
+      activeStep = 2;
+    } else if (status === 'Preparing' || status === 'ReadyForPickup' || status === 'Dispatched') {
+      activeStep = 3;
+    } else if (status === 'Delivered') {
+      activeStep = 4;
+    }
+
+    const steps = [
+      { n: 1, label: 'Placed' },
+      { n: 2, label: status === 'PendingPayment' ? 'Payment Pending' : (isCancelled ? 'Cancelled' : 'Paid / COD') },
+      { n: 3, label: 'Kitchen' },
+      { n: 4, label: 'Delivered' },
+    ];
+
+    tl.innerHTML = steps.map((s) => {
+      let circleCls = 'bg-stone-200 text-stone-500';
+      let textCls = 'text-[#78716C]';
+      if (isCancelled && s.n === 2) {
+        circleCls = 'bg-slate-600 text-white';
+        textCls = 'text-slate-700 font-semibold';
+      } else if (isWarn && s.n === 2) {
+        circleCls = 'bg-amber-500 text-white animate-pulse';
+        textCls = 'text-amber-800 font-bold';
+      } else if (s.n <= activeStep) {
+        circleCls = 'bg-[#00B14F] text-white';
+        textCls = 'text-[#009944] font-semibold';
+      }
+      return `
+        <div class="flex flex-col items-center gap-1">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center font-mono text-[11px] font-bold ${circleCls}">${s.n}</span>
+          <span class="leading-tight ${textCls}">${escapeHtml(s.label)}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderUC1Receipt(conf) {
+    state.uc1.latestReceipt = conf;
+    const modal = $('receipt-modal');
     const card = $('uc1-receipt-card');
     const hdr = $('uc1-receipt-header');
-    card.classList.remove('hidden');
+    modal.classList.remove('hidden');
 
     const isPendingPay = conf.order_status === 'PendingPayment';
     const isCancelled = conf.order_status === 'Cancelled';
     if (isPendingPay) {
-      hdr.className = 'px-5 py-3.5 bg-amber-600 text-white flex items-center justify-between';
-      card.className = 'card border-2 border-amber-400 overflow-hidden shadow-md';
+      hdr.className = 'px-5 py-4 bg-amber-600 text-white flex items-center justify-between';
+      card.className = 'bg-white rounded-2xl shadow-2xl border-2 border-amber-400 max-w-lg w-full overflow-hidden animate-modal';
+      $('uc1-receipt-icon').textContent = '!';
       $('uc1-receipt-title').textContent = 'Payment Declined — Retry Available';
     } else if (isCancelled) {
-      hdr.className = 'px-5 py-3.5 bg-slate-700 text-white flex items-center justify-between';
-      card.className = 'card border-2 border-slate-400 overflow-hidden shadow-md';
+      hdr.className = 'px-5 py-4 bg-slate-700 text-white flex items-center justify-between';
+      card.className = 'bg-white rounded-2xl shadow-2xl border-2 border-slate-400 max-w-lg w-full overflow-hidden animate-modal';
+      $('uc1-receipt-icon').textContent = '✕';
       $('uc1-receipt-title').textContent = 'Order Cancelled (Payment Timeout)';
     } else {
-      hdr.className = 'px-5 py-3.5 bg-[#0F766E] text-white flex items-center justify-between';
-      card.className = 'card border-2 border-[#0F766E] overflow-hidden shadow-md';
-      $('uc1-receipt-title').textContent = 'Order Confirmed & Routed to Kitchen';
+      hdr.className = 'px-5 py-4 bg-[#009944] text-white flex items-center justify-between';
+      card.className = 'bg-white rounded-2xl shadow-2xl border-2 border-[#00B14F] max-w-lg w-full overflow-hidden animate-modal';
+      $('uc1-receipt-icon').textContent = '✓';
+      $('uc1-receipt-title').textContent = 'Order Confirmed & Sent to Kitchen';
     }
 
-    $('uc1-receipt-subtitle').textContent = conf.hub_name || `Hub #${conf.hub_id}`;
+    renderReceiptTimeline(conf.order_status);
+
+    $('uc1-receipt-subtitle').textContent = conf.hub_name || `Kitchen #${conf.hub_id}`;
     $('uc1-receipt-status-badge').textContent = conf.order_status;
-    $('uc1-rec-order-id').textContent = `#${conf.order_id}`;
+    $('uc1-rec-order-id').textContent = formatMaskedOrderId(conf.order_id);
     $('uc1-rec-total').textContent = formatVND(conf.final_total);
     $('uc1-rec-payment').textContent = `${conf.payment_method} • ${conf.payment_channel} (${conf.payment_status})`;
     $('uc1-rec-locked').textContent = conf.is_address_locked ? '🔒 Address Locked' : 'Unlocked';
     $('uc1-rec-message').textContent = conf.message || '';
 
     const extras = [];
-    if (conf.gateway_ref) extras.push(`Gateway Ref: ${conf.gateway_ref}`);
+    if (conf.gateway_ref) extras.push(`Ref: ${formatMaskedGatewayRef(conf.gateway_ref)}`);
     if (conf.collect_cash_on_delivery) extras.push('Driver collects cash on delivery');
-    if (conf.retry_deadline) extras.push(`Retry Deadline: ${formatDateTime(conf.retry_deadline)}`);
+    if (conf.retry_deadline && isPendingPay) extras.push(`Expires: ${formatDateTime(conf.retry_deadline)}`);
     $('uc1-rec-extra').textContent = extras.join('  •  ');
 
-    // Store hub for Jump to UC3 button
-    $('btn-jump-uc3').dataset.hubId = String(conf.hub_id);
-    $('btn-jump-uc3').dataset.orderId = String(conf.order_id);
+    // Inline PendingPayment Retry Box inside Receipt Modal
+    const retryBox = $('receipt-retry-box');
+    if (isPendingPay) {
+      retryBox.classList.remove('hidden');
+      const isTourist = ['VISA', 'MASTERCARD'].includes(String(conf.payment_channel || '').toUpperCase());
+      const channels = isTourist ? ['VISA', 'MASTERCARD'] : ['VNPAY', 'MOMO'];
+      $('receipt-retry-channel').innerHTML = channels
+        .map((ch) => `<option value="${ch}" ${ch === conf.payment_channel ? 'selected' : ''}>${ch}</option>`)
+        .join('');
+      const cdEl = $('receipt-retry-countdown');
+      if (conf.retry_deadline) {
+        cdEl.dataset.retryCountdown = conf.retry_deadline;
+        const cd = formatCountdown(conf.retry_deadline);
+        cdEl.textContent = cd ? cd.label : '10:00 LEFT';
+      } else {
+        cdEl.dataset.retryCountdown = '';
+        cdEl.textContent = '10:00 WINDOW';
+      }
+    } else {
+      retryBox.classList.add('hidden');
+    }
+  }
+
+  async function retryPendingOrder(orderId, channel, simulateResult) {
+    try {
+      const conf = await apiFetch(`/api/uc1/orders/${orderId}/retry-payment`, {
+        method: 'POST',
+        body: JSON.stringify({
+          payment_channel: channel || null,
+          simulate_gateway_result: simulateResult,
+        }),
+      });
+      state.uc4.currentReport = null;
+      await loadUC1PendingPayments();
+      renderUC1Receipt(conf);
+      if (conf.order_status === 'PendingKitchen') {
+        $('pending-payment-modal').classList.add('hidden');
+        showToast('Payment approved! Your order is now with the kitchen.', 'success');
+      } else if (conf.order_status === 'Cancelled') {
+        showToast('Order cancelled due to payment expiry/cancellation.', 'info');
+      } else {
+        showToast('Payment declined — retry window remains active.', 'warning');
+      }
+    } catch (err) {
+      showToast(`Retry failed: ${err.message}`, 'error');
+    }
   }
 
   async function loadUC1PendingPayments() {
     try {
       const list = await apiFetch('/api/uc1/orders/pending-payment');
       state.uc1.pendingOrders = Array.isArray(list) ? list : [];
-      $('uc1-pending-count').textContent = String(state.uc1.pendingOrders.length);
+      const count = state.uc1.pendingOrders.length;
+      if ($('uc1-pending-count')) $('uc1-pending-count').textContent = String(count);
+      if ($('btn-toggle-pending-drawer')) {
+        $('btn-toggle-pending-drawer').classList.toggle('hidden', count === 0);
+      }
       renderUC1PendingPayments();
     } catch (err) {
       console.warn('PendingPayment fetch warning:', err.message);
@@ -1356,7 +1980,7 @@
     const container = $('uc1-pending-list');
     if (!container) return;
     if (state.uc1.pendingOrders.length === 0) {
-      container.innerHTML = `<div class="py-5 text-center text-xs text-[#78716C]">No orders currently waiting in PendingPayment.</div>`;
+      container.innerHTML = `<div class="py-6 text-center text-xs text-[#78716C]">No pending online payments remaining.</div>`;
       return;
     }
 
@@ -1366,13 +1990,13 @@
       const channels = isTourist ? ['VISA', 'MASTERCARD'] : ['VNPAY', 'MOMO'];
       const chOptions = channels.map((ch) => `<option value="${ch}" ${ch === o.payment_channel ? 'selected' : ''}>${ch}</option>`).join('');
       return `
-      <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-0.5">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-mono font-bold tabular-nums text-sm text-[#1C1917]">Order #${o.order_id}</span>
+            <span class="font-mono font-bold tabular-nums text-sm text-[#1C1917]">${escapeHtml(formatMaskedOrderId(o.order_id))}</span>
             <span class="status-badge badge-pending">${escapeHtml(o.order_status)}</span>
             ${cd ? `<span data-retry-countdown="${escapeHtml(o.retry_deadline)}" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums ${cd.expired ? 'bg-rose-100 text-[#E11D48]' : 'bg-amber-100 text-amber-900'}">${cd.label}</span>` : ''}
-            <span class="text-xs font-mono font-semibold tabular-nums text-[#E54826]">${formatVND(o.final_total)}</span>
+            <span class="text-xs font-mono font-semibold tabular-nums text-[#00B14F]">${formatVND(o.final_total)}</span>
           </div>
           <div class="text-xs text-[#78716C]">
             ${escapeHtml(o.hub_name)} • ${escapeHtml(o.payment_channel)} •
@@ -1380,43 +2004,33 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select data-retry-channel-for="${o.order_id}" class="field-input w-auto text-xs py-1 px-2 font-mono">${chOptions}</select>
-          <button type="button" data-retry-id="${o.order_id}" data-retry-res="APPROVED" class="btn-teal text-xs py-1.5 px-3">Retry (Approve)</button>
-          <button type="button" data-retry-id="${o.order_id}" data-retry-res="DECLINED" class="btn-amber text-xs py-1.5 px-3">Retry (Decline)</button>
-          <button type="button" data-retry-id="${o.order_id}" data-retry-res="EXPIRED" class="btn-danger text-xs py-1.5 px-3">Simulate 10m Timeout (Cancel)</button>
+          <select data-retry-channel-for="${o.order_id}" class="field-input w-auto text-xs py-1.5 px-2 font-mono">${chOptions}</select>
+          <button type="button" data-retry-pay="${o.order_id}" class="btn-teal text-xs py-1.5 px-3.5">${escapeHtml(t('btn_retry_payment'))}</button>
+          <button type="button" data-retry-cancel="${o.order_id}" class="btn-outline text-xs py-1.5 px-2.5 text-rose-700 border-rose-200 hover:bg-rose-50">${escapeHtml(t('btn_cancel_order'))}</button>
         </div>
       </div>
     `;
     }).join('');
 
-    container.querySelectorAll('[data-retry-id]').forEach((btn) => {
+    container.querySelectorAll('[data-retry-pay]').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        const oid = Number(btn.dataset.retryId);
-        const sim = btn.dataset.retryRes;
+        const oid = Number(btn.dataset.retryPay);
         const chSel = container.querySelector(`[data-retry-channel-for="${oid}"]`);
-        const paymentChannel = chSel ? chSel.value : null;
-        try {
-          const conf = await apiFetch(`/api/uc1/orders/${oid}/retry-payment`, {
-            method: 'POST',
-            body: JSON.stringify({
-              payment_channel: paymentChannel,
-              simulate_gateway_result: sim,
-            }),
-          });
-          state.uc4.currentReport = null;
-          renderUC1Receipt(conf);
-          await loadUC1PendingPayments();
-          const toastType = conf.order_status === 'PendingKitchen' ? 'success' : (conf.order_status === 'Cancelled' ? 'info' : 'warning');
-          showToast(conf.message || `Order #${oid} updated to ${conf.order_status}`, toastType);
-        } catch (err) {
-          showToast(`Retry failed: ${err.message}`, 'error');
-        }
+        await retryPendingOrder(oid, chSel ? chSel.value : null, getGatewaySimResult());
+      });
+    });
+
+    container.querySelectorAll('[data-retry-cancel]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const oid = Number(btn.dataset.retryCancel);
+        const chSel = container.querySelector(`[data-retry-channel-for="${oid}"]`);
+        await retryPendingOrder(oid, chSel ? chSel.value : null, 'EXPIRED');
       });
     });
   }
 
   // ==========================================================================
-  // UC2 — HUB MANAGEMENT FORM (BENTO + SEGMENTED KITCHEN LOAD METER)
+  // PORTAL TAB 1: HUB OPERATIONS (UC2)
   // ==========================================================================
   async function loadUC2Data() {
     try {
@@ -1432,7 +2046,7 @@
       renderUC2Hubs();
       renderUC2AuditLogs();
     } catch (err) {
-      showToast(`Failed to load Hub Management data: ${err.message}`, 'error');
+      showToast(`Failed to load Hub Operations: ${err.message}`, 'error');
     }
   }
 
@@ -1447,7 +2061,7 @@
     grid.innerHTML = state.uc2.hubs.map((h) => {
       const pct = Math.min(100, Math.max(0, Number(h.utilization_pct || 0)));
       let gaugeColor = '#2563EB';
-      let gaugeLabel = 'Active Load';
+      let gaugeLabel = 'Normal Load';
       if (h.is_archived || h.operating_status === 'Archived') {
         gaugeColor = '#64748B';
         gaugeLabel = 'Archived';
@@ -1489,7 +2103,7 @@
             ${h.archive_reason ? `<p class="text-[11px] text-[#475569] bg-slate-100 rounded-lg px-2.5 py-1.5 mt-2"><strong>${h.operating_status === 'Inactive' ? 'Suspend Reason:' : 'Archive Reason:'}</strong> ${escapeHtml(h.archive_reason)}</p>` : ''}
           </div>
 
-          <!-- Segmented Kitchen Load Meter with 30% (Quiet) & 80% (Busy) Tick Markers -->
+          <!-- 20-Segment Kitchen Load Meter -->
           <div class="load-meter-box space-y-1.5">
             <div class="flex items-center justify-between text-xs">
               <span class="font-semibold text-[#0F172A] flex items-center gap-1.5">
@@ -1564,20 +2178,20 @@
 
   function resetUC2Form() {
     state.uc2.editingHubId = null;
-    $('uc2-hub-form').reset();
-    $('uc2-edit-hub-id').value = '';
-    $('uc2-radius').value = '10.0';
-    $('uc2-lat').value = '10.7950';
-    $('uc2-lng').value = '106.7218';
-    $('uc2-max-orders').value = '20';
-    $('uc2-busy-thresh').value = '16';
-    $('uc2-quiet-rate').value = '0.05';
+    if ($('uc2-hub-form')) $('uc2-hub-form').reset();
+    if ($('uc2-edit-hub-id')) $('uc2-edit-hub-id').value = '';
+    if ($('uc2-radius')) $('uc2-radius').value = '10.0';
+    if ($('uc2-lat')) $('uc2-lat').value = '10.7950';
+    if ($('uc2-lng')) $('uc2-lng').value = '106.7218';
+    if ($('uc2-max-orders')) $('uc2-max-orders').value = '20';
+    if ($('uc2-busy-thresh')) $('uc2-busy-thresh').value = '16';
+    if ($('uc2-quiet-rate')) $('uc2-quiet-rate').value = '0.05';
 
-    $('uc2-form-title').textContent = 'Create New Hub';
-    $('uc2-form-subtitle').textContent = 'Register a new HCMC cloud-kitchen hub & capacity.';
-    $('btn-uc2-submit').textContent = 'Create Hub';
-    $('btn-uc2-reset-form').classList.add('hidden');
-    $('btn-uc2-cancel-edit').classList.add('hidden');
+    if ($('uc2-form-title')) $('uc2-form-title').textContent = 'Create Hub';
+    if ($('uc2-form-subtitle')) $('uc2-form-subtitle').textContent = 'Register a new kitchen hub & capacity profile.';
+    if ($('btn-uc2-submit')) $('btn-uc2-submit').textContent = 'Create Hub';
+    if ($('btn-uc2-reset-form')) $('btn-uc2-reset-form').classList.add('hidden');
+    if ($('btn-uc2-cancel-edit')) $('btn-uc2-cancel-edit').classList.add('hidden');
     renderUC2Hubs();
   }
 
@@ -1624,7 +2238,7 @@
     openModal(
       {
         title: `Suspend Hub #${hubId}`,
-        description: `Temporarily suspend "${hub ? hub.hub_name : hubId}" to Inactive. Note: Hubs with active preparing orders cannot be suspended.`,
+        description: `Temporarily suspend "${hub ? hub.hub_name : hubId}" to Inactive. Hubs with active preparing orders cannot be suspended.`,
         confirmLabel: 'Suspend Hub',
         confirmClass: 'btn-amber',
         requireInput: true,
@@ -1664,12 +2278,12 @@
     const hub = state.uc2.hubs.find((h) => h.hub_id === hubId);
     const activeCount = hub ? Number(hub.active_orders_count || 0) : 0;
     const guardHint = activeCount > 0
-      ? ` ⚠ Guard Alert (FR-09): Hub currently has ${activeCount} active preparing order(s) — submitting will trigger ACTIVE_ORDERS_EXIST (HTTP 400).`
+      ? ` Warning: Hub currently has ${activeCount} active preparing order(s) — archiving will be blocked until active orders complete.`
       : '';
     openModal(
       {
         title: `Archive Hub #${hubId}`,
-        description: `Soft-archive "${hub ? hub.hub_name : hubId}". Historical orders remain preserved for UC4 Management Reports.${guardHint}`,
+        description: `Archive "${hub ? hub.hub_name : hubId}". Historical order records remain preserved for analytics.${guardHint}`,
         confirmLabel: 'Archive Hub',
         confirmClass: 'btn-danger',
         requireInput: true,
@@ -1698,7 +2312,7 @@
     const tbody = $('uc2-audit-tbody');
     if (!tbody) return;
     if (state.uc2.auditLogs.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-[#64748B]">No admin audit logs recorded yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-[#64748B]">No activity logs recorded yet.</td></tr>`;
       return;
     }
     tbody.innerHTML = state.uc2.auditLogs.map((log) => `
@@ -1714,7 +2328,7 @@
   }
 
   // ==========================================================================
-  // UC3 — OBSIDIAN DARK KDS (PII MASKING, ATOMIC CONFIRM, FULFILMENT)
+  // PORTAL TAB 2: KITCHEN DISPLAY (UC3 — Obsidian Dark KDS)
   // ==========================================================================
   function renderUC3HubSelector() {
     const sel = $('uc3-hub-select');
@@ -1759,7 +2373,7 @@
         clearUC3Inspector();
       }
     } catch (err) {
-      showToast(`Failed to load Kitchen Queue: ${err.message}`, 'error');
+      showToast(`Failed to load Kitchen Display queue: ${err.message}`, 'error');
     }
   }
 
@@ -1779,7 +2393,7 @@
       return `🍳 Prep: ${mins.toFixed(1)} min`;
     }
     if (o.sla_alert && o.order_status === 'PendingKitchen' && isInspector) {
-      return `⏱ ${mins.toFixed(1)} min • SLA > 5m`;
+      return `⏱ ${mins.toFixed(1)} min`;
     }
     return isInspector ? `⏱ Wait: ${mins.toFixed(1)} min` : `⏱ ${mins.toFixed(1)} min`;
   }
@@ -1813,21 +2427,21 @@
         <div class="queue-card ${borderCls} ${isSelected ? 'selected' : ''} ${showSla ? 'sla-alert-card' : ''}" data-order-id="${o.order_id}">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 flex-wrap">
-              <span class="font-mono font-bold tabular-nums text-[24px] leading-none text-white">#${o.order_id}</span>
+              <span class="font-mono font-bold tabular-nums text-[22px] leading-none text-white">#${o.order_id}</span>
               <span class="status-badge ${statusBadgeClass(o.order_status)}">${escapeHtml(o.order_status)}</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(o.customer_type)}</span>
             </div>
             <span class="font-mono font-bold tabular-nums text-xs text-[#38BDF8]">${formatVND(o.final_total)}</span>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs text-slate-400">
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs text-slate-400">
             <span class="tabular-nums">${o.item_count} item(s) • ${escapeHtml(o.payment_method)} (${escapeHtml(o.payment_status)})</span>
             <span class="kds-sla-chip tabular-nums ${chipCls}">${escapeHtml(formatKdsTimerLabel(o, false))}</span>
           </div>
 
           ${showSla ? `
-            <div class="mt-2.5 flex flex-wrap items-center gap-2">
-              <span class="sla-badge">⚠ SLA &gt; 5m • ALERT ONLY (NO AUTO-REJECT)</span>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <span class="sla-badge">⚠ &gt; 5m Delayed</span>
             </div>
           ` : ''}
 
@@ -1908,9 +2522,16 @@
     $('uc3-det-pay-method').textContent = det.payment_method;
     $('uc3-det-pay-status').textContent = det.payment_status;
 
+    const refundNote = $('uc3-reject-refund-note');
+    if (refundNote) {
+      refundNote.textContent = det.payment_method === 'ONLINE' && det.payment_status === 'Confirmed'
+        ? 'Online payment will be automatically flagged for customer refund.'
+        : 'Cash on delivery order — no online refund needed.';
+    }
+
     const lines = Array.isArray(det.preparation_lines) ? det.preparation_lines : [];
     $('uc3-det-lines').innerHTML = lines.map((line) => `
-      <li class="px-3.5 py-2.5 rounded-xl bg-[#0B1120] border border-slate-800 text-xs flex flex-wrap items-center gap-2">
+      <li class="px-3 py-2 rounded-xl bg-[#0B1120] border border-slate-800 text-xs flex flex-wrap items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-[#38BDF8] shrink-0"></span>
         ${formatKdsPrepLine(line)}
       </li>
@@ -1924,7 +2545,6 @@
       rejBox.classList.add('hidden');
     }
 
-    // Context-aware action panels
     $('uc3-actions-pending').classList.toggle('hidden', det.order_status !== 'PendingKitchen');
     $('uc3-actions-preparing').classList.toggle('hidden', det.order_status !== 'Preparing');
     const canArchive = TERMINAL_ORDER_STATUSES.has(det.order_status);
@@ -1949,7 +2569,7 @@
     if (!oid) return;
     const preset = $('uc3-reject-preset').value;
     const custom = $('uc3-reject-custom').value.trim();
-    const reason = preset === 'CUSTOM' ? custom : preset;
+    const reason = preset === 'CUSTOM' ? custom : (custom || preset);
     if (!reason) {
       showToast('Please provide a rejection reason.', 'warning');
       return;
@@ -1973,10 +2593,10 @@
     if (!oid) return;
     try {
       await apiFetch(`/api/uc3/orders/${oid}/simulate-sla`, { method: 'POST' });
-      showToast(`Simulated +5 min wait on Order #${oid} — A-06 SLA Alert active (no auto-reject).`, 'warning');
+      showToast(`Simulated +5 min wait on Order #${oid} — Delayed badge active.`, 'warning');
       await loadUC3Queue(true);
     } catch (err) {
-      showToast(`SLA simulation failed: ${err.message}`, 'error');
+      showToast(`Delay simulation failed: ${err.message}`, 'error');
     }
   }
 
@@ -1988,7 +2608,7 @@
         method: 'POST',
       });
       showToast(
-        res.message || `Order #${oid} → ${res.order_status} (Hub load decremented to ${res.updated_hub_load}).`,
+        res.message || `Order #${oid} → ${res.order_status} (Hub load: ${res.updated_hub_load}).`,
         outcome === 'DELIVERED' ? 'success' : 'warning'
       );
       await loadUC3Queue(true);
@@ -2012,7 +2632,7 @@
   }
 
   // ==========================================================================
-  // UC4 — MANAGEMENT REPORTS DASHBOARD (BENTO KPIs, CHARTS, EXPORT, AUDIT LOG)
+  // PORTAL TAB 3: ANALYTICS (UC4)
   // ==========================================================================
   async function loadUC4Filters() {
     try {
@@ -2023,7 +2643,7 @@
         COMPREHENSIVE: 'Comprehensive Executive Report',
         SALES_SUMMARY: 'Sales Summary Report',
         HUB_WORKLOAD: 'Hub Workload & Utilization',
-        DELIVERY_PERFORMANCE: 'Delivery Performance SLA',
+        DELIVERY_PERFORMANCE: 'Delivery Performance',
       };
       const types = Array.isArray(data.report_types) && data.report_types.length
         ? data.report_types
@@ -2044,7 +2664,7 @@
 
       state.uc4.filtersLoaded = true;
     } catch (err) {
-      showToast(`Failed to load report filters: ${err.message}`, 'error');
+      showToast(`Failed to load analytics filters: ${err.message}`, 'error');
     }
   }
 
@@ -2082,11 +2702,9 @@
   }
 
   function renderUC4Report(rpt) {
-    // Enable export buttons
     $('btn-uc4-export-csv').disabled = false;
     $('btn-uc4-export-pdf').disabled = false;
 
-    // NFR Proof Bar
     $('uc4-nfr-strip').classList.remove('hidden');
     $('uc4-nfr-latency').textContent = `${Number(rpt.query_latency_ms || 0).toFixed(1)} ms`;
     $('uc4-nfr-delta').textContent = formatVNDExact(rpt.reconciliation_delta);
@@ -2098,14 +2716,12 @@
       ? 'px-2.5 py-1 rounded-lg font-bold bg-amber-500 text-white'
       : 'px-2.5 py-1 rounded-lg font-bold bg-[#10B981] text-white';
 
-    // Empty Dataset banner
     const isEmpty = rpt.report_state === 'EmptyDataset';
     $('uc4-empty-banner').classList.toggle('hidden', !isEmpty);
     if (isEmpty && rpt.notice) {
       $('uc4-empty-notice').textContent = rpt.notice;
     }
 
-    // 4 Executive KPI Cards
     $('uc4-kpi-sales').textContent = formatVND(rpt.net_sales_amount);
     $('uc4-kpi-sales-sub').textContent = `${rpt.total_delivered_orders} delivered • Gross: ${formatVND(rpt.gross_sales_amount)}`;
 
@@ -2118,10 +2734,8 @@
     $('uc4-kpi-delivery').textContent = `${Number(rpt.delivery_success_rate_pct || 0).toFixed(1)}%`;
     $('uc4-kpi-delivery-sub').textContent = `Avg fulfilment: ${Number(rpt.avg_fulfilment_minutes || 0).toFixed(1)} mins • ${rpt.total_failed_deliveries} failed`;
 
-    // Charts
     renderUC4Charts(rpt);
 
-    // Hub Breakdown Table
     const tbody = $('uc4-breakdown-tbody');
     const rows = Array.isArray(rpt.hub_breakdown) ? rpt.hub_breakdown : [];
     if (rows.length === 0) {
@@ -2162,12 +2776,11 @@
       state.uc4.statusChart = null;
     }
 
-    // 1. Bar Chart — Net Sales by Hub
     const salesCtx = $('uc4-chart-sales').getContext('2d');
     const breakdown = Array.isArray(rpt.hub_breakdown) ? rpt.hub_breakdown : [];
     const hubLabels = breakdown.map((h) => h.hub_name.replace('SaigonBite ', ''));
     const hubSales = breakdown.map((h) => Number(h.net_sales_amount || 0));
-    const barColors = ['#0F172A', '#E54826', '#10B981', '#2563EB', '#8B5CF6', '#D97706'];
+    const barColors = ['#0F172A', '#00B14F', '#0F766E', '#2563EB', '#8B5CF6', '#D97706'];
 
     state.uc4.salesChart = new Chart(salesCtx, {
       type: 'bar',
@@ -2211,7 +2824,6 @@
       },
     });
 
-    // 2. Doughnut Chart — Order Status Breakdown
     const statusCtx = $('uc4-chart-status').getContext('2d');
     const counts = rpt.status_counts || {};
     const statusEntries = Object.entries(counts).filter(([, count]) => count > 0);
@@ -2306,22 +2918,23 @@
         </tr>
       `).join('');
     } catch (err) {
-      showToast(`Failed to load report audit logs: ${err.message}`, 'error');
+      showToast(`Failed to load audit history: ${err.message}`, 'error');
     }
   }
 
   // ==========================================================================
-  // SYSTEM HEALTH & DEMO RESET
+  // SYSTEM HEALTH & DEMO RESET (IN DEMO DRAWER)
   // ==========================================================================
   async function checkApiHealth() {
-    const el = $('footer-health');
+    const el = $('demo-api-health');
+    if (!el) return;
     try {
       const data = await apiFetch('/api/health');
-      el.textContent = `API: ${data.status || 'ok'} • ${data.team || 'Team A1'} • ${data.author || '522H0032'}`;
-      el.className = 'font-mono tabular-nums text-[11px] text-[#10B981] font-semibold';
+      el.textContent = `API: ${data.status || 'ok'} • ${data.team || 'Team A1'}`;
+      el.className = 'font-mono text-[#10B981] font-semibold';
     } catch {
-      el.textContent = 'API: unreachable (start FastAPI server)';
-      el.className = 'font-mono tabular-nums text-[11px] text-[#E11D48] font-semibold';
+      el.textContent = 'API: unreachable';
+      el.className = 'font-mono text-[#E11D48] font-semibold';
     }
   }
 
@@ -2338,21 +2951,37 @@
         try {
           const res = await apiFetch('/api/demo/reset', { method: 'POST' });
           state.uc1.cart = {};
+          state.uc1.expandedNoteIds.clear();
           state.uc1.activeQuote = null;
-          state.uc1.hasReceipt = false;
           state.uc1.selectedHubId = 1;
+          state.uc1.searchQuery = '';
+          if ($('menu-search-input')) $('menu-search-input').value = '';
+          if ($('btn-clear-search')) $('btn-clear-search').classList.add('hidden');
           state.uc3.selectedHubId = 1;
           state.uc3.selectedOrderId = null;
           state.uc4.currentReport = null;
-          $('uc1-receipt-card').classList.add('hidden');
+          $('receipt-modal').classList.add('hidden');
+          $('pending-payment-modal').classList.add('hidden');
           invalidateUC1Quote();
           resetUC2Form();
+          setDeliveryCoords(
+            HCMC_PRESETS.benthanh.lat,
+            HCMC_PRESETS.benthanh.lng,
+            HCMC_PRESETS.benthanh.address,
+            HCMC_PRESETS.benthanh.district,
+            false
+          );
 
           await refreshHubsCache();
-          renderUC1HubSelector();
+          renderLocationHubCards();
           await loadUC1Menu(1);
           await loadUC1PendingPayments();
-          await switchTab(state.activeTab);
+          if (state.activeTab === 'portal-signin') {
+            await showStaffSignInView(false);
+          } else {
+            await switchTab(state.activeTab);
+          }
+          closeDemoDrawer();
           showToast(res.message || 'Demo database reset to clean seed state!', 'success');
         } catch (err) {
           showToast(`Reset failed: ${err.message}`, 'error');
@@ -2365,25 +2994,233 @@
   // EVENT BINDINGS & INITIALIZATION
   // ==========================================================================
   function bindEvents() {
-    // Topbar tabs
-    document.querySelectorAll('.nav-tab').forEach((btn) => {
+    // Storefront Navigation & Modals
+    $('btn-brand-home').addEventListener('click', () => switchTab('uc1'));
+    $('btn-open-location-modal').addEventListener('click', openLocationModal);
+    $('btn-hero-change-location').addEventListener('click', openLocationModal);
+    $('btn-bag-change-hub').addEventListener('click', openLocationModal);
+    $('btn-bag-edit-address').addEventListener('click', openLocationModal);
+    $('btn-close-location-modal').addEventListener('click', closeLocationModal);
+    $('btn-cancel-location-modal').addEventListener('click', closeLocationModal);
+    $('btn-confirm-location').addEventListener('click', closeLocationModal);
+    $('location-modal').addEventListener('click', (ev) => {
+      if (ev.target === $('location-modal')) closeLocationModal();
+    });
+
+    $('btn-scroll-cart').addEventListener('click', () => {
+      const panel = $('bag-panel');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Portal Navigation & 1-Click Role-Based Sign-In
+    $('btn-open-portal').addEventListener('click', () => openStaffPortal(true));
+    $('btn-back-storefront').addEventListener('click', () => switchTab('uc1'));
+    $('btn-signin-admin').addEventListener('click', () => signInStaffRole('admin'));
+    $('btn-signin-kitchen').addEventListener('click', () => signInStaffRole('kitchen'));
+    $('btn-signin-manager').addEventListener('click', () => signInStaffRole('manager'));
+    $('btn-switch-role').addEventListener('click', switchStaffRole);
+    $('btn-staff-signout').addEventListener('click', signOutStaff);
+    document.querySelectorAll('.portal-tab').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // Language switcher
-    $('lang-vi').addEventListener('click', () => {
-      state.lang = 'vi';
+    // Bilingual Language Switchers (Storefront + Portal)
+    const setLang = (lang) => {
+      state.lang = lang;
       applyTranslations();
+    };
+    $('lang-vi').addEventListener('click', () => setLang('vi'));
+    $('lang-en').addEventListener('click', () => setLang('en'));
+    $('portal-lang-vi').addEventListener('click', () => setLang('vi'));
+    $('portal-lang-en').addEventListener('click', () => setLang('en'));
+
+    // Menu Live Search
+    const searchInput = $('menu-search-input');
+    const clearSearchBtn = $('btn-clear-search');
+    searchInput.addEventListener('input', () => {
+      state.uc1.searchQuery = searchInput.value;
+      clearSearchBtn.classList.toggle('hidden', !searchInput.value);
+      renderUC1Menu();
     });
-    $('lang-en').addEventListener('click', () => {
-      state.lang = 'en';
-      applyTranslations();
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.uc1.searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      renderUC1Menu();
     });
 
-    // Reset Demo DB
+    // Storefront Address Sync
+    $('uc1-address').addEventListener('input', () => {
+      invalidateUC1Quote();
+      updateStorefrontChrome();
+    });
+    $('uc1-district').addEventListener('input', () => {
+      invalidateUC1Quote();
+      updateStorefrontChrome();
+    });
+
+    // Modal Landmarks (Ben Thanh, Landmark 81)
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = HCMC_PRESETS[btn.dataset.preset];
+        if (p) setDeliveryCoords(p.lat, p.lng, p.address, p.district, true);
+      });
+    });
+
+    // Customer Profile & Payment Controls
+    $('btn-cust-local').addEventListener('click', () => setCustomerType('LOCAL'));
+    $('btn-cust-tourist').addEventListener('click', () => setCustomerType('TOURIST'));
+    $('btn-pay-cod').addEventListener('click', () => setPaymentMethod('COD'));
+    $('btn-pay-online').addEventListener('click', () => setPaymentMethod('ONLINE'));
+
+    // Bag, Quotation, Promo, Submit Order
+    $('btn-clear-cart').addEventListener('click', () => {
+      state.uc1.cart = {};
+      state.uc1.expandedNoteIds.clear();
+      invalidateUC1Quote();
+      renderUC1Menu();
+      renderUC1Cart();
+      updateStorefrontChrome();
+    });
+    $('btn-request-quote').addEventListener('click', requestUC1Quotation);
+    $('btn-apply-voucher').addEventListener('click', applyUC1Voucher);
+    $('uc1-voucher-input').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        applyUC1Voucher();
+      }
+    });
+    document.querySelectorAll('.voucher-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        $('uc1-voucher-input').value = pill.dataset.code;
+        if (state.uc1.activeQuote) applyUC1Voucher();
+      });
+    });
+    $('btn-submit-order').addEventListener('click', submitUC1Order);
+
+    // Pending Payment Modal
+    $('btn-toggle-pending-drawer').addEventListener('click', async () => {
+      $('pending-payment-modal').classList.remove('hidden');
+      await loadUC1PendingPayments();
+    });
+    $('btn-close-pending-drawer').addEventListener('click', () => $('pending-payment-modal').classList.add('hidden'));
+    $('pending-payment-modal').addEventListener('click', (ev) => {
+      if (ev.target === $('pending-payment-modal')) $('pending-payment-modal').classList.add('hidden');
+    });
+    $('btn-refresh-pending').addEventListener('click', loadUC1PendingPayments);
+
+    // Receipt Modal
+    $('btn-close-receipt-modal').addEventListener('click', () => $('receipt-modal').classList.add('hidden'));
+    $('receipt-modal').addEventListener('click', (ev) => {
+      if (ev.target === $('receipt-modal')) $('receipt-modal').classList.add('hidden');
+    });
+    $('btn-new-order').addEventListener('click', () => {
+      $('receipt-modal').classList.add('hidden');
+      state.uc1.cart = {};
+      state.uc1.expandedNoteIds.clear();
+      invalidateUC1Quote();
+      $('uc1-voucher-input').value = '';
+      renderUC1Menu();
+      renderUC1Cart();
+      updateStorefrontChrome();
+    });
+    $('btn-receipt-retry-pay').addEventListener('click', async () => {
+      if (!state.uc1.latestReceipt) return;
+      await retryPendingOrder(
+        state.uc1.latestReceipt.order_id,
+        $('receipt-retry-channel').value,
+        getGatewaySimResult()
+      );
+    });
+    $('btn-receipt-cancel-order').addEventListener('click', async () => {
+      if (!state.uc1.latestReceipt) return;
+      await retryPendingOrder(
+        state.uc1.latestReceipt.order_id,
+        $('receipt-retry-channel').value,
+        'EXPIRED'
+      );
+    });
+
+    // Hidden Demo & QA Drawer (Footer trigger + Ctrl+Shift+D)
+    $('btn-open-demo-drawer').addEventListener('click', openDemoDrawer);
+    $('btn-close-demo-drawer').addEventListener('click', closeDemoDrawer);
+    $('demo-drawer-backdrop').addEventListener('click', closeDemoDrawer);
+    document.addEventListener('keydown', (ev) => {
+      if (ev.ctrlKey && ev.shiftKey && ev.key.toLowerCase() === 'd') {
+        ev.preventDefault();
+        toggleDemoDrawer();
+      } else if (ev.key === 'Escape') {
+        closeDemoDrawer();
+        $('location-modal').classList.add('hidden');
+        $('pending-payment-modal').classList.add('hidden');
+        $('receipt-modal').classList.add('hidden');
+        closeModal();
+      }
+    });
+
+    document.querySelectorAll('[data-demo-view]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        closeDemoDrawer();
+        const view = btn.dataset.demoView;
+        if (view === 'uc1') {
+          await switchTab('uc1');
+        } else if (TAB_TO_ROLE[view]) {
+          await signInStaffRole(TAB_TO_ROLE[view]);
+        }
+      });
+    });
+
+    $('btn-qa-cuchi').addEventListener('click', async () => {
+      const p = HCMC_PRESETS.cuchi;
+      await switchTab('uc1');
+      setDeliveryCoords(p.lat, p.lng, p.address, p.district, true);
+      closeDemoDrawer();
+      if (Object.values(state.uc1.cart).length > 0) {
+        await requestUC1Quotation();
+      } else {
+        showToast('Delivery pin moved to Cu Chi (> 25 km). Add an item & click Review Total to test Out-of-Radius.', 'info');
+      }
+    });
+
+    $('btn-qa-busy-q7').addEventListener('click', async () => {
+      await switchTab('uc1');
+      await selectUC1Hub(3);
+      closeDemoDrawer();
+      if (Object.values(state.uc1.cart).length > 0) {
+        await requestUC1Quotation();
+      } else {
+        showToast('Selected Busy Hub Q7 (16/20 active). Add an item & click Review Total to test Hub Overloaded.', 'info');
+      }
+    });
+
+    $('btn-qa-expired-promo').addEventListener('click', async () => {
+      await switchTab('uc1');
+      $('uc1-voucher-input').value = 'OLD2025';
+      closeDemoDrawer();
+      if (state.uc1.activeQuote) {
+        await applyUC1Voucher();
+      } else if (Object.values(state.uc1.cart).length > 0) {
+        await requestUC1Quotation();
+        if (state.uc1.activeQuote) await applyUC1Voucher();
+      } else {
+        showToast('Add an item & click Review Total first, then apply OLD2025.', 'info');
+      }
+    });
+
+    $('btn-qa-expire-pending').addEventListener('click', async () => {
+      await loadUC1PendingPayments();
+      if (state.uc1.pendingOrders.length === 0) {
+        showToast('No PendingPayment orders currently in queue.', 'warning');
+        return;
+      }
+      const target = state.uc1.pendingOrders[0];
+      closeDemoDrawer();
+      await retryPendingOrder(target.order_id, target.payment_channel, 'EXPIRED');
+    });
+
     $('btn-reset-demo').addEventListener('click', promptResetDemoDB);
 
-    // Modal wiring
+    // Reusable Modal Wiring
     $('modal-close').addEventListener('click', closeModal);
     $('modal-cancel').addEventListener('click', closeModal);
     $('modal-confirm').addEventListener('click', () => {
@@ -2393,65 +3230,7 @@
       if (ev.target === $('app-modal')) closeModal();
     });
 
-    // UC1 events
-    $('btn-cust-local').addEventListener('click', () => setCustomerType('LOCAL'));
-    $('btn-cust-tourist').addEventListener('click', () => setCustomerType('TOURIST'));
-    $('uc1-hub-select').addEventListener('change', (ev) => selectUC1Hub(Number(ev.target.value)));
-
-    document.querySelectorAll('[data-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const p = HCMC_PRESETS[btn.dataset.preset];
-        if (p) setDeliveryCoords(p.lat, p.lng, p.address, p.district, true);
-      });
-    });
-
-    $('btn-clear-cart').addEventListener('click', () => {
-      state.uc1.cart = {};
-      invalidateUC1Quote();
-      renderUC1Menu();
-      renderUC1Cart();
-    });
-    $('btn-request-quote').addEventListener('click', requestUC1Quotation);
-    $('btn-apply-voucher').addEventListener('click', applyUC1Voucher);
-    document.querySelectorAll('.voucher-pill').forEach((pill) => {
-      pill.addEventListener('click', () => {
-        $('uc1-voucher-input').value = pill.dataset.code;
-        if (state.uc1.activeQuote) applyUC1Voucher();
-      });
-    });
-
-    $('btn-pay-cod').addEventListener('click', () => setPaymentMethod('COD'));
-    $('btn-pay-online').addEventListener('click', () => setPaymentMethod('ONLINE'));
-    $('btn-submit-order').addEventListener('click', submitUC1Order);
-
-    $('btn-jump-uc3').addEventListener('click', async (ev) => {
-      const hubId = Number(ev.currentTarget.dataset.hubId || 1);
-      const orderId = Number(ev.currentTarget.dataset.orderId || 0);
-      state.uc3.selectedHubId = hubId;
-      state.uc3.selectedOrderId = orderId || null;
-      await switchTab('uc3');
-    });
-
-    $('btn-new-order').addEventListener('click', () => {
-      state.uc1.cart = {};
-      invalidateUC1Quote();
-      $('uc1-receipt-card').classList.add('hidden');
-      $('uc1-voucher-input').value = '';
-      renderUC1Menu();
-      renderUC1Cart();
-    });
-
-    // PendingPayment drawer
-    $('btn-toggle-pending-drawer').addEventListener('click', async () => {
-      const drawer = $('uc1-pending-drawer');
-      const willOpen = drawer.classList.contains('hidden');
-      drawer.classList.toggle('hidden');
-      if (willOpen) await loadUC1PendingPayments();
-    });
-    $('btn-close-pending-drawer').addEventListener('click', () => $('uc1-pending-drawer').classList.add('hidden'));
-    $('btn-refresh-pending').addEventListener('click', loadUC1PendingPayments);
-
-    // UC2 events
+    // Portal Tab 1: Hub Operations (UC2)
     $('uc2-status-filters').querySelectorAll('.filter-pill').forEach((btn) => {
       btn.addEventListener('click', async () => {
         state.uc2.statusFilter = btn.dataset.status;
@@ -2466,7 +3245,7 @@
     $('btn-uc2-cancel-edit').addEventListener('click', resetUC2Form);
     $('btn-uc2-refresh-audit').addEventListener('click', loadUC2Data);
 
-    // UC3 events
+    // Portal Tab 2: Kitchen Display (UC3)
     $('uc3-hub-select').addEventListener('change', async (ev) => {
       state.uc3.selectedHubId = Number(ev.target.value);
       await loadUC3Queue(false);
@@ -2488,7 +3267,7 @@
     $('btn-uc3-fail-delivery').addEventListener('click', () => simulateUC3Fulfilment('DELIVERY_FAILED'));
     $('btn-uc3-archive').addEventListener('click', archiveUC3Order);
 
-    // UC4 events
+    // Portal Tab 3: Analytics (UC4)
     $('btn-uc4-generate').addEventListener('click', generateUC4Report);
     $('btn-uc4-export-csv').addEventListener('click', () => exportUC4Report('CSV'));
     $('btn-uc4-export-pdf').addEventListener('click', () => exportUC4Report('PDF'));
@@ -2505,6 +3284,11 @@
       $('uc4-hub-filter').value = '';
       generateUC4Report();
     });
+
+    // Hash change listener (#portal, #portal/admin, #portal/kitchen, #portal/analytics)
+    window.addEventListener('hashchange', () => {
+      navigateFromHash(false);
+    });
   }
 
   async function bootstrap() {
@@ -2513,6 +3297,7 @@
     }
     setInterval(() => {
       document.querySelectorAll('[data-retry-countdown]').forEach((el) => {
+        if (!el.dataset.retryCountdown) return;
         const cd = formatCountdown(el.dataset.retryCountdown);
         if (!cd) return;
         el.textContent = cd.label;
@@ -2522,18 +3307,19 @@
       });
     }, 1000);
 
-    setPersonaTheme('uc1');
+    state.staffRole = readStoredStaffRole();
     bindEvents();
     updateAllowedChannelsUI();
     applyTranslations();
-    updateUC1Stepper();
     checkApiHealth();
 
     await refreshHubsCache();
-    renderUC1HubSelector();
-    initUC1Map();
+    renderLocationHubCards();
+    updateStorefrontChrome();
     await loadUC1Menu(state.uc1.selectedHubId);
     await loadUC1PendingPayments();
+
+    await navigateFromHash(false);
   }
 
   if (document.readyState === 'loading') {

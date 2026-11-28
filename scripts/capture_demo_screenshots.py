@@ -44,32 +44,37 @@ def main() -> None:
         )
         page = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
 
-        # 1. UC1 Consumer Culinary (Hero HCMC CartoDB Map + Stepper + Foreign Tourist Quote & Voucher)
+        # 1. Storefront v3.1 Fresh Emerald (Hero + Food Photos + Multi-Brand Bag + Tourist Quote & SAIGON10)
         page.goto(BASE_URL, wait_until="networkidle")
-        page.wait_for_selector("#uc1-menu-grid > *", timeout=10000)
+        page.wait_for_selector("#uc1-menu-grid button:not([disabled])", timeout=10000)
         page.click("#btn-cust-tourist")
-        if page.locator("#uc1-cart-items button").count() == 0:
-            first_add = page.locator("#uc1-menu-grid button:not([disabled])").first
-            if first_add.count() > 0:
-                first_add.click()
+        first_add = page.locator("#uc1-menu-grid button:not([disabled])").first
+        if first_add.count() > 0:
+            first_add.click()
+            page.wait_for_timeout(150)
         page.click("#btn-request-quote")
         page.wait_for_selector("#uc1-quote-result:not(.hidden)", timeout=10000)
         page.fill("#uc1-voucher-input", "SAIGON10")
         page.click("#btn-apply-voucher")
         page.wait_for_selector("#uc1-q-voucher-row:not(.hidden)", timeout=10000)
-        page.wait_for_timeout(1600)  # Let Leaflet OpenStreetMap tiles & radius settle
+        page.wait_for_timeout(600)
         prepare_clean_viewport(page)
         page.screenshot(path=str(OUT_DIR / "01_live_uc1_consumer_order.png"), full_page=False)
 
-        # 2. UC2 Admin Hubs & 20-Slot Segmented Load Meter
-        page.click('button[data-tab="uc2"]')
+        # 2. Staff Portal -> 1-Click Sign-In (Administrator) -> Hub Operations (UC2)
+        page.click("#btn-open-portal")
+        page.wait_for_selector("#staff-signin-view:not(.hidden)", timeout=10000)
+        page.wait_for_timeout(300)
+        page.click("#btn-signin-admin")
         page.wait_for_selector("#uc2-hubs-grid > *", timeout=10000)
         page.wait_for_timeout(500)
         prepare_clean_viewport(page)
         page.screenshot(path=str(OUT_DIR / "02_live_uc2_admin_hubs.png"), full_page=False)
 
-        # 3. UC3 Obsidian Dark KDS + Order #1006 (SLA Alert + Masked PII + Above-Fold Confirm/Reject)
-        page.click('button[data-tab="uc3"]')
+        # 3. Switch Role -> Kitchen Staff -> Kitchen Display Dark KDS (UC3)
+        page.click("#btn-switch-role")
+        page.wait_for_selector("#staff-signin-view:not(.hidden)", timeout=10000)
+        page.click("#btn-signin-kitchen")
         page.wait_for_selector("#uc3-queue-list > *", timeout=10000)
         page.locator("#uc3-queue-list > *").first.click()
         page.wait_for_selector("#uc3-inspector-body:not(.hidden)", timeout=10000)
@@ -77,8 +82,10 @@ def main() -> None:
         prepare_clean_viewport(page)
         page.screenshot(path=str(OUT_DIR / "03_live_uc3_dark_kds.png"), full_page=False)
 
-        # 4. UC4 Executive BI Reports (switchTab auto-generates report — no duplicate generate click!)
-        page.click('button[data-tab="uc4"]')
+        # 4. Switch Role -> Operations Manager -> Analytics BI Reports (UC4)
+        page.click("#btn-switch-role")
+        page.wait_for_selector("#staff-signin-view:not(.hidden)", timeout=10000)
+        page.click("#btn-signin-manager")
         page.wait_for_selector("#uc4-nfr-strip:not(.hidden)", timeout=10000)
         page.wait_for_timeout(1200)  # Let Chart.js animations finish cleanly
         prepare_clean_viewport(page)

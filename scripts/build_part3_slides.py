@@ -38,12 +38,12 @@ NAVY_ELEV = RGBColor(0x1E, 0x29, 0x3B)    # #1E293B Elevated Dark Card
 OBSIDIAN = RGBColor(0x0B, 0x11, 0x20)     # #0B1120 KDS Obsidian Canvas
 KDS_CARD = RGBColor(0x13, 0x1C, 0x31)     # #131C31 KDS Card
 CANVAS = RGBColor(0xF8, 0xFA, 0xFC)       # #F8FAFC Cool Cloud Canvas
-CANVAS_WARM = RGBColor(0xFA, 0xF7, 0xF2)  # #FAF7F2 Alabaster Warm
+CANVAS_WARM = RGBColor(0xF7, 0xFA, 0xF8)  # #F7FAF8 Mint-White Storefront Canvas
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)        # #FFFFFF Pure Paper White
 
-CORAL = RGBColor(0xE5, 0x48, 0x26)        # #E54826 Vermilion Coral
-CORAL_SOFT = RGBColor(0xFF, 0xF1, 0xED)   # #FFF1ED Coral Tint
-CORAL_LIGHT = RGBColor(0xFF, 0x9B, 0x85)  # #FF9B85 Coral Light on Dark
+CORAL = RGBColor(0x00, 0xB1, 0x4F)        # #00B14F Fresh Saigon Emerald (Primary Brand)
+CORAL_SOFT = RGBColor(0xE6, 0xF9, 0xEE)   # #E6F9EE Emerald Tint
+CORAL_LIGHT = RGBColor(0x4A, 0xDE, 0x80)  # #4ADE80 Emerald Light on Dark
 
 TEAL = RGBColor(0x0D, 0x94, 0x88)         # #0D9488 Quiet Teal
 JADE = RGBColor(0x0F, 0x76, 0x6E)         # #0F766E Deep Quiet Jade
@@ -579,7 +579,7 @@ def build_slide_01_cover(prs: Presentation) -> None:
         0.90,
         text=(
             "End-to-end 4-layer FastAPI + SQLite implementation of UC1–UC4, "
-            "SaigonBite Culinary OS v2.0 multi-persona UI, 3-page Figma kit, "
+            "SaigonBite Storefront v3.1 Fresh Emerald + Role-Based Staff Portal, 3-page Figma kit, "
             "and 28/28 verified tests with 5 measured NFRs."
         ),
         font_name=FONT_BODY,
@@ -1078,7 +1078,7 @@ def build_slide_04_architecture(prs: Presentation) -> None:
 
     # Right Stack: 5 Layer Cards
     layers = [
-        ("1. Presentation  (src/view/)", "3 files", "index.html, app.js, styles.css — 3-Persona Culinary OS v2.0 SPA with Leaflet OpenStreetMap & Chart.js.", CORAL),
+        ("1. Presentation  (src/view/)", "13 files", "index.html, app.js, styles.css + 10 local WebP photos — Storefront v3.1 Fresh Emerald & Staff Portal.", CORAL),
         ("2. FastAPI Boundary  (src/api/)", "5 files", "main.py + uc1..uc4_routes.py — 26 REST paths (27 HTTP ops), OpenAPI /docs, SQLite error handler.", COBALT),
         ("3. Controllers  (src/controller/)", "4 files", "Order, Hub, Kitchen & Report Controllers — UC orchestration, PII masking & CSV/PDF generation.", TEAL),
         ("4. Domain & DTOs  (domain/, dto/)", "3 files", "entities.py, enums.py, schemas.py — Decimal math, Haversine, state guards; zero DAO/API imports.", AMBER),
@@ -1264,7 +1264,7 @@ def build_slide_07_figma_progression(prs: Presentation) -> None:
         slide,
         7,
         "06 / UI & UX DESIGN PROGRESSION (FIGMA)",
-        "From Lo-Fi Sketch to High-Fi Culinary OS v2.0 & Prototype",
+        "From Lo-Fi Sketch to Storefront v3.1 (Fresh Emerald) & Prototype",
         "Complete 4-stage UX evolution (Sketch → Wireframe → Mockup → Prototype) built in Figma across 3 structured pages.",
         accent=CORAL,
         right_tag="FIGMA KIT • 19 FRAMES",
@@ -1402,10 +1402,9 @@ def build_slide_08_ssd_ui_live(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        "Here you see the actual running Culinary OS v2.0 web interface alongside our 15-row SSD-to-UI traceability matrix. "
-        "Notice how the environment adapts to the actor: warm Alabaster paper for hungry customers in UC1 with OpenStreetMap maps and 3-step checkout; "
-        "glare-free Obsidian Dark mode in UC3 KDS for kitchen staff with 54px touch buttons, yellow allergy highlights, and an indigo NFR-04 PII shield. "
-        "Every single SSD system operation from Part 2 maps directly to a concrete REST route and UI element."
+        "Here you see the actual running Storefront v3.1 (Fresh Emerald) + 1-Click Role-Based Staff Portal alongside our 15-row SSD-to-UI traceability matrix. "
+        "Notice how customer food discovery is separated cleanly from staff operations: food-first storefront with real photography in UC1; "
+        "1-click role sign-in for Hub Operations, glare-free Obsidian Dark KDS, and Executive Analytics in Staff Portal."
     )
 
 
@@ -1754,7 +1753,7 @@ def build_slide_12_burndown(prs: Presentation) -> None:
     s_ideal.marker.size = 5
     s_ideal.data_labels.show_value = False
 
-    # Style Actual Series (index 1): Bold Vermilion Coral
+    # Style Actual Series (index 1): Fresh Saigon Emerald
     s_actual = chart.series[1]
     s_actual.format.line.color.rgb = CORAL
     s_actual.format.line.width = Pt(3.25)
@@ -1804,7 +1803,7 @@ def build_slide_12_burndown(prs: Presentation) -> None:
         [
             ("Sprint 1 (40h / 18 pts Done): ", "Part 1 Vision + Part 2 BRS/SRS Models (8 tasks T001–T008 -> 0h remaining).", TEAL_SOFT),
             ("Wave 1 • Foundation: ", "11-table SQL DDL & seed data, domain entities, Pydantic DTOs, CONTRACTS.md.", WHITE),
-            ("Wave 2 • 4-UC Core & UI: ", "UC2/UC1/UC3/UC4 backend, FastAPI + Culinary OS v2.0 + Figma 3-page kit.", SKY),
+            ("Wave 2 • 4-UC Core & UI: ", "UC2/UC1/UC3/UC4 backend, FastAPI + Storefront v3.1 Fresh Emerald + Staff Portal.", SKY),
             ("Wave 3–4 & 5-Agent Audit: ", "28 pytest / 5 NFRs, UML Figs 4.1–4.7, QA polish, Report, Slides & tag v1.0.", CORAL_LIGHT),
         ],
         default_size=8.3,
@@ -1841,7 +1840,7 @@ def build_slide_13_retrospective(prs: Presentation) -> None:
             [
                 ("• Frozen Wave 1 Contracts: ", "docs/CONTRACTS.md kept SQL, Python DTOs, JS SPA & PlantUML models in 100% sync."),
                 ("• Disciplined DR-01..DR-06: ", "Every schema/method evolution from Part 2 is explicitly logged and justified."),
-                ("• Multi-Persona UX + Reset: ", "Consumer Warm, Obsidian KDS, Bento BI & 1-click Reset Demo DB simplify testing and live demos."),
+                ("• Storefront + Staff Sign-In: ", "Clean Consumer Food Hall, Role-Scoped Staff Portal, and Ctrl+Shift+D Demo Drawer + Reset DB."),
             ],
             0.55,
         ),

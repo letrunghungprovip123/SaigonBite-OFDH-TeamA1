@@ -1,0 +1,305 @@
+================================================================================
+SAIGONBITE — ONLINE FOOD DELIVERY HUB PLATFORM (OFDH)
+FINAL PROJECT PRESENTATION & VIDEO NARRATION TRANSCRIPT
+================================================================================
+Course:          Requirements Analysis and Design (RAD) — Semester 01 (2026–2027)
+Team:            Team A1 (Lecturer-approved solo arrangement)
+Presenter:       Le Trung Hung (Student ID: 522H0032)
+Spotlight UC:    UC1: Place an Order (Group a) — Traced Across All 3 Models
+Integrated App:  UC1 (Ordering), UC2 (Hubs), UC3 (Kitchen KDS), UC4 (BI Reports)
+Slide Deck:      submission/TeamA1_Presentation_for_SaigonBite.pptx (16 Slides)
+Target Duration: 13 minutes 30 seconds (Safely under the 15-minute maximum)
+GitHub Release:  https://github.com/letrunghungprovip123/SaigonBite-OFDH-TeamA1/releases/tag/v2.0
+Figma Prototype: https://www.figma.com/proto/gkbqR6zUI61bO64CfhfAnH?page-id=2%3A3&node-id=3-3
+Live Local URL:  http://127.0.0.1:8000 (Swagger API: http://127.0.0.1:8000/docs)
+================================================================================
+
+RUBRIC ALIGNMENT QUICK INDEX (30 MARKS TOTAL — RAD FINAL REQUIREMENTS, PP. 7, 10–11)
+- Model 1 — Analysis (6 marks):       Slides 3, 4, 5    [01:15 – 04:05]
+- Model 2 — Design (6 marks):         Slides 6, 7       [04:05 – 05:55]
+- User Interface + Figma (5 marks):   Slides 8, 9       [05:55 – 07:40]
+- Test Cases (4 marks):               Slide 10          [07:40 – 08:30]
+- Model 3 — Programming (6 marks):    Slides 11, 12, 13 [08:30 – 11:55]
+- NFRs, Sprints & Delivery (3 marks): Slides 14, 15, 16 [11:55 – 13:30]
+
+================================================================================
+NARRATION SCRIPT (SPEAK AT ~135–145 WPM; TARGET RUNTIME ~13:30)
+================================================================================
+
+[00:00 – 00:30] Slide 1 — Cover & Introduction
+--------------------------------------------------------------------------------
+Hello everyone, and welcome to the Final Project Presentation for SaigonBite,
+our Online Food Delivery Hub platform. I am Le Trung Hung, student ID 522H0032,
+presenting for Team A1 in Requirements Analysis and Design, Semester 1, 2026 to
+2027.
+
+Over the next thirteen and a half minutes, I will trace our spotlight use case
+— UC1: Place an Order — across all three models: Analysis, Design, and
+Programming, plus our Figma UI progression, post-condition test cases, live
+four-use-case demo, NFR benchmarks, and Sprint 1 to 3 delivery.
+
+
+[00:30 – 01:15] Slide 2 — System Vision & 4-UC Scope
+--------------------------------------------------------------------------------
+SaigonBite solves a real cloud-kitchen problem in Ho Chi Minh City: central
+hubs overload while nearby quiet hubs stay underutilized, deliveries beyond ten
+kilometers lose freshness, and foreign tourists face local-only payment
+barriers.
+
+Our platform integrates four use cases spanning all four RAD functional groups:
+UC1 Place an Order in Group A, UC3 Confirm or Reject Kitchen Order in Group B,
+UC2 Manage Hubs and Kitchen Capacity in Group C, and UC4 Generate Management
+Reports in Group D.
+
+We spotlight UC1 across all three models because it anchors the entire system:
+it enforces UC2 capacity and 10-kilometer Haversine rules, dispatches verified
+orders to UC3, and feeds UC4 financial reconciliation.
+
+
+[01:15 – 02:10] Slide 3 — Model 1: Analysis (UC1 Specification & Domain Class Model)
+[RUBRIC FOCUS: Model 1 — Analysis (6 marks) · Pre/Post-Conditions & Domain Entities]
+--------------------------------------------------------------------------------
+Starting with Model 1 — Requirements Analysis — UC1's primary actor is a
+Customer, specialized into LocalCustomer and TouristCustomer, with the external
+Payment Gateway and a 10-minute System Timer as secondary actors.
+
+Three pre-conditions hold before UC1 runs: an authenticated customer profile, a
+non-archived Hub, and available menu items at that hub.
+
+Four explicit post-conditions govern outcomes: COD orders persist directly in
+PendingKitchen with a locked delivery address; ONLINE orders persist first in
+PendingPayment and move to PendingKitchen upon gateway approval; declined
+ONLINE payments stay in PendingPayment for a 10-minute retry before cancelling;
+and ineligible hubs return an error and alternative quiet hubs without
+persisting an order. Our Domain Model captures these across seven core
+entities: Customer, Order, OrderLine, Hub, KitchenCapacity, Voucher, and
+PaymentTransaction.
+
+
+[02:10 – 03:10] Slide 4 — Model 1: Analysis (Activity Diagram Fig 2.3 & SSD Fig 2.4)
+[RUBRIC FOCUS: Model 1 — Analysis (6 marks) · Behavioral Modeling & SSD Operations]
+--------------------------------------------------------------------------------
+Here are our authentic Part 2 Analysis diagrams for UC1 side by side: Figure
+2.3, the Activity Diagram on the left, and Figure 2.4, the System Sequence
+Diagram on the right.
+
+In the Activity Diagram, once the customer requests a quotation, the system
+computes radial distance and checks KitchenCapacity. Beyond 10 kilometers or on
+an overloaded hub, the flow terminates early and suggests alternative quiet
+hubs. Otherwise, it calculates itemized pricing — 15,000 VND base up to 3
+kilometers plus 5,000 VND per rounded-up extra kilometer — and applies a 5
+percent quiet-kitchen discount when hub load is at or below 30 percent. Next,
+one optional voucher is validated before locking the address and branching into
+COD or ONLINE gateway authorization.
+
+On the right, Figure 2.4 formalizes this boundary into three clean system
+operations — requestQuotation, applyVoucher, and submitOrder — using alt and
+opt fragments for every success and exception path.
+
+
+[03:10 – 04:05] Slide 5 — Model 1: Analysis (Order State Machine Fig 2.5 & Traceability)
+[RUBRIC FOCUS: Model 1 — Analysis (6 marks) · Explicit Post-Condition -> State Machine]
+--------------------------------------------------------------------------------
+To guarantee Model 1 consistency, Figure 2.5 defines the Order State Machine,
+mapping every UC1 post-condition one-to-one onto an exact state transition.
+
+Look at our explicit post-condition to state machine matrix on the right:
+requestQuotation within 10 kilometers on an available hub enters Quoted.
+Calling applyVoucher triggers a self-transition on Quoted that recalculates the
+total without adding a redundant state. Submitting COD locks the address and
+moves directly from Quoted to PendingKitchen. Submitting ONLINE locks the
+address and enters PendingPayment; declined attempts loop via retryPayment for
+up to 10 minutes before paymentTimeout transitions the order to Cancelled,
+while confirmPayment routes it to PendingKitchen for UC3 Preparing,
+ReadyForPickup, Dispatched, Delivered, and Archived.
+
+
+[04:05 – 05:00] Slide 6 — Model 2: Design (3-Layer Final DCD Fig 3.2 & Package Architecture)
+[RUBRIC FOCUS: Model 2 — Design (6 marks) · Three-Layer Architecture & Dependency Inversion]
+--------------------------------------------------------------------------------
+Moving to Model 2 — Object-Oriented Design — Figure 3.2 on the left presents
+our Final Three-Layer Design Class Diagram for UC1, paired with our integrated
+Subsystem Package Architecture on the right.
+
+Dependency flows strictly top-down across four clean layers: OrderPlacementForm
+in the View layer calls only OrderController; OrderController orchestrates the
+rich Domain entities — Order, OrderLine, Hub, KitchenCapacity, and Voucher —
+and delegates SQL persistence to HubDAO, OrderDAO, and VoucherDAO in the Data
+Access layer. Neither View nor Domain ever imports database code, enabling all
+four use cases to share one unified FastAPI foundation with zero circular
+dependencies.
+
+
+[05:00 – 05:55] Slide 7 — Model 2: Design (OOD Multilayer Sequence Fig 3.1, CRC & DR-01..DR-03)
+[RUBRIC FOCUS: Model 2 — Design (6 marks) · Multilayer Sequence, CRC & Logged Refinements]
+--------------------------------------------------------------------------------
+Figure 3.1 expands the UC1 SSD into an OOD Multilayer Sequence Diagram with
+explicit activation lifelines across View, Controller, Domain, and Data Access.
+CRC responsibilities remain crisp: OrderController coordinates HubDAO and
+KitchenCapacity for eligibility, constructs Order and OrderLine, invokes
+Order.calculateQuotation, checks VoucherDAO, and persists orders via OrderDAO.
+
+During our Part 2 to Part 3 audit, we logged three UC1 design refinements to
+close engineering gaps transparently: DR-01 added PaymentTransaction and
+PaymentDAO so ONLINE orders persist in PendingPayment before gateway
+authorization; DR-02 propagated Local and Tourist profiles, bilingual menus,
+and payment channel rules into the design; and DR-03 upgraded distance
+calculation to numeric Haversine GPS coordinates across Ho Chi Minh City.
+
+
+[05:55 – 06:45] Slide 8 — User Interface: 4-Stage Figma Progression & Storefront v3.1
+[RUBRIC FOCUS: User Interface (5 marks + Figma Bonus) · Sketch -> Wireframe -> High-Fi -> Live]
+--------------------------------------------------------------------------------
+For User Interface Design, we followed a four-stage progression in Figma before
+coding production views: Stage 1 low-fidelity sketch for information
+architecture; Stage 2 mid-fidelity wireframe annotated with SSD badges; Stage 3
+high-fidelity mockups covering Local, Tourist, Busy-Hub error recovery, and
+10-minute payment retry; and Stage 4 an interactive Figma prototype.
+
+In Sprint 2, we iterated to Storefront v3.1 in Fresh Saigon Emerald — placing
+dish photography and our 10-kilometer HCMC map selector front and center while
+moving UC2, UC3, and UC4 behind a clean one-click Role-Based Staff Sign-In
+portal.
+
+
+[06:45 – 07:40] Slide 9 — User Interface: Explicit SSD-to-UI Transfer
+[RUBRIC FOCUS: User Interface (5 marks) · Explicit SSD-to-UI Transfer]
+--------------------------------------------------------------------------------
+This slide proves our explicit SSD-to-UI transfer from Figure 2.4 directly onto
+the live Fresh Emerald Storefront.
+
+Operation 1, requestQuotation, maps to the Delivery Location pill, 10-kilometer
+Leaflet map modal, and dish grid calling POST /api/uc1/quotations. Operation 2,
+applyVoucher, maps to the sticky bag promo box and SAIGON10 or TOURIST20 quick
+chips enforcing the single-voucher guard. Operation 3, submitOrder, binds the
+Local or Tourist profile and payment channel selector to the emerald Place
+Order CTA. Operation 4, retryOnlinePayment, opens the 10-minute countdown
+drawer for declined online orders, while Operation 5 handles Out-of-Radius and
+Busy Hub error recovery with crimson warnings and one-click switching to an
+alternative quiet hub.
+
+
+[07:40 – 08:30] Slide 10 — Test Cases: Post-Condition Derived UC1 Tests & 28/28 Suite
+[RUBRIC FOCUS: Test Cases (4 marks) · Post-Condition Derived Input / Expected / Actual]
+--------------------------------------------------------------------------------
+We derived five automated post-condition test cases — T-01 through T-05 —
+directly from UC1's specification and State Machine.
+
+T-01 verifies a Local COD order at Quiet Hub 1 applies an exact 5 percent quiet
+discount of 7,500 VND, locks the address, and persists PendingKitchen with a
+COD PaymentTransaction. T-02 verifies Tourist ONLINE Visa approval sets
+Confirmed status and gateway reference. T-03 proves Cu Chi out-of-radius and
+overloaded Hub 3 return eligible equals False with Hub 1 suggested and zero
+orders persisted. T-04 confirms SAIGON10 deducts 10,000 VND while expired,
+archived, below-minimum, and second vouchers are rejected cleanly. T-05 proves
+the 10-minute PendingPayment hold, kitchen exclusion, approved retry, and
+timeout cancellation. Overall, all 28 out of 28 pytest assertions pass.
+
+
+[08:30 – 09:20] Slide 11 — Model 3: Programming (O/R Mapping, 11-Table ERD & SQL DDL)
+[RUBRIC FOCUS: Model 3 — Programming (6 marks) · Object-to-Relational DB Mapping]
+--------------------------------------------------------------------------------
+Entering Model 3 — Programming — our Design Class Diagram maps cleanly into an
+11-table normalized relational schema shown in the ERD on the left, with exact
+SQL DDL for orders and payment_transactions on the right.
+
+Every domain class maps to a table with foreign keys enforced via PRAGMA
+foreign_keys equals ON and database-level CHECK constraints matching our exact
+eleven Order states and four Payment statuses. All currency columns use
+NUMERIC(12,2) to eliminate floating-point drift, and five composite indexes —
+including idx_orders_created_hub_status — accelerate both UC1 checkout and UC4
+reporting across 50,000 orders.
+
+
+[09:20 – 10:10] Slide 12 — Model 3: Programming (Modified Sequence & Derived Python Code)
+[RUBRIC FOCUS: Model 3 — Programming (6 marks) · Direct Design -> Programming Derivation]
+--------------------------------------------------------------------------------
+Here we demonstrate direct design-to-programming derivation. On the left, our
+UC1 Modified Sequence Diagram adds UML 2.5.1 activation bars and concrete SQL
+DAO calls, including PaymentDAO.insert_transaction and
+DatabaseManager.transaction.
+
+On the right are three Python implementations derived directly from those
+operations: Order.calculate_quotation implements exact Decimal arithmetic, ceil
+rounding past 3 kilometers, and 5 percent quiet stacking;
+OrderController.submit_order executes the DR-01 two-phase ONLINE flow,
+persisting PendingPayment before gateway authorization; and
+DatabaseManager.transaction wraps multi-table writes inside an atomic BEGIN
+IMMEDIATE, COMMIT, or ROLLBACK context manager.
+
+
+[10:10 – 11:55] Slide 13 — Live System Demo Walkthrough (1 min 45 sec)
+[RUBRIC FOCUS: Model 3 — Programming (6 marks) · Live Cross-UC End-to-End Execution]
+--------------------------------------------------------------------------------
+[LIVE DEMO CUE — Switch to http://127.0.0.1:8000 (uvicorn running)]
+
+Let us now walk through the live SaigonBite platform running on FastAPI and
+SQLite across all four use cases.
+
+[LIVE DEMO CUE — Step 1: UC1 Fresh Saigon Emerald Storefront (0:00 – 0:40)]
+First, in UC1 Storefront, I select Quiet Hub 1 at 2 of 20 load, add a dish, and
+open the Location Modal to verify our Haversine distance is under 10 kilometers
+— applying the automatic 5 percent Quiet discount. I apply SAIGON10 for 10,000
+VND off, confirm a second voucher is rejected, and submit an ONLINE Visa order.
+[LIVE DEMO CUE — Press Ctrl+Shift+D to briefly show Demo Drawer]
+With Ctrl+Shift+D, the Demo Drawer also lets us trigger out-of-radius Cu Chi,
+Busy Hub Q7, or a declined ONLINE payment with its 10-minute retry countdown.
+
+[LIVE DEMO CUE — Step 2: Footer -> Staff Portal -> 1-click Kitchen Staff (0:40 – 1:05)]
+Second, in the Partner and Staff Portal, one-click Kitchen Staff sign-in opens
+the UC3 Obsidian Dark KDS. Our new order appears in PendingKitchen with phone,
+passport, and street address masked. Clicking Confirm Order atomically moves it
+to Preparing and increments Hub 1 load; clicking Mark Delivered completes
+fulfilment and decrements load.
+
+[LIVE DEMO CUE — Step 3: Switch role to Administrator -> Hub Operations UC2 (1:05 – 1:25)]
+Third, Administrator view opens UC2 Hub Operations, showing live 20-slot load
+meters, capacity thresholds, the busy-hub archive guard, and admin audit logs.
+
+[LIVE DEMO CUE — Step 4: Switch role to Operations Manager -> Analytics UC4 (1:25 – 1:45)]
+Finally, Operations Manager view opens UC4 Executive Analytics, where our
+delivered order immediately updates net sales with a VND 0.00 reconciliation
+delta and clean CSV and PDF exports.
+
+[LIVE DEMO CUE — Switch back to PowerPoint Slide 14]
+
+
+[11:55 – 12:30] Slide 14 — Non-Functional Benchmarks (5/5 Proven)
+[RUBRIC FOCUS: Non-Functional Requirements & Empirical Verification]
+--------------------------------------------------------------------------------
+We empirically verified all five Non-Functional Requirements inside automated
+pytest benchmarks. NFR-01 measured 6.80 milliseconds p95 across 200 UC1
+quotations — over 220 times faster than the 1,500 millisecond target. NFR-02
+aggregated 50,012 seeded orders in 154.39 milliseconds against a 3,000
+millisecond ceiling. NFR-03 fault-injection proved atomic rollback of both
+order status and hub load. NFR-04 confirmed zero raw PII leaks in UC3 payloads.
+And NFR-05 verified a VND 0.00 reconciliation delta across 4.5 billion VND,
+while our full four-use-case E2E test ran in 0.102 seconds.
+
+
+[12:30 – 13:05] Slide 15 — Sprint 1–3 Delivery, Contribution & Academic Integrity
+[RUBRIC FOCUS: Agile Execution, Individual Contribution & Transparent AI Disclosure]
+--------------------------------------------------------------------------------
+Across Sprints 1 to 3, we delivered all 44 out of 44 story points — 18 in
+Sprint 1, 21 in Sprint 2, and 5 in Sprint 3 — burning 112 planned hours to zero
+with over 20 meaningful Git commits under student ID 522H0032.
+
+In accordance with academic integrity guidelines, all Generative AI assistance
+for scaffolding, diagram checks, and QA auditing is transparently logged in our
+AI Usage Log, with every architectural refinement, test execution, and live
+flow manually verified by me.
+
+
+[13:05 – 13:30] Slide 16 — Conclusions, Limitations & Thank You
+[RUBRIC FOCUS: Critical Reflection, Future Roadmap & Final Artifacts]
+--------------------------------------------------------------------------------
+In conclusion, SaigonBite demonstrates unbroken traceability from Analysis
+through Design, Figma UX, SQL, Python code, and 28 automated tests. We also
+acknowledge clear limitations: payment gateways and courier GPS are simulated
+locally, and production scale would move from SQLite to PostgreSQL with full
+JWT RBAC. All artifacts on GitHub Release v2.0 and Figma are ready for review.
+Thank you very much for watching!
+
+================================================================================
+END OF TRANSCRIPT — TOTAL ESTIMATED RUNTIME: 13:30 (UNDER 15:00 LIMIT)
+================================================================================

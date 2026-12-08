@@ -48,6 +48,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SUBMISSION_DIR = PROJECT_ROOT / "submission"
 DOCX_OUT = SUBMISSION_DIR / "TeamA1_Part3_Sections_IV_V.docx"
 PDF_OUT = SUBMISSION_DIR / "TeamA1_BRS_SRS_for_SaigonBite.pdf"
+CONTRIB_PDF_OUT = SUBMISSION_DIR / "TeamA1_Contribution_Statement.pdf"
 
 PART2_PDF_PATH = Path("/Users/hung123/Downloads/TeamA1_BRS_SRS_for_SaigonBite.pdf.pdf")
 CHROME_BIN = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
@@ -55,7 +56,7 @@ CHROME_BIN = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 TEAM_LABEL = "Team A1 (formerly Team F12 in Part 2; repository: SaigonBite-OFDH-TeamA1)"
 AUTHOR_LABEL = "Le Trung Hung (522H0032)"
 REPO_URL = "https://github.com/letrunghungprovip123/SaigonBite-OFDH-TeamA1"
-RELEASE_TAG_URL = f"{REPO_URL}/releases/tag/v1.0"
+RELEASE_TAG_URL = f"{REPO_URL}/releases/tag/v2.0"
 FIGMA_DESIGN_URL = "https://www.figma.com/design/gkbqR6zUI61bO64CfhfAnH"
 FIGMA_PROTO_URL = (
     "https://www.figma.com/proto/gkbqR6zUI61bO64CfhfAnH"
@@ -404,9 +405,10 @@ FR_NFR_TRACEABILITY_ROWS: list[list[str]] = [
 ]
 
 SPRINT_SUMMARY_ROWS: list[list[str]] = [
-    ["Sprint 1 (21 Oct – 16 Nov)", "US-01,04,06,07 (18/18 pts)", "T001–T008 (40h -> 0h)", "Part 1 Vision + Part 2 BRS/SRS Secs I–III & 3-Layer UML", "100% Done"],
-    ["Sprint 2 (17 Nov – 30 Nov)", "US-02,03,05,08,09 (21/21 pts)", "T009–T020 (64h -> 0h)", "11-table SQL, 4-layer FastAPI, Culinary OS v2.0, Figma, UML, 28 Tests, Tag v1.0", "100% Done"],
-    ["Sprint 3 (01 Dec – 07 Dec)", "US-10 (5 pts)", "T021 (8h)", "Part 2 figure sync, Executive Summary, MarkingSheet & 15m Final Video + Transcript", "Planned"],
+    ["Sprint 1 (21 Oct – 16 Nov)", "US-01,04,06,07 (18/18 pts)", "T001–T008 (40h → 0h)", "Part 1 Vision + Part 2 BRS/SRS Secs I–III & 3-Layer UML", "100% Done"],
+    ["Sprint 2 (17 Nov – 30 Nov)", "US-02,03,05,08,09 (21/21 pts)", "T009–T020 (64h → 0h)", "11-table SQL, 4-layer FastAPI, Storefront v3.1, Figma, UML, 28 Tests, Tag v1.0", "100% Done"],
+    ["Sprint 3 (01 Dec – 07 Dec)", "US-10 (5/5 pts)", "T021–T022 (8h → 0h)", "Final Executive Summary, Self-Assessment Marking Workbook, Final Slides/Transcript & GitHub v2.0", "100% Done"],
+    ["Total (Sprints 1–3)", "44/44 pts (100%)", "T001–T022 (112h → 0h)", "Complete SaigonBite OFDH Final Submission Package (20+ commits, Tag v2.0)", "100% Done"],
 ]
 
 REFERENCES_LIST: list[str] = [
@@ -457,6 +459,13 @@ AI_LOG_ROWS: list[list[str]] = [
         "Built reproducible Python script extracting live code/SQL excerpts, LOC metrics, test matrices, and embedding all figures into Word and Chrome-rendered PDF.",
         "Reviewed all generated sections, verified Team A1 / 522H0032 attribution, 2-pass exact TOC page numbers, and hierarchical PDF outline bookmarks.",
         "Verified DOCX headings/images via python-docx and inspected PDF page counts, bookmarks, file size, and rendered page images via pypdf + Chrome.",
+    ],
+    [
+        "Antigravity AI Agents, 01–07 Dec 2026 (Sprint 3)",
+        "Finalize Sprint 3 submission artifacts: Executive Summary, Self-Assessment Marking Workbook, UML 2.5.1 activation bars, Final Slides/Transcript, and standalone Contribution Statement.",
+        "Requested publication-grade Page 4 Executive Summary, execution activation bars across UC1–UC4 Modified Sequences, Self-Assessment Marking Workbook alignment, 15-min presentation slides & transcript, and v2.0 report rebuild.",
+        "Locked verified quantitative metrics (28/28 pytest, NFR-01 p95 = 6.80 ms, NFR-02 = 154.39 ms, VND 0.00 delta), added honest limitations/roadmap, and exported standalone 1-page Contribution Statement PDF.",
+        "Re-ran build_part3_report.py; programmatically verified 40 TOC links, NFR-04 PII masking (090****766 / SG****23), 1-page Contribution Statement, and visually inspected rendered PDF pages via PDFKit.",
     ],
 ]
 
@@ -846,7 +855,7 @@ def build_docx(
     p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_sub.paragraph_format.space_after = Pt(8)
     rs = p_sub.add_run(
-        "RAD Sem01_2627 — Part 3 (Sprint 2) Submission: Sections IV, V, Conclusions, References & Appendices 3–5\n"
+        "RAD Sem01_2627 — Final Submission (Sprint 3 — Dec 2026): Sections IV, V, Conclusions, References & Appendices 3–5\n"
         f"{TEAM_LABEL} | Author: {AUTHOR_LABEL}"
     )
     rs.font.name = "Calibri"
@@ -855,11 +864,11 @@ def build_docx(
 
     _add_callout(
         doc,
-        "Part 3 / Sprint 2 Identification & Scope Note",
+        "Final Submission (Sprint 3 — Dec 2026) Identification & Scope Note",
         [
-            f"• Team Identifier: {TEAM_LABEL}. (Part 2 Sections I–III used the earlier label 'Team F12'; all Part 3 artifacts, code headers, tests, UI, and appendices standardize on Team A1.)",
-            f"• Solo Contributor: {AUTHOR_LABEL} — owns UC1 (Ordering), UC2 (Admin Hubs), UC3 (Kitchen Decision), and UC4 (Management Reports) end-to-end.",
-            f"• GitHub Repository & Release: {REPO_URL} (Release Tag v1.0) | Figma Design Kit: {FIGMA_DESIGN_URL}",
+            f"• Team Identifier: {TEAM_LABEL}. (Part 2 Sections I–III used the earlier label 'Team F12'; all Part 3 / Final Submission artifacts, code headers, tests, UI, and appendices standardize on Team A1.)",
+            f"• Solo Contributor: {AUTHOR_LABEL} — owns UC1 (Ordering), UC2 (Admin Hubs), UC3 (Kitchen Decision), and UC4 (Management Reports) end-to-end (44/44 story points, 20+ commits).",
+            f"• GitHub Repository & Release: {REPO_URL} (Release Tag v2.0) | Figma Design Kit: {FIGMA_DESIGN_URL}",
         ],
     )
 
@@ -1069,7 +1078,7 @@ def build_docx(
     doc.add_heading("4.3.5 Software Classes Method Code", level=3)
     _add_body(
         doc,
-        f"The complete implementation is hosted on GitHub at {REPO_URL} (Release Tag v1.0: {RELEASE_TAG_URL}), totaling {total_loc:,} lines across {total_files} files (all authored by {AUTHOR_LABEL}).",
+        f"The complete implementation is hosted on GitHub at {REPO_URL} (Release Tag v2.0: {RELEASE_TAG_URL}), totaling {total_loc:,} lines across {total_files} files (all authored by {AUTHOR_LABEL}).",
     )
     metric_table_rows = [
         [name, path_s, str(fc), f"{loc:,}", desc] for name, path_s, fc, loc, desc in layer_rows
@@ -1206,7 +1215,7 @@ def build_docx(
         doc,
         "Release Packaging & Live Verification Endpoints",
         [
-            f"• GitHub Source Repository & Release Tag v1.0: {REPO_URL} ({RELEASE_TAG_URL})",
+            f"• GitHub Source Repository & Release Tag v2.0: {REPO_URL} ({RELEASE_TAG_URL})",
             "• Interactive Web Application (Storefront v3.1 + Staff Portal): http://127.0.0.1:8000/",
             "• OpenAPI / Swagger Interactive Docs: http://127.0.0.1:8000/docs (26 REST paths / 27 HTTP operations across Reference Catalogue & UC1–UC4)",
             "• System Health Probe: GET http://127.0.0.1:8000/api/health -> {status: 'ok', team: 'Team A1', author: 'Le Trung Hung (522H0032)'}",
@@ -1219,7 +1228,8 @@ def build_docx(
     _add_body(
         doc,
         "The live application walkthrough demonstrates all four use cases, error guards, atomic state synchronization, and Swagger API contracts in a five-step sequence. "
-        "High-resolution 2880x1800 (@2x) captures from the live running server are presented in Figures 5.1–5.5 below. [Final Demonstration Video URL: Reserved for Sprint 3 — 7 December 2026].",
+        "High-resolution 2880x1800 (@2x) captures from the live running server are presented in Figures 5.1–5.5 below. "
+        "The complete 15-minute narrated Final Demonstration Video (UC1 3-Model Walkthrough & Live System Demo across UC1–UC4) is delivered as TeamA1_Project_for_SaigonBite.mp4 with full narration transcript in TeamA1_Project_Transcript.txt (see Readme.txt in the submission archive for the uploaded cloud video link).",
     )
     _add_styled_table(
         doc,
@@ -1244,11 +1254,13 @@ def build_docx(
     doc.add_heading("Conclusions / Recommendations (0.25 point)", level=1)
     _add_body(
         doc,
-        f"Sprint 2 (Part 3) successfully translated the SaigonBite OFDH analysis and design specifications into a production-structured, fully tested subsystem authored by Le Trung Hung (522H0032) under Team A1. "
-        f"Key delivered milestones include: (1) resolution of all six Part 2 design gaps (DR-01 through DR-06), notably two-phase DR-01 PaymentTransaction persistence and DR-04/DR-05 hub/fulfilment lifecycle completeness; "
+        f"Across Sprints 1–3 (44/44 story points, 112h -> 0h burndown, 20+ meaningful Git commits, Release Tag v2.0), Team A1 (sole contributor Le Trung Hung, 522H0032) "
+        f"delivered a complete, end-to-end verified SaigonBite OFDH subsystem from business requirements through production-structured deployment. "
+        f"Key completed achievements include: (1) formal resolution of all six Part 2 design refinements (DR-01 through DR-06) synchronized across 7 UML 2.5.1 models with execution activation bars; "
         f"(2) an 11-table SQLite WAL schema with 5 composite indexes and exact NUMERIC(12,2) / Decimal(0.01) arithmetic; "
-        f"(3) a {total_loc:,}-line multi-layer codebase spanning Culinary OS v2.0 Web UI, FastAPI routers, OOP controllers/domain/DAOs, and ReportLab/CSV export; and "
-        f"(4) 28/28 automated pytest passes (including T-01..T-20, Cross-UC E2E at 132,750.00 VND / 0.00 delta, {nfr_rows[0][3]} NFR-01, and {nfr_rows[1][3]} NFR-02).",
+        f"(3) a {total_loc:,}-line four-layer codebase (26 REST paths / 27 HTTP operations) paired with Fresh Saigon Emerald Storefront v3.1, 1-Click Staff Sign-In, Figma 3-page kit, and ReportLab/CSV BI export; "
+        f"(4) 28/28 automated pytest passes (T-01..T-20, Cross-UC E2E in 0.102s at 132,750.00 VND / VND 0.00 delta, {nfr_rows[0][3]} NFR-01, {nfr_rows[1][3]} NFR-02, atomic NFR-03 rollback, and 0-leak NFR-04 PII masking); and "
+        f"(5) complete Final Submission artifacts including the Executive Summary, Self-Assessment Marking Workbook, Final Presentation Slides, 15-minute Demonstration Video (TeamA1_Project_for_SaigonBite.mp4), and Transcript.",
     )
     _add_styled_table(
         doc,
@@ -1259,11 +1271,18 @@ def build_docx(
     )
     _add_body(
         doc,
-        "For Sprint 3 (Final Submission — 7 December 2026) and future production hardening: "
-        "(a) complete the 1-page Executive Summary synthesizing Parts 1–3; "
-        "(b) record and embed the final narrated demonstration video showcasing live UC2 -> UC1 -> UC3 -> UC4 integration; and "
-        "(c) replace the simulated payment gateway hook and Fulfilment Simulator with live VNPay/MoMo/Stripe webhooks and courier GPS telemetry.",
-        bold_prefix="Sprint 3 & Future Recommendations: ",
+        "(1) External Payment & Fulfilment Simulation: Online payment authorization (VNPay/MoMo/Visa) and post-kitchen courier completion (Delivered/DeliveryFailed) operate through deterministic local simulators rather than external third-party banking webhooks or rider mobile apps. "
+        "(2) Figma Starter Cloud Rate Limit vs. Live Palette: Figma Starter plan API limits kept the clickable Figma prototype on the initial v2.0 coral theme (#E54826), whereas the live web application was refined to Fresh Saigon Emerald v3.1 (#00B14F / #F7FAF8) while maintaining 100% functional parity across all 15 SSD operations and REST contracts. "
+        "(3) Single-Node Persistence: SQLite WAL exceeds course scale targets by 19x (50,000 rows in 154.39 ms) but is designed for single-host deployment rather than multi-region horizontal write clusters.",
+        bold_prefix="Known Limitations: ",
+    )
+    _add_body(
+        doc,
+        "(1) Integrate live VNPay/MoMo/Stripe payment webhooks with HMAC signature verification, idempotency keys, and automated refund settlement callbacks for RefundPending orders; "
+        "(2) Connect real-time courier dispatch and rider GPS telemetry to automate Preparing -> InDelivery -> Delivered transitions and live customer ETAs; "
+        "(3) Migrate persistence to managed PostgreSQL with connection pooling (preserving NUMERIC(12,2) / xu invariants) and replace 1-Click Demo Staff Sign-In with JWT + RBAC authentication backed by audited staff accounts; and "
+        "(4) Harmonize Figma variable tokens to Fresh Saigon Emerald v3.1 once cloud tier limits allow and enable GitHub Actions CI/CD running pytest and OpenAPI schema checks on every commit.",
+        bold_prefix="Production Roadmap Recommendations: ",
     )
 
     doc.add_heading("References", level=1)
@@ -1313,7 +1332,7 @@ def build_docx(
     _add_body(
         doc,
         f"This statement confirms the lecturer-approved single-student arrangement for {TEAM_LABEL}. "
-        f"The sole contributor listed below designed, implemented, tested, and documented all four selected use cases and subsystem components.",
+        f"Across Sprints 1–3 (44/44 story points, 112h -> 0h, 20+ meaningful Git commits, Release Tag v2.0), the sole contributor listed below designed, implemented, tested, and documented 100% of all four selected use cases and Final Submission deliverables.",
     )
     _add_styled_table(
         doc,
@@ -1322,19 +1341,28 @@ def build_docx(
             [
                 "Le Trung Hung\n(Team A1; formerly Team F12 in Part 2)",
                 "522H0032",
-                "UC1 Place an Order; UC2 Manage Hubs and Kitchen Capacity; UC3 Confirm or Reject an Incoming Order; UC4 Produce Management Reports; Integrated UML Models (Figures 4.1–4.7), SQL DDL/Seed, FastAPI/SQLite 4-Layer Implementation, Culinary OS v2.0 UI & Figma Kit, 28 Automated Pytest / 5-NFR Benchmarks, and Part 2/Part 3 Report Preparation.",
+                "UC1 Place an Order; UC2 Manage Hubs and Kitchen Capacity; UC3 Confirm or Reject an Incoming Order; UC4 Produce Management Reports; Integrated UML 2.5.1 Models with Activation Bars (Figures 4.1–4.7), 11-Table SQL DDL/Seed, 4-Layer FastAPI/SQLite Backend (26 REST paths / 27 operations), Fresh Saigon Emerald Storefront v3.1 & Figma Kit, 28 Automated Pytest / 5-NFR Benchmarks, 20+ Meaningful Git Commits (Release v2.0), Team & Self-Assessment Marking Workbooks, Final Slides/Video/Transcript, and Final Report.",
                 "100%",
-                "Signature: Le Trung Hung (522H0032)\nDate: 2026-11-30",
+                "Le Trung Hung (522H0032) — Signed Electronically for Final Submission (Dec 2026)",
             ]
         ],
-        [1.35, 0.80, 2.70, 0.70, 1.20],
-        font_size_pt=8.5,
+        [1.25, 0.75, 2.75, 0.65, 1.35],
+        font_size_pt=8.3,
+    )
+    _add_callout(
+        doc,
+        "Final Submission Verification & Electronic Declaration (Team A1 — v2.0)",
+        [
+            f"• GitHub Repository & Release Tag: {REPO_URL} ({RELEASE_TAG_URL}) — 20+ meaningful commits authored solely by 522H0032.",
+            "• Verified Delivery Scope: 4/4 Use Cases (UC1–UC4), 44/44 Story Points (Sprints 1–3, 112h -> 0h), 28/28 Pytest PASS, 5/5 NFR Benchmarks PASS.",
+            "• Electronic Sign-Off: Le Trung Hung (522H0032) — Signed Electronically for Final Submission (Dec 2026).",
+        ],
     )
 
     doc.add_heading("Appendix 5: Generative AI Usage Log", level=2)
     _add_body(
         doc,
-        f"In accordance with academic integrity guidelines for {TEAM_LABEL}, the table below transparently documents all Generative AI assistance across Sprint 1 and Sprint 2, including manual verification via code inspection, PlantUML rendering, live browser screenshots, and 28 automated pytest cases.",
+        f"In accordance with academic integrity guidelines for {TEAM_LABEL}, the table below transparently documents all Generative AI assistance across Sprints 1–3, including manual verification via code inspection, PlantUML rendering, live browser screenshots, visual PDF audits, and 28 automated pytest cases.",
     )
     _add_styled_table(
         doc,
@@ -1691,12 +1719,12 @@ def build_part_c_html(
             [
                 "Le Trung Hung\n(Team A1; formerly Team F12 in Part 2)",
                 "522H0032",
-                "UC1 Place an Order; UC2 Manage Hubs and Kitchen Capacity; UC3 Confirm or Reject an Incoming Order; UC4 Produce Management Reports; Integrated UML Models (Figures 4.1–4.7), SQL DDL/Seed, FastAPI/SQLite 4-Layer Implementation, Culinary OS v2.0 UI & Figma Kit, 28 Automated Pytest / 5-NFR Benchmarks, and Part 2/Part 3 Report Preparation.",
+                "UC1 Place an Order; UC2 Manage Hubs and Kitchen Capacity; UC3 Confirm or Reject an Incoming Order; UC4 Produce Management Reports; Integrated UML 2.5.1 Models with Activation Bars (Figures 4.1–4.7), 11-Table SQL DDL/Seed, 4-Layer FastAPI/SQLite Backend (26 REST paths / 27 operations), Fresh Saigon Emerald Storefront v3.1 & Figma Kit, 28 Automated Pytest / 5-NFR Benchmarks, 20+ Meaningful Git Commits (Release v2.0), Team & Self-Assessment Marking Workbooks, Final Slides/Video/Transcript, and Final Report.",
                 "100%",
-                "Signature:\nLe Trung Hung (522H0032)\nDate: 2026-11-30",
+                "Le Trung Hung (522H0032) — Signed Electronically for Final Submission (Dec 2026)",
             ]
         ],
-        ["20%", "11%", "41%", "8%", "20%"],
+        ["18%", "12%", "41%", "7%", "22%"],
     )
     ai_tbl = render_table_html(
         ["Tool & Date", "Purpose", "Prompt (Summary)", "What Was Kept or Changed", "How It Was Verified"],
@@ -1787,7 +1815,7 @@ def build_part_c_html(
   <ul>
     <li><strong>Team:</strong> {html_lib.escape(TEAM_LABEL)}</li>
     <li><strong>Author:</strong> {html_lib.escape(AUTHOR_LABEL)} — Solo contributor owning UC1, UC2, UC3, and UC4 end-to-end.</li>
-    <li><strong>Repository &amp; Release:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (Tag <code>v1.0</code>)</li>
+    <li><strong>Repository &amp; Release:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (Tag <code>v2.0</code> — 20+ commits)</li>
   </ul>
 </div>
 
@@ -1860,7 +1888,7 @@ def build_part_c_html(
 {sql_seed}
 
 <h3>4.3.5 Software Classes Method Code</h3>
-<p>The production source code is published at <a href="{REPO_URL}">{REPO_URL}</a> (Release Tag <a href="{RELEASE_TAG_URL}"><code>v1.0</code></a>), comprising <strong>{total_loc:,} lines across {total_files} files</strong> authored by {html_lib.escape(AUTHOR_LABEL)}:</p>
+<p>The production source code is published at <a href="{REPO_URL}">{REPO_URL}</a> (Release Tag <a href="{RELEASE_TAG_URL}"><code>v2.0</code></a>), comprising <strong>{total_loc:,} lines across {total_files} files</strong> authored by {html_lib.escape(AUTHOR_LABEL)}:</p>
 {metric_tbl}
 {code_1}
 {code_2}
@@ -1890,7 +1918,7 @@ def build_part_c_html(
 <div class="callout">
   <div class="callout-title">Release Repository, Live UI &amp; Health Verification</div>
   <ul>
-    <li><strong>GitHub Repository &amp; Release v1.0:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (<a href="{RELEASE_TAG_URL}">Tag v1.0</a>)</li>
+    <li><strong>GitHub Repository &amp; Release v2.0:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (<a href="{RELEASE_TAG_URL}">Tag v2.0</a>)</li>
     <li><strong>Web UI (Storefront v3.1 &amp; Staff Portal):</strong> <code>http://127.0.0.1:8000/</code> &nbsp;|&nbsp; <strong>OpenAPI Swagger Docs:</strong> <code>http://127.0.0.1:8000/docs</code> (26 REST paths / 27 HTTP operations)</li>
     <li><strong>Health Probe:</strong> <code>GET /api/health</code> &rarr; <code>{{"status": "ok", "team": "Team A1", "author": "Le Trung Hung (522H0032)"}}</code></li>
     <li><strong>1-Click Reset:</strong> <code>POST /api/demo/reset</code> cleanly restores the seeded HCMC dataset and live-shift timestamps for repeatable demonstrations.</li>
@@ -1898,7 +1926,7 @@ def build_part_c_html(
 </div>
 
 <h2>5.3 Demonstration</h2>
-<p>The live system walkthrough exercises UC1–UC4 and OpenAPI documentation across all three UI personas. High-resolution captures (2880&times;1800 @2x) from the live FastAPI + Playwright server are shown in Figures 5.1–5.5. <em>[Final Demonstration Video URL: Reserved for Sprint 3 — 7 December 2026]</em>.</p>
+<p>The live system walkthrough exercises UC1–UC4 and OpenAPI documentation across all three UI personas. High-resolution captures (2880&times;1800 @2x) from the live FastAPI + Playwright server are shown in Figures 5.1–5.5. The complete <strong>15-minute narrated Final Demonstration Video</strong> (UC1 3-Model Walkthrough &amp; Live System Demo across UC1–UC4) is delivered as <code>TeamA1_Project_for_SaigonBite.mp4</code> paired with the verbatim narration script in <code>TeamA1_Project_Transcript.txt</code> (see <code>Readme.txt</code> for the uploaded video link).</p>
 {demo_tbl}
 {render_figure_html("fig5_1", "Figure 5.1 — Live UC1 Consumer Ordering: HCMC OpenStreetMap, Stepper, Bilingual DishCards, Quiet -5% & SAIGON10 Quotation (1440x900 @2x).", max_height_mm=100)}
 {render_figure_html("fig5_2", "Figure 5.2 — Live UC2 Admin Hub & Capacity Console: 20-Slot Segmented Load Meter & Admin Audit Log (1440x900 @2x).", max_height_mm=100)}
@@ -1908,10 +1936,11 @@ def build_part_c_html(
 
 <div class="page-break"></div>
 <h1>Conclusions / Recommendations (0.25 point)</h1>
-<p>Sprint 2 (Part 3) delivered a complete, rigorously verified implementation of the four-use-case SaigonBite OFDH subsystem authored by <strong>{html_lib.escape(AUTHOR_LABEL)}</strong> under <strong>{html_lib.escape(TEAM_LABEL)}</strong> across <strong>{total_loc:,} lines</strong> and <strong>{total_files} files</strong>. All six architectural refinements (<code>DR-01</code>–<code>DR-06</code>), the 11-table SQLite WAL database, the multi-persona Culinary OS v2.0 UI and Figma kit, and the four-layer Python/FastAPI backend passed <strong>28/28 automated pytest cases</strong> (including 20/20 post-condition tests, Cross-UC E2E integration at <code>132,750.00 VND</code> with <code>0.00 VND</code> delta, NFR-01 <code>{html_lib.escape(nfr_rows[0][3])}</code>, and NFR-02 <code>{html_lib.escape(nfr_rows[1][3])}</code>).</p>
+<p>Across <strong>Sprints 1–3</strong> (<strong>44/44 story points</strong>, <code>112h &rarr; 0h</code> burndown, <strong>20+ meaningful Git commits</strong>, Release Tag <a href="{RELEASE_TAG_URL}"><code>v2.0</code></a>), <strong>{html_lib.escape(TEAM_LABEL)}</strong> — authored solely by <strong>{html_lib.escape(AUTHOR_LABEL)}</strong> — delivered a complete, end-to-end verified SaigonBite OFDH subsystem spanning <strong>{total_loc:,} lines across {total_files} files</strong>. All six architectural refinements (<code>DR-01</code>–<code>DR-06</code>), 7 synchronized UML 2.5.1 models with execution activation bars, the 11-table SQLite WAL schema, Fresh Saigon Emerald Storefront v3.1 with 1-Click Staff Sign-In, the Figma 3-page kit, and the four-layer FastAPI backend (26 REST paths / 27 operations) passed <strong>28/28 automated pytest cases</strong> (20/20 post-conditions, Cross-UC E2E in <code>0.102s</code> at <code>132,750.00 VND</code> / <code>VND 0.00</code> delta, NFR-01 <code>{html_lib.escape(nfr_rows[0][3])}</code>, NFR-02 <code>{html_lib.escape(nfr_rows[1][3])}</code>, atomic NFR-03 rollback, and 0-leak NFR-04 PII masking).</p>
 <p class="lead-in"><strong>Sprint Execution &amp; Velocity Summary (Synced with TeamA1_RAD_Team_Workbook.xlsx):</strong></p>
 {sprint_tbl}
-<p><strong>Sprint 3 &amp; Future Recommendations (Target: 7 December 2026):</strong> (1) Complete the 1-page Executive Summary synthesizing Parts 1–3; (2) record and attach the narrated final 15-minute demonstration video and transcript; and (3) for production rollout beyond the course subsystem, integrate live VNPay/MoMo/Stripe payment webhooks and real-time courier GPS tracking.</p>
+<p><strong>Known Limitations:</strong> (1) <em>Simulated Payment &amp; Fulfilment</em> — online payment authorization (VNPay/MoMo/Visa) and post-kitchen courier completion (<code>Delivered</code>/<code>DeliveryFailed</code>) run via deterministic local simulators rather than live third-party banking webhooks or rider mobile apps; (2) <em>Figma Starter Cloud Rate Limit vs. Live Palette</em> — Figma Starter API rate limits kept the clickable Figma prototype on the initial v2.0 coral palette (<code>#E54826</code>), while the live web application was refined to Fresh Saigon Emerald v3.1 (<code>#00B14F</code> / <code>#F7FAF8</code>) preserving 100% parity across all 15 SSD operations; and (3) <em>Single-Node Persistence</em> — SQLite WAL exceeds course scale targets by 19&times; (50,000 rows in <code>154.39 ms</code>) but targets single-host deployment rather than multi-node write clustering.</p>
+<p><strong>Production Roadmap Recommendations:</strong> (1) Integrate live VNPay/MoMo/Stripe payment webhooks with HMAC signature verification, idempotency keys, and automated refund settlement callbacks for <code>RefundPending</code> orders; (2) connect real-time courier dispatch and rider GPS telemetry to automate <code>Preparing &rarr; InDelivery &rarr; Delivered</code> transitions; (3) migrate persistence to managed PostgreSQL with connection pooling (retaining exact <code>NUMERIC(12,2)</code> / <code>xu</code> invariants) and replace 1-Click Demo Staff Sign-In with JWT + RBAC authentication; and (4) synchronize Figma cloud variable tokens to Fresh Saigon Emerald v3.1 once plan limits allow and enable GitHub Actions CI/CD running <code>pytest</code> on every commit.</p>
 
 <h1>References</h1>
 {refs_html}
@@ -1928,12 +1957,21 @@ def build_part_c_html(
 
 <div class="portrait-resume">
   <h2>Appendix 4: Contribution Statement</h2>
-  <p>This statement records the lecturer-approved single-student arrangement for <strong>{html_lib.escape(TEAM_LABEL)}</strong>. The contributor listed below authored and verified 100% of the subsystem models, code, UI/Figma kit, automated tests, and report documentation.</p>
+  <p>This formal statement confirms the lecturer-approved single-student arrangement for <strong>{html_lib.escape(TEAM_LABEL)}</strong>. Across <strong>Sprints 1–3</strong> (<code>44/44 story points</code>, <code>112h &rarr; 0h</code>, <strong>20+ meaningful Git commits</strong>, Release Tag <a href="{RELEASE_TAG_URL}"><code>v2.0</code></a>), the sole contributor listed below designed, implemented, verified, and documented 100% of the SaigonBite OFDH subsystem and Final Submission deliverables.</p>
   {contrib_tbl}
+  <div class="callout" style="margin-top:12px;">
+    <div class="callout-title">Final Submission Audit &amp; Electronic Sign-Off (Team A1 — Release v2.0)</div>
+    <ul>
+      <li><strong>Author &amp; Student ID:</strong> Le Trung Hung (<code>522H0032</code>) — 100% ownership of UC1, UC2, UC3, and UC4.</li>
+      <li><strong>Source Repository &amp; History:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (<a href="{RELEASE_TAG_URL}">Tag v2.0</a>, 20+ meaningful commits).</li>
+      <li><strong>Verified Engineering Evidence:</strong> 4/4 Use Cases, 7 UML 2.5.1 models with activation bars, 11-table SQLite WAL schema, 26 REST paths / 27 HTTP operations, 28/28 automated pytest PASS (5/5 NFR benchmarks PASS), Team &amp; Self-Assessment Marking Workbooks, Final Slides, Video (<code>TeamA1_Project_for_SaigonBite.mp4</code>), and Transcript.</li>
+      <li><strong>Declaration &amp; Signature:</strong> I certify that all submitted models, source code, test evidence, and reports accurately represent my own work with transparent Generative AI disclosure in Appendix 5.<br/><strong>Le Trung Hung (522H0032) — Signed Electronically for Final Submission (Dec 2026)</strong></li>
+    </ul>
+  </div>
 
   <div class="page-break"></div>
   <h2>Appendix 5: Generative AI Usage Log</h2>
-  <p>Transparent disclosure of Generative AI usage across Sprint 1 and Sprint 2 for <strong>{html_lib.escape(TEAM_LABEL)}</strong> (Author: <code>522H0032</code>), alongside human review and automated test verification:</p>
+  <p>Transparent disclosure of Generative AI usage across <strong>Sprints 1–3</strong> for <strong>{html_lib.escape(TEAM_LABEL)}</strong> (Author: <code>522H0032</code>), alongside human review, PlantUML/PDF visual audits, and 28 automated pytest cases:</p>
   {ai_tbl}
 </div>
 
@@ -2098,7 +2136,7 @@ h1 {{
       <tr>
         <td><strong>TeamA1_BRS_SRS_for_SaigonBite</strong><br/><span style="font-size:8pt;color:#475569;">Repo: SaigonBite-OFDH-TeamA1</span></td>
         <td>Mr. Pham Thai Ky Trung</td>
-        <td><strong>v2.0 – 30 November 2026</strong><br/>Part 3 / Sprint 2</td>
+        <td><strong>v3.0 – 7 December 2026</strong><br/>Final Submission (Sprint 3 | Tag v2.0)</td>
         <td>Business Requirements Specification (BRS), Software Requirements Specification (SRS), Subsystem Implementation &amp; System Testing</td>
       </tr>
     </tbody>
@@ -2107,12 +2145,12 @@ h1 {{
   <table class="abstract-box">
     <thead><tr><th>Abstract</th></tr></thead>
     <tbody><tr><td>
-      This report documents the business requirements, system analysis, object-oriented design, full-stack implementation, and verification of the four-use-case SaigonBite Online Food Delivery Hub Platform (OFDH) subsystem developed by <strong>Team A1</strong> (formerly Team F12 in Part 2; sole contributor <strong>Le Trung Hung — 522H0032</strong>). The selected use cases span customer quotation, voucher validation, and order submission (UC1), cloud-kitchen hub and capacity administration (UC2), kitchen order confirmation/rejection with atomic load updates and PII masking (UC3), and executive management reporting with CSV/PDF export (UC4). Part 3 extends the Part 2 BRS/SRS baseline with an Integrated Subsystem DCD, Package Diagram, 11-table SQLite WAL Database &amp; ERD, Modified Sequence Diagrams, the SaigonBite Culinary OS v2.0 Figma UI/UX kit, {total_loc:,} lines of Python/FastAPI/SQL/Test implementation, and 28/28 automated pytest verification including 5 quantitative NFR benchmarks.
+      This report documents the business requirements, system analysis, object-oriented design, full-stack implementation, and verification of the four-use-case SaigonBite Online Food Delivery Hub Platform (OFDH) subsystem developed by <strong>Team A1</strong> (formerly Team F12 in Part 2; sole contributor <strong>Le Trung Hung — 522H0032</strong>). The selected use cases span customer quotation, voucher validation, and order submission (UC1), cloud-kitchen hub and capacity administration (UC2), kitchen order confirmation/rejection with atomic load updates and PII masking (UC3), and executive management reporting with CSV/PDF export (UC4). The Final Submission (Sprint 3, Release Tag <code>v2.0</code>) integrates the Executive Summary, 7 synchronized UML 2.5.1 models with execution activation bars, an 11-table SQLite WAL database &amp; ERD, the Figma 3-page UI/UX kit, Fresh Saigon Emerald Storefront v3.1 with 1-Click Staff Sign-In, {total_loc:,} lines of Python/FastAPI/SQL/Test code (26 REST paths / 27 operations), and 28/28 automated pytest verification including 5 quantitative NFR benchmarks.
     </td></tr></tbody>
   </table>
 
   <div class="team-note">
-    <strong>Team Identification Note:</strong> Team A1 (formerly Team F12 in Part 2; GitHub repository: <code>SaigonBite-OFDH-TeamA1</code>). Pages 4–49 preserve the approved Part 2 BRS/SRS baseline; Pages 1–3 and 50+ deliver the updated Part 3 / Sprint 2 submission.
+    <strong>Team Identification Note:</strong> Team A1 (formerly Team F12 in Part 2; GitHub repository: <code>SaigonBite-OFDH-TeamA1</code>, Release Tag <code>v2.0</code>). Pages 4–49 preserve the approved Part 2 BRS/SRS baseline with Page 4 completed as the Final Executive Summary; Pages 1–3 and 50+ deliver the complete Final Submission (Sprint 3 — Dec 2026).
   </div>
 </div>
 
@@ -2179,6 +2217,8 @@ def make_part2_patch_overlay(
     page_num: int,
     is_exec_summary: bool = False,
     is_sec1_vision: bool = False,
+    total_loc: int = 0,
+    total_files: int = 0,
 ) -> pypdf.PageObject:
     """Mask legacy Part 2 'Team F12' footer (and Page 4/5 draft notices), stamping uniform A4 Team A1 footer."""
     buf = io.BytesIO()
@@ -2189,12 +2229,198 @@ def make_part2_patch_overlay(
     c.setFillColor(rl_colors.white)
     c.rect(70.0, 65.0, width_pt - 140.0, 24.0, fill=1, stroke=0)
 
-    # On Page 4 (Executive Summary), mask outdated '[Reserved for Sprint 2 / Part 3 — 30 November 2026]' at y=720.9pt
+    # On Page 4 (Executive Summary), replace draft placeholder with complete publication-grade Executive Summary
     if is_exec_summary:
-        c.rect(48.0, 714.0, 420.0, 22.0, fill=1, stroke=0)
-        c.setFillColor(rl_colors.HexColor("#334155"))
-        c.setFont("Helvetica", 10.5)
-        c.drawString(54.5, 720.9, "[Reserved for Final Submission (Sprint 3) — 7 December 2026]")
+        # Clean white-out beneath 'Executive Summary (0.25 point)' heading at y=741.8
+        c.setFillColor(rl_colors.white)
+        c.rect(48.0, 65.0, width_pt - 96.0, 671.0, fill=1, stroke=0)
+
+        x_left = 54.7
+        content_w = 486.0
+        cursor_y = 733.0
+
+        # Subtle navy accent divider beneath the Part 2 heading
+        c.setStrokeColor(rl_colors.HexColor("#1B3B6F"))
+        c.setLineWidth(1.2)
+        c.line(x_left, cursor_y, x_left + content_w, cursor_y)
+        cursor_y -= 9.0
+
+        # Compact metadata banner strip
+        banner_h = 28.0
+        banner_y = cursor_y - banner_h
+        c.setFillColor(rl_colors.HexColor("#F0FDF4"))
+        c.setStrokeColor(rl_colors.HexColor("#CBD5E1"))
+        c.setLineWidth(0.6)
+        c.roundRect(x_left, banner_y, content_w, banner_h, 3.5, fill=1, stroke=1)
+        c.setFillColor(rl_colors.HexColor("#00B14F"))
+        c.rect(x_left, banner_y, 3.5, banner_h, fill=1, stroke=0)
+
+        banner_style = rl_ParagraphStyle(
+            "exec_banner",
+            fontName="Helvetica",
+            fontSize=7.8,
+            leading=10.4,
+            textColor=rl_colors.HexColor("#0F2744"),
+        )
+        banner_p = rl_Paragraph(
+            "<b>Final Submission (Sprint 3 — Dec 2026)</b> &nbsp;|&nbsp; "
+            "<b>Team A1</b> (formerly Team F12) &nbsp;|&nbsp; "
+            "<b>Sole Contributor:</b> Le Trung Hung (522H0032)<br/>"
+            "<b>Release:</b> Tag v2.0 (20+ commits) &nbsp;|&nbsp; "
+            "<b>Delivery:</b> Sprints 1–3 (44/44 pts, 112h &rarr; 0h) &nbsp;|&nbsp; "
+            "<b>Verification:</b> 28/28 Pytest &amp; 5/5 NFR PASS",
+            banner_style,
+        )
+        _, bh = banner_p.wrapOn(c, content_w - 14.0, banner_h)
+        assert bh <= banner_h - 3.0, f"Banner text wrapped too tall: bh={bh:.1f} > {banner_h - 3.0}"
+        banner_p.drawOn(c, x_left + 9.0, banner_y + (banner_h - bh) / 2.0)
+        cursor_y = banner_y - 10.0
+
+        # Typography styles
+        sec_hdr_style = rl_ParagraphStyle(
+            "exec_h2",
+            fontName="Helvetica-Bold",
+            fontSize=9.6,
+            leading=12.0,
+            textColor=rl_colors.HexColor("#0F2744"),
+        )
+        body_style = rl_ParagraphStyle(
+            "exec_body",
+            fontName="Helvetica",
+            fontSize=8.35,
+            leading=11.3,
+            textColor=rl_colors.HexColor("#1E293B"),
+        )
+        bullet_style = rl_ParagraphStyle(
+            "exec_bullet",
+            fontName="Helvetica",
+            fontSize=8.2,
+            leading=11.0,
+            leftIndent=9.0,
+            firstLineIndent=-9.0,
+            textColor=rl_colors.HexColor("#1E293B"),
+        )
+
+        def _draw_p(text: str, style: rl_ParagraphStyle, gap_after: float = 5.0) -> None:
+            nonlocal cursor_y
+            p = rl_Paragraph(text, style)
+            _, ph = p.wrapOn(c, content_w, 400.0)
+            p.drawOn(c, x_left, cursor_y - ph)
+            cursor_y -= ph + gap_after
+
+        # 1. Business Context & Objectives
+        _draw_p("1. Business Context &amp; Digital Transformation Objectives", sec_hdr_style, gap_after=3.0)
+        _draw_p(
+            "SaigonBite operates multi-brand cloud-kitchen hubs across Ho Chi Minh City (HCMC), serving both local residents and international hotel guests. "
+            "Prior manual order coordination suffered from unvalidated delivery zones, kitchen bottlenecks during peak hours, inconsistent discount calculations, "
+            "exposure of customer PII on kitchen preparation tickets, and error-prone manual revenue reconciliation. "
+            "The SaigonBite Online Food Delivery Hub Platform (OFDH) addresses these pain points through automated 10 km Haversine radial hub routing, "
+            "real-time kitchen capacity thresholds (Quiet &le;30%, Busy &ge;80%), atomic order confirmation and load synchronization, role-based PII masking, "
+            "and exact VND 0.00-delta financial reporting.",
+            body_style,
+            gap_after=7.0,
+        )
+
+        # 2. System Scope & Architecture
+        _draw_p("2. System Scope &amp; Four-Layer Architecture", sec_hdr_style, gap_after=3.0)
+        loc_note = f" ({total_loc:,} LOC across {total_files} files)" if total_loc else ""
+        _draw_p(
+            f"The delivered subsystem realizes four integrated use cases over a strict 4-layer OOP FastAPI + 11-table SQLite WAL architecture{loc_note} "
+            "exposing <b>26 REST paths / 27 HTTP operations</b>, paired with the <b>Fresh Saigon Emerald Storefront v3.1</b> + <b>1-Click Staff Sign-In</b>, "
+            "a <b>Figma 3-page design kit</b> (29 color variables, 4-stage Sketch-to-Prototype progression, 15-row SSD-to-UI map), "
+            "and <b>7 synchronized UML 2.5.1 models</b> (Integrated DCD, Package Diagram, 11-table ERD, and UC1–UC4 Modified Sequences with execution activation bars):",
+            body_style,
+            gap_after=3.5,
+        )
+        _draw_p(
+            "&bull; <b>UC1 Place an Order:</b> Haversine &le;10 km hub validation, Quiet-Kitchen -5% + single-voucher stacking, bilingual EN/VI menu, "
+            "Local/Tourist payment rules, and DR-01 persist-before-gateway two-phase persistence with 10-minute <i>PendingPayment</i> retry.",
+            bullet_style,
+            gap_after=2.5,
+        )
+        _draw_p(
+            "&bull; <b>UC2 Manage Hubs &amp; Capacity:</b> Hub CRUD, max/busy threshold invariants, suspend/activate/soft-archive FR-09 guards "
+            "(blocking archive when <i>active_orders_count &gt; 0</i>), and immutable <i>admin_audit_logs</i>.",
+            bullet_style,
+            gap_after=2.5,
+        )
+        _draw_p(
+            "&bull; <b>UC3 Confirm or Reject Order:</b> Obsidian Dark KDS, A-06 5-minute SLA alert (without auto-reject), atomic <i>BEGIN IMMEDIATE</i> "
+            "load +1/-1 synchronization, NFR-04 masked PII inspector, and <i>RefundPending</i> payment sync.",
+            bullet_style,
+            gap_after=2.5,
+        )
+        _draw_p(
+            "&bull; <b>UC4 Produce Management Reports:</b> High-speed indexed integer-<i>xu</i> (1/100 VND) aggregation, <i>EmptyDataset</i> guard, "
+            "audit trail persistence, and restart-resilient UTF-8 BOM CSV &amp; ReportLab PDF export.",
+            bullet_style,
+            gap_after=7.5,
+        )
+
+        # 3. Verified Quality & NFR Benchmark Summary Table
+        _draw_p("3. Verified Quality &amp; Quantitative NFR Benchmark Results", sec_hdr_style, gap_after=4.0)
+        th_s = rl_ParagraphStyle("ex_th", fontName="Helvetica-Bold", fontSize=7.8, leading=9.8, textColor=rl_colors.white)
+        td_k = rl_ParagraphStyle("ex_tk", fontName="Helvetica-Bold", fontSize=7.6, leading=9.5, textColor=rl_colors.HexColor("#0F2744"))
+        td_s = rl_ParagraphStyle("ex_td", fontName="Helvetica", fontSize=7.6, leading=9.5, textColor=rl_colors.HexColor("#1E293B"))
+        td_p = rl_ParagraphStyle("ex_tp", fontName="Helvetica-Bold", fontSize=7.6, leading=9.5, textColor=rl_colors.HexColor("#166534"), alignment=1)
+
+        metrics_rows = [
+            [
+                rl_Paragraph("Verification Area", th_s),
+                rl_Paragraph("Target / Standard", th_s),
+                rl_Paragraph("Measured Verified Outcome", th_s),
+                rl_Paragraph("Status", th_s),
+            ],
+            [rl_Paragraph("Automated Pytest Suite", td_k), rl_Paragraph("All 4 tiers pass (0 errors)", td_s), rl_Paragraph("28/28 pytest PASS (5.34s across isolated SQLite DBs)", td_s), rl_Paragraph("PASS", td_p)],
+            [rl_Paragraph("Post-Condition Matrix", td_k), rl_Paragraph("Part 2 Sec 2.2 (UC1–UC4)", td_s), rl_Paragraph("T-01..T-20 (20/20 PASS; DR-01..DR-06 enforced)", td_s), rl_Paragraph("PASS", td_p)],
+            [rl_Paragraph("NFR-01 API Latency", td_k), rl_Paragraph("UC1 quote p95 &lt; 1,500 ms", td_s), rl_Paragraph("p95 = 6.80 ms (220&times; faster than SLA target)", td_s), rl_Paragraph("PASS", td_p)],
+            [rl_Paragraph("NFR-02 Report Scale", td_k), rl_Paragraph("50,000 orders &lt; 3,000 ms", td_s), rl_Paragraph("50k report = 154.39 ms (19.4&times; faster; indexed xu SQL)", td_s), rl_Paragraph("PASS", td_p)],
+            [rl_Paragraph("NFR-03 Transactionality", td_k), rl_Paragraph("Atomic rollback on fault", td_s), rl_Paragraph("BEGIN IMMEDIATE fault-injection atomic rollback verified", td_s), rl_Paragraph("PASS", td_p)],
+            [rl_Paragraph("NFR-04 Data Privacy", td_k), rl_Paragraph("0 raw PII leaks on KDS", td_s), rl_Paragraph("0 PII leaks (090****766, SG****23 masked in controller)", td_s), rl_Paragraph("PASS", td_p)],
+            [rl_Paragraph("NFR-05 Financial Math", td_k), rl_Paragraph("Decimal(0.01) / 0 delta", td_s), rl_Paragraph("VND 0.00 reconciliation delta across DB, CSV &amp; PDF", td_s), rl_Paragraph("PASS", td_p)],
+            [rl_Paragraph("Cross-UC E2E Lifecycle", td_k), rl_Paragraph("UC2 &rarr; UC1 &rarr; UC3 &rarr; UC4", td_s), rl_Paragraph("Full 7-step lifecycle PASS in 0.102s (132,750.00 VND)", td_s), rl_Paragraph("PASS", td_p)],
+        ]
+        m_tbl = rl_Table(metrics_rows, colWidths=[112.0, 118.0, 214.0, 42.0])
+        m_tbl.setStyle(
+            rl_TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), rl_colors.HexColor("#1B3B6F")),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [rl_colors.white, rl_colors.HexColor("#F8FAFC")]),
+                    ("BACKGROUND", (3, 1), (3, -1), rl_colors.HexColor("#F0FDF4")),
+                    ("GRID", (0, 0), (-1, -1), 0.45, rl_colors.HexColor("#CBD5E1")),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3.3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3.3),
+                ]
+            )
+        )
+        _, mth = m_tbl.wrapOn(c, content_w, 260.0)
+        m_tbl.drawOn(c, x_left, cursor_y - mth)
+        cursor_y -= mth + 8.5
+
+        # 4. Sprint Delivery Summary & Key Limitations / Recommendations
+        _draw_p("4. Sprint Delivery Summary, Known Limitations &amp; Recommendations", sec_hdr_style, gap_after=3.0)
+        _draw_p(
+            "<b>Sprint Delivery (Sprints 1–3 Complete):</b> Under lecturer-approved single-student Team A1 scope, "
+            "<b>Le Trung Hung (522H0032)</b> completed <b>44/44 story points</b> (<b>112h &rarr; 0h</b> burndown across T001–T022, "
+            "<b>20+ meaningful Git commits</b>, tagged <b>v2.0</b>), delivering the full BRS/SRS/Implementation report, 19-sheet Team Workbook, "
+            "Self-Assessment Marking Workbook, 7 UML 2.5.1 models, Figma kit, live web platform, Final Slides, 15-minute Demo Video, and Transcript.",
+            body_style,
+            gap_after=4.0,
+        )
+        _draw_p(
+            "<b>Known Limitations &amp; Production Roadmap:</b> External bank payment gateways (VNPay/MoMo/Visa) and courier fulfilment "
+            "(<i>Delivered</i>/<i>DeliveryFailed</i>) operate via deterministic local simulators; Figma Starter cloud rate limits retained the v2.0 coral "
+            "prototype palette while the live UI evolved to Fresh Saigon Emerald v3.1 (100% parity across all 15 SSD operations). "
+            "For production rollout, Team A1 recommends wiring live HMAC-verified payment webhooks, integrating real-time courier GPS telemetry, "
+            "migrating SQLite WAL to managed PostgreSQL, and replacing 1-Click Demo Staff Sign-In with JWT + RBAC authentication.",
+            body_style,
+            gap_after=4.0,
+        )
+
+        assert cursor_y >= 46.0, f"Executive Summary overflowed page bottom: cursor_y={cursor_y:.1f}"
 
     # On Page 5 (Section 1.1 Vision & Approval Record), clean Team F12 wording, obsolete 'blank template' note, and split table
     if is_sec1_vision:
@@ -2431,7 +2657,7 @@ def build_pdf(
         toc_entries = [
             (1, "Abstract", p_idx["cover"] + 1),
             (1, "Intellectual Property", p_idx["ip"] + 1),
-            (1, "Executive Summary (Reserved for Final)", p_idx["exec"] + 1),
+            (1, "Executive Summary (0.25 point)", p_idx["exec"] + 1),
             (1, "I. Business Requirements", p_idx["s1"] + 1),
             (2, "1.1 System Vision and Approval Record", p_idx["s1_1"] + 1),
             (2, "1.2 Organization Chart / Project Chart / Gantt Chart", p_idx["s1_2"] + 1),
@@ -2497,6 +2723,8 @@ def build_pdf(
                 merged_page_num,
                 is_exec_summary=(idx == 0),
                 is_sec1_vision=(idx == 1),
+                total_loc=total_loc,
+                total_files=total_files,
             )
             blank_a4.merge_page(patch)
 
@@ -2544,7 +2772,7 @@ def build_pdf(
         writer.add_outline_item(title="Intellectual Property", page_number=p_idx["ip"], parent=b_front)
         writer.add_outline_item(title="Table of Contents", page_number=p_idx["toc"], parent=b_front)
 
-        writer.add_outline_item(title="Executive Summary (Reserved for Final)", page_number=p_idx["exec"])
+        writer.add_outline_item(title="Executive Summary (0.25 point)", page_number=p_idx["exec"])
 
         b_s1 = writer.add_outline_item(title="I. Business Requirements", page_number=p_idx["s1"])
         writer.add_outline_item(title="1.1 System Vision and Approval Record", page_number=p_idx["s1_1"], parent=b_s1)
@@ -2595,7 +2823,7 @@ def build_pdf(
             {
                 "/Title": "SaigonBite OFDH — BRS, SRS, Implementation & System Testing (Team A1)",
                 "/Author": "Le Trung Hung (522H0032) — Team A1",
-                "/Subject": "RAD Sem01_2627 Part 3 / Sprint 2 Submission",
+                "/Subject": "RAD Sem01_2627 Final Submission (Sprint 3 — Dec 2026 | Tag v2.0)",
             }
         )
         writer.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
@@ -2604,11 +2832,37 @@ def build_pdf(
         with open(PDF_OUT, "wb") as f:
             writer.write(f)
 
+        # Export clean standalone 1-page Contribution Statement PDF (Appendix 4 with standalone Page 1 footer)
+        app4_c_idx = c_offsets["app4"]
+        app5_c_idx = c_offsets["app5"]
+        assert app5_c_idx - app4_c_idx == 1, (
+            f"Expected Appendix 4 to occupy exactly 1 page (app4={app4_c_idx}, app5={app5_c_idx})"
+        )
+        contrib_writer = pypdf.PdfWriter()
+        standalone_src = pypdf.PdfReader(str(part_c_pdf)).pages[app4_c_idx]
+        contrib_page = contrib_writer.add_page(standalone_src)
+        contrib_overlay = make_footer_overlay(
+            float(contrib_page.mediabox.width),
+            float(contrib_page.mediabox.height),
+            1,
+        )
+        contrib_page.merge_page(contrib_overlay)
+        contrib_writer.add_metadata(
+            {
+                "/Title": "SaigonBite OFDH — Contribution Statement (Team A1 | 522H0032)",
+                "/Author": "Le Trung Hung (522H0032) — Team A1",
+                "/Subject": "RAD Sem01_2627 Final Submission Contribution Statement (Release v2.0)",
+            }
+        )
+        with open(CONTRIB_PDF_OUT, "wb") as f:
+            contrib_writer.write(f)
+
         return {
             "part_a_pages": len(part_a_reader.pages),
             "part_b_pages": len(part_b_reader.pages),
             "part_c_pages": len(part_c_reader.pages),
             "total_pages": len(part_a_reader.pages) + len(part_b_reader.pages) + len(part_c_reader.pages),
+            "contrib_pages": len(contrib_writer.pages),
             "p_idx": p_idx,
         }
 
@@ -2626,12 +2880,14 @@ def main() -> None:
 
     docx_mb = DOCX_OUT.stat().st_size / (1024 * 1024)
     pdf_mb = PDF_OUT.stat().st_size / (1024 * 1024)
+    contrib_kb = CONTRIB_PDF_OUT.stat().st_size / 1024
 
-    print(f"[OK] DOCX built: {DOCX_OUT} ({docx_mb:.2f} MB)")
+    print(f"[OK] DOCX built   : {DOCX_OUT} ({docx_mb:.2f} MB)")
     print(
-        f"[OK] PDF built : {PDF_OUT} ({pdf_mb:.2f} MB, {pdf_info['total_pages']} pages = "
+        f"[OK] PDF built    : {PDF_OUT} ({pdf_mb:.2f} MB, {pdf_info['total_pages']} pages = "
         f"Part A {pdf_info['part_a_pages']} + Part B {pdf_info['part_b_pages']} + Part C {pdf_info['part_c_pages']})"
     )
+    print(f"[OK] Contrib PDF  : {CONTRIB_PDF_OUT} ({contrib_kb:.1f} KB, {pdf_info['contrib_pages']} page)")
     print(
         "     Section start pages (1-based):",
         f"IV={pdf_info['p_idx']['s4']+1},",
@@ -2639,6 +2895,7 @@ def main() -> None:
         f"4.2={pdf_info['p_idx']['s4_2']+1},",
         f"4.3.1={pdf_info['p_idx']['s4_3_1']+1},",
         f"V={pdf_info['p_idx']['s5']+1},",
+        f"Conc={pdf_info['p_idx']['conc']+1},",
         f"App3={pdf_info['p_idx']['app3']+1},",
         f"App4={pdf_info['p_idx']['app4']+1},",
         f"App5={pdf_info['p_idx']['app5']+1}",

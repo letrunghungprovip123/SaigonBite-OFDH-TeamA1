@@ -7,6 +7,10 @@ skinparam defaultFontName "Helvetica"
 skinparam defaultFontSize 10
 skinparam sequenceMessageAlign center
 skinparam maxMessageSize 220
+skinparam sequenceLifeLineBorderColor #64748B
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+skinparam sequenceActivationBackgroundColor #DBEAFE
+skinparam sequenceActivationBorderColor #1E3A8A
 
 actor "Kitchen Staff" as Staff
 boundary KitchenOrderQueueForm as View
@@ -20,102 +24,230 @@ database "SQLite Database" as DB
 
 == 1. Load Active Shift Kitchen Queue ==
 Staff -> View : loadUC3Queue(hub_id)
+activate View
 View -> API : GET /api/uc3/hubs/{hub_id}/queue?include_terminal=true
+activate API
 API -> Ctrl : get_incoming_queue(hub_id, include_terminal)
+activate Ctrl
 Ctrl -> DAO : find_orders_by_hub(hub_id, include_terminal)
+activate DAO
 DAO -> DB : SELECT o.*, COALESCE(SUM(ol.quantity), 0) AS item_count\nFROM orders o LEFT JOIN order_lines ol ON ol.order_id = o.order_id\nWHERE o.hub_id = ? AND o.is_archived = 0\nAND o.order_status NOT IN ('Quoted', 'PendingPayment')\nGROUP BY o.order_id
+activate DB
 DB --> DAO : (Order, item_count) rows
+deactivate DB
 DAO --> Ctrl : rows
+deactivate DAO
 Ctrl -> Order : is_sla_alert_triggered(now)\n[A-06: >= 5 min in PendingKitchen; never auto-rejects]
+activate Order
+Order --> Ctrl : sla_alert (bool)
+deactivate Order
 Ctrl --> API : list[KitchenOrderDTO] (zero raw PII)
+deactivate Ctrl
 API --> View : 200 list[KitchenOrderDTO]
+deactivate API
+deactivate View
 
 == 2. View Masked Order Details (NFR-04 Backend PII Masking) ==
 Staff -> View : selectOrder(order_id)
+activate View
 View -> API : GET /api/uc3/orders/{order_id}/details
+activate API
 API -> Ctrl : get_order_details(order_id)
+activate Ctrl
 Ctrl -> DAO : find_order_with_lines(order_id)
+activate DAO
 DAO -> DB : SELECT * FROM orders WHERE order_id = ?;\nSELECT * FROM order_lines WHERE order_id = ?
+activate DB
 DB --> DAO : Order + OrderLines
+deactivate DB
 DAO --> Ctrl : Order
+deactivate DAO
 note over Ctrl : NFR-04 Backend PII Masking:\n_mask_customer_name(), mask_phone(),\nmask_passport(), mask_address(delivery_district)
 Ctrl --> API : KitchenOrderDetailDTO (strictly masked PII)
+deactivate Ctrl
 API --> View : 200 KitchenOrderDetailDTO
+deactivate API
+deactivate View
 
 == 3. Confirm Order (NFR-03 Atomic Transaction & Fault Rollback) ==
 Staff -> View : confirmUC3Order(order_id)
+activate View
 View -> API : POST /api/uc3/orders/{order_id}/confirm
+activate API
 API -> Ctrl : confirm_order(order_id)
+activate Ctrl
 Ctrl -> DB : BEGIN IMMEDIATE
+activate DB
 Ctrl -> DAO : find_order_with_lines(order_id, conn)
+activate DAO
 DAO -> DB : SELECT * FROM orders / order_lines WHERE order_id = ?
+DB --> DAO : Order + OrderLines
+DAO --> Ctrl : Order
+deactivate DAO
 Ctrl -> DAO : find_hub_by_id(order.hub_id, conn)
+activate DAO
 DAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id = ?
+DB --> DAO : Hub + KitchenCapacity
+DAO --> Ctrl : Hub
+deactivate DAO
 
 Ctrl -> Order : is_pending_kitchen()
+activate Order
+Order --> Ctrl : True
+deactivate Order
 Ctrl -> Cap : can_accept_order() [active_orders_count < max_concurrent_orders]
+activate Cap
+Cap --> Ctrl : True
+deactivate Cap
 Ctrl -> Order : confirm_by_kitchen() [order_status='Preparing', confirmed_at=now]
+activate Order
+Order --> Ctrl : updated Order
+deactivate Order
 Ctrl -> Cap : increment_load() -> new_load
+activate Cap
+Cap --> Ctrl : new_load
+deactivate Cap
 Ctrl -> Hub : evaluate_operating_status() [Active -> Busy if load >= busy_threshold]
+activate Hub
+Hub --> Ctrl : new_status
+deactivate Hub
 
 Ctrl -> DAO : update_kitchen_decision(order, conn)
+activate DAO
 DAO -> DB : UPDATE orders SET order_status='Preparing', confirmed_at=? WHERE order_id=?
+DB --> DAO : ok
+DAO --> Ctrl : ok
+deactivate DAO
 
 alt DB error / inject_failure_after_order_update (NFR-03 Fault Injection)
     Ctrl -> DB : ROLLBACK
     note over DB : Both orders and kitchen_capacity\nrevert cleanly (atomic consistency)
     Ctrl --> API : RuntimeError (500)
+    API --> View : 500 Internal Server Error
 else Atomic commit succeeds
     Ctrl -> DAO : update_hub_load_and_status(hub_id, new_load, new_status, updated_at, conn)
+    activate DAO
     DAO -> DB : UPDATE kitchen_capacity SET active_orders_count=? WHERE hub_id=?
     DAO -> DB : UPDATE hubs SET operating_status=?, updated_at=? WHERE hub_id=?
+    DB --> DAO : ok
+    DAO --> Ctrl : ok
+    deactivate DAO
     Ctrl -> DB : COMMIT
     Ctrl --> API : OrderDecisionDTO(success=True, order_status='Preparing', updated_hub_load)
     API --> View : 200 OrderDecisionDTO
 end
+deactivate DB
+deactivate Ctrl
+deactivate API
+deactivate View
 
 == 4. Reject Order (FR-12 Mandatory Reason & Refund Flag) ==
 Staff -> View : rejectUC3Order(order_id, reason)
+activate View
 View -> API : POST /api/uc3/orders/{order_id}/reject (RejectOrderRequestDTO)
+activate API
 API -> Ctrl : reject_order(order_id, reason)
+activate Ctrl
 Ctrl -> DB : BEGIN IMMEDIATE
+activate DB
 Ctrl -> DAO : find_order_with_lines(order_id, conn)
+activate DAO
+DAO -> DB : SELECT * FROM orders / order_lines WHERE order_id = ?
+DB --> DAO : Order + OrderLines
+DAO --> Ctrl : Order
+deactivate DAO
 Ctrl -> Order : reject_by_kitchen(reason)\n[status='Rejected'; if ONLINE+Confirmed -> payment_status='RefundPending']
+activate Order
+Order --> Ctrl : updated Order
+deactivate Order
 Ctrl -> DAO : update_kitchen_decision(order, conn)
+activate DAO
 DAO -> DB : UPDATE orders SET order_status='Rejected', payment_status=?,\nrejection_reason=?, rejected_at=? WHERE order_id=?
+DB --> DAO : ok
+DAO --> Ctrl : ok
+deactivate DAO
 opt order.payment_status == RefundPending
     Ctrl -> DAO : update_payment_refund_pending(order_id, conn)
+    activate DAO
     DAO -> DB : UPDATE payment_transactions SET payment_status='RefundPending',\nupdated_at=? WHERE order_id=? AND payment_status='Confirmed'
+    DB --> DAO : ok
+    DAO --> Ctrl : ok
+    deactivate DAO
 end
 Ctrl -> DB : COMMIT
+DB --> Ctrl : committed
+deactivate DB
 Ctrl --> API : OrderDecisionDTO(success=True, order_status='Rejected', payment_status)
+deactivate Ctrl
 API --> View : 200 OrderDecisionDTO
+deactivate API
+deactivate View
 
 == 5. Archive Terminal Order & Demo Fulfilment Simulator (DR-05) ==
 alt Archive Rejected / Terminal Order
     Staff -> View : archiveUC3Order(order_id)
+    activate View
     View -> API : POST /api/uc3/orders/{order_id}/archive
+    activate API
     API -> Ctrl : archive_rejected_order(order_id)
+    activate Ctrl
     Ctrl -> DB : BEGIN IMMEDIATE
+    activate DB
     Ctrl -> Order : archive_rejected_order() [preserves terminal order_status]
+    activate Order
+    Order --> Ctrl : archived Order
+    deactivate Order
     Ctrl -> DAO : archive_order_record(order_id, conn)
+    activate DAO
     DAO -> DB : UPDATE orders SET is_archived=1 WHERE order_id=?
+    DB --> DAO : ok
+    DAO --> Ctrl : ok
+    deactivate DAO
     Ctrl -> DB : COMMIT
+    DB --> Ctrl : committed
+    deactivate DB
     Ctrl --> API : OrderDecisionDTO(success=True, order_status=order.order_status)
+    deactivate Ctrl
+    API --> View : 200 OrderDecisionDTO
+    deactivate API
+    deactivate View
 else Simulate Fulfilment: Preparing -> Delivered / DeliveryFailed
     Staff -> View : simulateUC3Fulfilment(order_id, outcome)
+    activate View
     View -> API : POST /api/uc3/orders/{order_id}/simulate-fulfilment?outcome=DELIVERED|DELIVERY_FAILED
+    activate API
     API -> Ctrl : simulate_fulfilment(order_id, outcome)
+    activate Ctrl
     Ctrl -> DB : BEGIN IMMEDIATE
+    activate DB
     Ctrl -> DAO : update_fulfilment_outcome(order_id, new_status, payment_status, delivered_at, conn)
+    activate DAO
     DAO -> DB : UPDATE orders SET order_status=?, payment_status=?, delivered_at=? WHERE order_id=?;\nUPDATE payment_transactions SET payment_status=? WHERE order_id=? AND payment_method='COD'
+    DB --> DAO : ok
+    DAO --> Ctrl : ok
+    deactivate DAO
     Ctrl -> Cap : decrement_load() -> new_load
+    activate Cap
+    Cap --> Ctrl : new_load
+    deactivate Cap
     Ctrl -> Hub : evaluate_operating_status() [Busy -> Active recovery]
+    activate Hub
+    Hub --> Ctrl : new_status
+    deactivate Hub
     Ctrl -> DAO : update_hub_load_and_status(hub_id, new_load, new_status, updated_at, conn)
+    activate DAO
     DAO -> DB : UPDATE kitchen_capacity ...; UPDATE hubs ...
+    DB --> DAO : ok
+    DAO --> Ctrl : ok
+    deactivate DAO
     Ctrl -> DB : COMMIT
+    DB --> Ctrl : committed
+    deactivate DB
     Ctrl --> API : OrderDecisionDTO(success=True, updated_hub_load, hub_status)
+    deactivate Ctrl
+    API --> View : 200 OrderDecisionDTO
+    deactivate API
+    deactivate View
 end
-API --> View : 200 OrderDecisionDTO
 
 @enduml

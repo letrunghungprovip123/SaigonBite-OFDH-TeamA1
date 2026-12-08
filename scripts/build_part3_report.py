@@ -37,7 +37,9 @@ from pypdf import Transformation
 from pypdf.annotations import Link
 import pypdf
 from reportlab.lib import colors as rl_colors
+from reportlab.lib.styles import ParagraphStyle as rl_ParagraphStyle
 from reportlab.pdfgen import canvas as rl_canvas
+from reportlab.platypus import Paragraph as rl_Paragraph, Table as rl_Table, TableStyle as rl_TableStyle
 
 # ============================================================================
 # PATHS & CONSTANTS
@@ -997,6 +999,15 @@ def build_docx(
     ]:
         _add_figure(doc, IMG_PATHS[key], cap, max_width_in=6.1, max_height_in=4.0)
 
+    _add_callout(
+        doc,
+        "UI Iteration Note (Sprint 2 Refinement: Figma v2.0 Prototype -> Live Storefront v3.1 Fresh Emerald)",
+        [
+            "• Figma v2.0 Baseline (Figures 4.8–4.12): Established the 4-stage UX progression (Sketch -> Wireframe -> Mockup -> Clickable Prototype) and verified 15-row SSD-to-UI traceability using the initial warm coral palette (#E54826).",
+            "• Sprint 2 Live Usability Upgrade (v3.1, Figures 5.1–5.4): During final Sprint 2 UX review, the implemented web interface evolved to Fresh Saigon Emerald (#00B14F / #F7FAF8) for higher appetite clarity, elevated UC1 to a food-first multi-brand storefront with local WebP dish photography, separated internal operations behind 1-Click Staff Sign-In (Administrator / Kitchen Staff / Operations Manager), and moved QA triggers into a hidden Demo Tools Drawer (Ctrl+Shift+D) — preserving 100% parity with all 15 SSD operations and REST contracts below.",
+        ],
+    )
+
     _add_body(
         doc,
         "Every SSD message across UC1–UC4 maps traceably to its REST endpoint, Mid-Fi wireframe badge, High-Fi screen component, and business guard:",
@@ -1829,6 +1840,13 @@ def build_part_c_html(
 {render_figure_html("fig4_10", "Figure 4.10 — UI Stage 3: High-Fi Mockup UC1-A — Consumer Culinary Warm & Quiet -5% (Author: Le Trung Hung – 522H0032).", max_height_mm=96)}
 {render_figure_html("fig4_11", "Figure 4.11 — UI Stage 3: High-Fi Mockup UC3-A — Obsidian Dark KDS with NFR-04 PII Shield (Author: Le Trung Hung – 522H0032).", max_height_mm=96)}
 {render_figure_html("fig4_12", "Figure 4.12 — UI Stage 3: High-Fi Mockup UC4-A — Executive Bento BI Dashboard (Author: Le Trung Hung – 522H0032).", max_height_mm=96)}
+<div class="callout">
+  <div class="callout-title">UI Iteration Note (Sprint 2 Refinement: Figma v2.0 Prototype &rarr; Live Storefront v3.1 Fresh Emerald)</div>
+  <ul>
+    <li><strong>Figma v2.0 Baseline (Figures 4.8–4.12):</strong> Established the 4-stage UX progression (Sketch &rarr; Wireframe &rarr; Mockup &rarr; Clickable Prototype) and verified 15-row SSD-to-UI traceability using the initial warm coral palette (<code>#E54826</code>).</li>
+    <li><strong>Sprint 2 Live Usability Upgrade (v3.1, Figures 5.1–5.4):</strong> During final Sprint 2 UX review, the live web application evolved to <strong>Fresh Saigon Emerald</strong> (<code>#00B14F</code> / <code>#F7FAF8</code>), elevated UC1 to a food-first multi-brand storefront with local WebP photography, isolated internal roles behind <strong>1-Click Staff Sign-In</strong> (Administrator / Kitchen Staff / Operations Manager), and moved QA triggers into a hidden <strong>Demo Tools Drawer (<code>Ctrl+Shift+D</code>)</strong> — preserving 100% parity with all 15 SSD operations and REST APIs below.</li>
+  </ul>
+</div>
 <p class="lead-in"><strong>Complete 15-Row SSD-to-UI Traceability Matrix (UC1–UC4):</strong></p>
 {ssd_tbl}
 
@@ -2156,9 +2174,13 @@ def find_page_indices(reader: pypdf.PdfReader, markers: dict[str, str], default_
 
 
 def make_part2_patch_overlay(
-    width_pt: float, height_pt: float, page_num: int, is_exec_summary: bool = False
+    width_pt: float,
+    height_pt: float,
+    page_num: int,
+    is_exec_summary: bool = False,
+    is_sec1_vision: bool = False,
 ) -> pypdf.PageObject:
-    """Mask legacy Part 2 'Team F12' footer (and Page 4 Sprint 2 notice), stamping uniform A4 Team A1 footer."""
+    """Mask legacy Part 2 'Team F12' footer (and Page 4/5 draft notices), stamping uniform A4 Team A1 footer."""
     buf = io.BytesIO()
     c = rl_canvas.Canvas(buf, pagesize=(width_pt, height_pt))
     c.saveState()
@@ -2173,6 +2195,91 @@ def make_part2_patch_overlay(
         c.setFillColor(rl_colors.HexColor("#334155"))
         c.setFont("Helvetica", 10.5)
         c.drawString(54.5, 720.9, "[Reserved for Final Submission (Sprint 3) — 7 December 2026]")
+
+    # On Page 5 (Section 1.1 Vision & Approval Record), clean Team F12 wording, obsolete 'blank template' note, and split table
+    if is_sec1_vision:
+        # 1. Replace 'Team F12' on System Capabilities line (y=626.0)
+        c.setFillColor(rl_colors.white)
+        c.rect(52.0, 622.0, 480.0, 14.0, fill=1, stroke=0)
+        c.setFillColor(rl_colors.HexColor("#111827"))
+        c.setFont("Helvetica", 9.8)
+        c.drawString(54.7, 626.0, "System Capabilities: The Team A1 subsystem covers four use cases:")
+
+        # 2. Replace obsolete 'Evidence note: The supplied Team Workbook is a blank template...' (y=328..400)
+        c.setFillColor(rl_colors.white)
+        c.rect(48.0, 328.0, 502.0, 72.0, fill=1, stroke=0)
+        c.setFillColor(rl_colors.HexColor("#F8FAFC"))
+        c.setStrokeColor(rl_colors.HexColor("#CBD5E1"))
+        c.setLineWidth(0.6)
+        c.roundRect(54.7, 333.0, 486.0, 64.0, 4.0, fill=1, stroke=1)
+        c.setFillColor(rl_colors.HexColor("#00B14F"))
+        c.rect(54.7, 333.0, 3.5, 64.0, fill=1, stroke=0)
+
+        note_style = rl_ParagraphStyle(
+            "sec1_note",
+            fontName="Helvetica",
+            fontSize=8.3,
+            leading=11.0,
+            textColor=rl_colors.HexColor("#1E293B"),
+        )
+        note_p = rl_Paragraph(
+            "<b>Evidence &amp; Completion Note (Team A1 — 522H0032):</b> "
+            "<i>TeamA1_RAD_Team_Workbook.xlsx</i> is fully populated across all 19 sheets (Client Q&amp;A, Assumption Log A-01–A-12, "
+            "Feedback Log, Sprint 1–2 Backlogs &amp; Burndown, and 20/20 Pass Test Cases). All six Part 2 &rarr; Part 3 design refinements "
+            "(DR-01–DR-06) and synchronized UML models (Figures 4.1–4.7) are reconciled and delivered in Sections IV–V.",
+            note_style,
+        )
+        _, nh = note_p.wrapOn(c, 470.0, 60.0)
+        note_p.drawOn(c, 64.0, 333.0 + (64.0 - nh) / 2.0)
+
+        # 3. Replace stale split 2-table block (y=102..326) with one clean unified Team A1 table
+        c.setFillColor(rl_colors.white)
+        c.rect(50.0, 102.0, 496.0, 224.0, fill=1, stroke=0)
+
+        th_style = rl_ParagraphStyle("sec1_th", fontName="Helvetica-Bold", fontSize=8.2, leading=10.5, textColor=rl_colors.white)
+        td_style = rl_ParagraphStyle("sec1_td", fontName="Helvetica", fontSize=7.8, leading=10.2, textColor=rl_colors.HexColor("#1E293B"))
+        tbl_data = [
+            [
+                rl_Paragraph("Review point carried forward from Part 1", th_style),
+                rl_Paragraph("Resolution completed in Sprint 1 &amp; Sprint 2 (Team A1)", th_style),
+            ],
+            [
+                rl_Paragraph("Baseline rules for distance, delivery fees, voucher limits, capacity thresholds, payment failure handling, and report calculations needed explicit specification.", td_style),
+                rl_Paragraph("Formalized baseline rules A-01–A-12 in TeamA1_RAD_Team_Workbook.xlsx (Client Q&amp;A &amp; Assumption Log) and verified via SQL CHECK constraints, Domain entities, and T-01–T-20.", td_style),
+            ],
+            [
+                rl_Paragraph("The domain lifecycle must include a clear archive path for terminal orders and hubs.", td_style),
+                rl_Paragraph("Implemented soft-archive operations in UC2 (archive_hub when active_orders_count = 0) and UC3 (is_archived = 1 preserving order_status for UC4 reporting); verified in CRUD Check &amp; T-10/T-15.", td_style),
+            ],
+            [
+                rl_Paragraph("The end-to-end business process includes activities outside Team A1's four selected use cases.", td_style),
+                rl_Paragraph("Separated Team A1's four core use cases (UC1–UC4) cleanly from out-of-scope surrounding flows (customer registration, catalogue maintenance, courier GPS, office refund settlement).", td_style),
+            ],
+            [
+                rl_Paragraph("Method names and state labels must remain consistent between analysis, design, and implementation models.", td_style),
+                rl_Paragraph("Reconciled all entity signatures, DR-01–DR-06 design refinements, and state transitions across Integrated DCD (Fig 4.1), ERD (Fig 4.3), Modified Sequences (Figs 4.4–4.7), and Python/SQL code.", td_style),
+            ],
+        ]
+        tbl = rl_Table(tbl_data, colWidths=[208.0, 278.0])
+        tbl.setStyle(
+            rl_TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), rl_colors.HexColor("#1B3B6F")),
+                    ("BACKGROUND", (0, 1), (-1, 1), rl_colors.white),
+                    ("BACKGROUND", (0, 2), (-1, 2), rl_colors.HexColor("#F8FAFC")),
+                    ("BACKGROUND", (0, 3), (-1, 3), rl_colors.white),
+                    ("BACKGROUND", (0, 4), (-1, 4), rl_colors.HexColor("#F8FAFC")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, rl_colors.HexColor("#CBD5E1")),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
+                ]
+            )
+        )
+        _, th = tbl.wrapOn(c, 486.0, 222.0)
+        tbl.drawOn(c, 54.7, 324.0 - th)
 
     left_txt = f"{FOOTER_PREFIX} | Page "
     num_txt = str(page_num)
@@ -2384,7 +2491,13 @@ def build_pdf(
             scale = a4_w / float(page.mediabox.width)
             y_shift = (a4_h - float(page.mediabox.height) * scale) / 2.0
             blank_a4.merge_transformed_page(page, Transformation().scale(scale, scale).translate(0, y_shift))
-            patch = make_part2_patch_overlay(a4_w, a4_h, merged_page_num, is_exec_summary=(idx == 0))
+            patch = make_part2_patch_overlay(
+                a4_w,
+                a4_h,
+                merged_page_num,
+                is_exec_summary=(idx == 0),
+                is_sec1_vision=(idx == 1),
+            )
             blank_a4.merge_page(patch)
 
         for idx, page in enumerate(part_c_reader.pages):

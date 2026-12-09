@@ -34,6 +34,7 @@ from src.domain.enums import (
     PaymentMethodEnum,
     PaymentStatusEnum,
 )
+from src.domain.exceptions import BusinessRuleError, NotFoundError
 from src.dto.schemas import (
     HubDTO,
     MenuItemDTO,
@@ -393,63 +394,89 @@ class OrderController:
         self, order_id: int, req: SubmitOrderRequestDTO
     ) -> OrderConfirmationDTO:
         """
-        Lock delivery address, validate Local/Tourist payment channel, and submit order.
+        Lock delivery address, re-verify live Hub eligibility atomically (TOCTOU guard),
+        validate Local/Tourist payment channel, and submit order.
         For ONLINE payments (DR-01), persists `PendingPayment` + `PaymentTransaction`
         BEFORE invoking gateway authorization so declined orders remain retryable.
         """
-        order = self.order_dao.find_order_by_id(order_id)
-        if order is None:
-            raise LookupError(f"ORDER_NOT_FOUND: Order #{order_id} was not found.")
+        with self.db.transaction() as conn:
+            order = self.order_dao.find_order_by_id(order_id, conn=conn)
+            if order is None:
+                raise NotFoundError(
+                    code="ORDER_NOT_FOUND",
+                    message=f"Order #{order_id} was not found.",
+                )
 
-        if order.order_status != OrderStatusEnum.QUOTED:
-            raise ValueError(
-                f"INVALID_ORDER_STATE: Order #{order_id} is in state "
-                f"'{order.order_status.value}', expected 'Quoted'."
+            if order.order_status != OrderStatusEnum.QUOTED:
+                raise BusinessRuleError(
+                    code="INVALID_ORDER_STATE",
+                    message=(
+                        f"Order #{order_id} is in state "
+                        f"'{order.order_status.value}', expected 'Quoted'."
+                    ),
+                )
+
+            hub = self.order_dao.find_hub_by_id(order.hub_id, conn=conn)
+            if hub is None:
+                raise NotFoundError(
+                    code="HUB_NOT_FOUND",
+                    message=f"Hub #{order.hub_id} was not found.",
+                )
+
+            eligible, distance_km, err_code = hub.check_eligibility(
+                order.delivery_lat, order.delivery_lng
             )
+            if not eligible:
+                raise BusinessRuleError(
+                    code="HUB_NO_LONGER_ELIGIBLE",
+                    message=self._eligibility_error_reason(
+                        err_code or "HUB_INELIGIBLE", hub, distance_km
+                    ),
+                )
 
-        hub = self.order_dao.find_hub_by_id(order.hub_id)
-        if hub is None:
-            raise LookupError(f"HUB_NOT_FOUND: Hub #{order.hub_id} was not found.")
+            if not order.validate_payment_channel(req.payment_method, req.payment_channel):
+                raise BusinessRuleError(
+                    code="INVALID_PAYMENT_CHANNEL_FOR_CUSTOMER_TYPE",
+                    message=(
+                        f"Payment channel '{req.payment_channel.value}' ({req.payment_method.value}) "
+                        f"is not permitted for customer type '{order.customer_type.value}'."
+                    ),
+                )
 
-        if not order.validate_payment_channel(req.payment_method, req.payment_channel):
-            raise ValueError("INVALID_PAYMENT_CHANNEL_FOR_CUSTOMER_TYPE")
+            order.lock_delivery_address()
+            order.payment_method = req.payment_method
+            order.payment_channel = req.payment_channel
 
-        order.lock_delivery_address()
-        order.payment_method = req.payment_method
-        order.payment_channel = req.payment_channel
-
-        if req.payment_method == PaymentMethodEnum.COD:
-            order.change_status(OrderStatusEnum.PENDING_KITCHEN)
-            order.payment_status = PaymentStatusEnum.PENDING
-            tx = PaymentTransaction(
-                order_id=order.order_id,
-                payment_method=PaymentMethodEnum.COD,
-                payment_channel=PaymentChannelEnum.CASH,
-                amount=order.final_total,
-                payment_status=PaymentStatusEnum.PENDING,
-            )
-            with self.db.transaction() as conn:
+            if req.payment_method == PaymentMethodEnum.COD:
+                order.change_status(OrderStatusEnum.PENDING_KITCHEN)
+                order.payment_status = PaymentStatusEnum.PENDING
+                tx = PaymentTransaction(
+                    order_id=order.order_id,
+                    payment_method=PaymentMethodEnum.COD,
+                    payment_channel=PaymentChannelEnum.CASH,
+                    amount=order.final_total,
+                    payment_status=PaymentStatusEnum.PENDING,
+                )
                 self.order_dao.update_order_submission(order, conn=conn)
                 self.payment_dao.insert_transaction(tx, conn=conn)
 
-            return self._build_confirmation_dto(
-                order=order,
-                hub_name=hub.hub_name,
-                tx=tx,
-                message="Order submitted with Cash on Delivery and routed to Kitchen Queue.",
-            )
+                return self._build_confirmation_dto(
+                    order=order,
+                    hub_name=hub.hub_name,
+                    tx=tx,
+                    message="Order submitted with Cash on Delivery and routed to Kitchen Queue.",
+                )
 
-        # ONLINE Payment — DR-01 Phase 1: Persist PendingPayment BEFORE gateway call
-        order.change_status(OrderStatusEnum.PENDING_PAYMENT)
-        order.payment_status = PaymentStatusEnum.PENDING
-        tx = PaymentTransaction(
-            order_id=order.order_id,
-            payment_method=PaymentMethodEnum.ONLINE,
-            payment_channel=req.payment_channel,
-            amount=order.final_total,
-            payment_status=PaymentStatusEnum.PENDING,
-        )
-        with self.db.transaction() as conn:
+            # ONLINE Payment — DR-01 Phase 1: Persist PendingPayment BEFORE gateway call
+            order.change_status(OrderStatusEnum.PENDING_PAYMENT)
+            order.payment_status = PaymentStatusEnum.PENDING
+            tx = PaymentTransaction(
+                order_id=order.order_id,
+                payment_method=PaymentMethodEnum.ONLINE,
+                payment_channel=req.payment_channel,
+                amount=order.final_total,
+                payment_status=PaymentStatusEnum.PENDING,
+            )
             self.order_dao.update_order_submission(order, conn=conn)
             self.payment_dao.insert_transaction(tx, conn=conn)
 

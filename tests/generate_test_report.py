@@ -260,12 +260,16 @@ def collect_nfr_metrics() -> dict[str, str]:
         db50k.reset_demo_db()
         today = date.today()
         _seed_50k_orders(db50k, today)
+        start_d = min(date(2026, 11, 1), today - timedelta(days=25))
+        start_bound = start_d.isoformat()
+        end_bound = (today + timedelta(days=1)).isoformat()
+
         ctrl50k = ReportController(db=db50k)
         t0 = time.perf_counter()
         rpt50k = ctrl50k.generate_report(
             ReportCriteriaDTO(
                 report_type=ReportTypeEnum.COMPREHENSIVE,
-                start_date=today - timedelta(days=25),
+                start_date=start_d,
                 end_date=today,
             ),
             today=today,
@@ -275,7 +279,12 @@ def collect_nfr_metrics() -> dict[str, str]:
         conn50 = db50k.get_connection()
         try:
             direct_rows = conn50.execute(
-                "SELECT final_total FROM orders WHERE order_status = 'Delivered';"
+                """
+                SELECT final_total FROM orders
+                WHERE order_status = 'Delivered'
+                  AND created_at >= ? AND created_at < ?;
+                """,
+                (start_bound, end_bound),
             ).fetchall()
             direct_sum = sum((to_money(r["final_total"]) for r in direct_rows), Decimal("0.00"))
         finally:

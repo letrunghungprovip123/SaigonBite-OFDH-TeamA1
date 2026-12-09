@@ -35,8 +35,8 @@ SaigonBite OFDH adapts its visual surface across three operating environments �
 | :--- | :---: | :--- |
 | `KDS/Canvas Obsidian` | `#0B1120` | Glare-free dark kitchen canvas (2m readability) |
 | `KDS/Card Slate Elevated` | `#131C31` | Order ticket card surface |
-| `KDS/Confirm Emerald` | `#10B981` | `>= 52px` atomic Confirm button (`NFR-03`) & `Mark Delivered` |
-| `KDS/Reject Rose` | `#F43F5E` | `>= 52px` Reject trigger & `Mark Delivery Failed` |
+| `KDS/Confirm Emerald` | `#10B981` | `46px` live CSS / `54px` Figma target atomic Confirm button (`NFR-03`) & `Mark Delivered` |
+| `KDS/Reject Rose` | `#F43F5E` | `46px` live CSS / `54px` Figma target Reject trigger & `Mark Delivery Failed` |
 | `KDS/Allergen Yellow` | `#FEF08A` | High-contrast culinary & allergy notes highlight |
 | `KDS/Allergen Text` | `#713F12` | High-contrast ink on allergen note chip |
 | `KDS/SLA Cyan` | `#38BDF8` | Normal kitchen queue SLA (`< 5 min`) & active filter pill |
@@ -77,7 +77,7 @@ SaigonBite OFDH adapts its visual surface across three operating environments �
 - **Spacing Scale**: `4px` (xs), `8px` (sm), `12px`, `16px` (md), `24px` (lg), `32px` (xl), `40px` (canvas outer).
 - **Corner Radii**: `6px` status/brand pills, `8–10px` buttons & inputs, `12–16px` dish/bento cards (`1.1rem`), `16–20px` modals & hero banner, `9999px` full pill filters/location triggers.
 - **Touch & Readability Targets**:
-  - UC3 KDS `Confirm Order` / `Reject Order` buttons: `>= 46–54px` height (`54px` Figma target) for wet-hand kitchen touchscreens.
+  - UC3 KDS `Confirm Order` / `Reject Order` buttons: `46px` min-height in live CSS (`min-height: 46px` in `src/view/styles.css`) / `54px` Figma target for wet-hand kitchen touchscreens.
   - UC1 Mobile sticky `Submit Order` / `Place Order` CTA: `48px` height (`>= 44px` iOS HIG target).
 
 ---
@@ -96,7 +96,7 @@ SaigonBite OFDH adapts its visual surface across three operating environments �
   1. **`Administrator`** → opens **Hub Operations** (`UC2`, Bento Ops): Hub CRUD, 20-segment `SegmentedLoadMeter` (`30%` Quiet / `80%` Busy), Suspend/Activate, Soft-Archive guard, and Activity Audit Log.
   2. **`Kitchen Staff`** → opens **Kitchen Display** (`UC3`, Obsidian Dark KDS): incoming queue, `PIIShield` masked inspector (`090****766`, `SG****23`), A-06 `> 5m` alert, atomic Confirm/Reject/Fulfilment/Archive.
   3. **`Operations Manager`** → opens **Analytics** (`UC4`, Executive BI): NFR-02/05 reconciled KPIs (`VND 0.00` variance), Chart.js charts, Hub Performance Breakdown, and CSV/PDF export.
-- **Staff Portal Header (`#portal-header`)**: `#0F172A` top bar with `← Back to Storefront` (sign out / return to customer view), `SaigonBite Operations`, 3 clean workspace tabs (`Hub Operations`, `Kitchen Display`, `Analytics`), active staff role badge / 1-click role switch, and `VI | EN` toggle.
+- **Staff Portal Header (`#portal-header`)**: `#0F172A` top bar with `← Back to Storefront` (return to customer view), `SaigonBite Operations`, role-scoped workspace tab + `Switch Role` & `Sign Out` controls (enforcing strict RBAC view isolation per persona), active staff role badge (`ADMIN-522H0032` / `KDS-HUB1` / `MGR-OPS`), and `VI | EN` toggle.
 
 ### Mode 3 · Hidden Demo & QA Drawer (`Ctrl+Shift+D`, `#demo-drawer`)
 - Closed by default on initial load; toggled via **`Ctrl+Shift+D`** or the subtle footer `Demo Tools` link.
@@ -112,7 +112,7 @@ SaigonBite OFDH adapts its visual surface across three operating environments �
 | 2 | `Stepper3Step` | `2:265` | UC1 | Visualizes checkout stages (`① Quote & Distance` → `② Promo/Voucher` → `③ Payment & Lock`) inside Bag & Receipt timeline |
 | 3 | `DishCard` | `2:278` | UC1 | Food-first `4:3` photo card with Virtual Brand pill, bilingual VI/EN name, VND price, `#00B14F` `− 1 +` stepper / `Sold Out` guard |
 | 4 | `SegmentedLoadMeter` | `2:287` | UC2 | 20-slot visual capacity bar with `30% Quiet` and `80% Busy` (`#E11D48`) threshold markers |
-| 5 | `KDSTicketCard` | `2:313` | UC3 | Dark `#131C31` ticket with `#1006`, `SLA > 5m` alert, `#FEF08A` allergen note, `>= 52px` Emerald/Rose buttons |
+| 5 | `KDSTicketCard` | `2:313` | UC3 | Dark `#131C31` ticket with `#1006`, `SLA > 5m` alert, `#FEF08A` allergen note, `46px` live CSS / `54px` Figma target Emerald/Rose buttons |
 | 6 | `PIIShield` | `2:327` | UC3 | `NFR-04` indigo badge displaying masked phone (`090****766` live / `0909***766` mockup) & passport (`SG****23`) |
 | 7 | `KPICard` | `2:330` | UC4 | Bento metric card with accent stripe and `JetBrains Mono` `tabular-nums` value |
 | 8 | `AlertToast` | `2:334` | All | Unified validation banner/toast for `OUT_OF_RADIUS`, `HUB_OVERLOADED`, `ACTIVE_ORDERS_EXIST`, `INVALID_DATE_RANGE` (`#E11D48` semantic error) |

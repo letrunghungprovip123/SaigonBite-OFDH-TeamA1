@@ -11,6 +11,15 @@ skinparam sequenceLifeLineBorderColor #64748B
 skinparam sequenceLifeLineBackgroundColor #DBEAFE
 skinparam sequenceActivationBackgroundColor #DBEAFE
 skinparam sequenceActivationBorderColor #1E3A8A
+<style>
+sequenceDiagram {
+  activationBox {
+    BackgroundColor #DBEAFE
+    LineColor #1E3A8A
+    LineThickness 1.2
+  }
+}
+</style>
 
 actor "Kitchen Staff" as Staff
 boundary KitchenOrderQueueForm as View
@@ -48,7 +57,7 @@ deactivate API
 deactivate View
 
 == 2. View Masked Order Details (NFR-04 Backend PII Masking) ==
-Staff -> View : selectOrder(order_id)
+Staff -> View : loadUC3OrderDetails(order_id)
 activate View
 View -> API : GET /api/uc3/orders/{order_id}/details
 activate API
@@ -121,10 +130,13 @@ deactivate DAO
 
 alt DB error / inject_failure_after_order_update (NFR-03 Fault Injection)
     Ctrl -> DB : ROLLBACK
+    DB --> Ctrl : rolled back
+    deactivate DB
     note over DB : Both orders and kitchen_capacity\nrevert cleanly (atomic consistency)
     Ctrl --> API : RuntimeError (500)
     API --> View : 500 Internal Server Error
 else Atomic commit succeeds
+    activate DB
     Ctrl -> DAO : update_hub_load_and_status(hub_id, new_load, new_status, updated_at, conn)
     activate DAO
     DAO -> DB : UPDATE kitchen_capacity SET active_orders_count=? WHERE hub_id=?
@@ -133,10 +145,11 @@ else Atomic commit succeeds
     DAO --> Ctrl : ok
     deactivate DAO
     Ctrl -> DB : COMMIT
+    DB --> Ctrl : committed
+    deactivate DB
     Ctrl --> API : OrderDecisionDTO(success=True, order_status='Preparing', updated_hub_load)
     API --> View : 200 OrderDecisionDTO
 end
-deactivate DB
 deactivate Ctrl
 deactivate API
 deactivate View
@@ -155,6 +168,12 @@ activate DAO
 DAO -> DB : SELECT * FROM orders / order_lines WHERE order_id = ?
 DB --> DAO : Order + OrderLines
 DAO --> Ctrl : Order
+deactivate DAO
+Ctrl -> DAO : find_hub_by_id(order.hub_id, conn)
+activate DAO
+DAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id = ?
+DB --> DAO : Hub + KitchenCapacity
+DAO --> Ctrl : Hub
 deactivate DAO
 Ctrl -> Order : reject_by_kitchen(reason)\n[status='Rejected'; if ONLINE+Confirmed -> payment_status='RefundPending']
 activate Order
@@ -193,6 +212,18 @@ alt Archive Rejected / Terminal Order
     activate Ctrl
     Ctrl -> DB : BEGIN IMMEDIATE
     activate DB
+    Ctrl -> DAO : find_order_with_lines(order_id, conn)
+    activate DAO
+    DAO -> DB : SELECT * FROM orders / order_lines WHERE order_id = ?
+    DB --> DAO : Order + OrderLines
+    DAO --> Ctrl : Order
+    deactivate DAO
+    Ctrl -> DAO : find_hub_by_id(order.hub_id, conn)
+    activate DAO
+    DAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id = ?
+    DB --> DAO : Hub + KitchenCapacity
+    DAO --> Ctrl : Hub
+    deactivate DAO
     Ctrl -> Order : archive_rejected_order() [preserves terminal order_status]
     activate Order
     Order --> Ctrl : archived Order
@@ -220,6 +251,18 @@ else Simulate Fulfilment: Preparing -> Delivered / DeliveryFailed
     activate Ctrl
     Ctrl -> DB : BEGIN IMMEDIATE
     activate DB
+    Ctrl -> DAO : find_order_with_lines(order_id, conn)
+    activate DAO
+    DAO -> DB : SELECT * FROM orders / order_lines WHERE order_id = ?
+    DB --> DAO : Order + OrderLines
+    DAO --> Ctrl : Order
+    deactivate DAO
+    Ctrl -> DAO : find_hub_by_id(order.hub_id, conn)
+    activate DAO
+    DAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id = ?
+    DB --> DAO : Hub + KitchenCapacity
+    DAO --> Ctrl : Hub
+    deactivate DAO
     Ctrl -> DAO : update_fulfilment_outcome(order_id, new_status, payment_status, delivered_at, conn)
     activate DAO
     DAO -> DB : UPDATE orders SET order_status=?, payment_status=?, delivered_at=? WHERE order_id=?;\nUPDATE payment_transactions SET payment_status=? WHERE order_id=? AND payment_method='COD'

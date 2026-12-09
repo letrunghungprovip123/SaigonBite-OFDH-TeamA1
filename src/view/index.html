@@ -99,7 +99,7 @@
               </div>
             </div>
             <span id="storefront-header-quiet-badge" class="hidden shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F9EE] text-[#009944] border border-[#A7F3D0]">
-              -5%
+              Off-Peak
             </span>
             <svg class="w-3.5 h-3.5 text-[#78716C] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -230,7 +230,7 @@
           <div class="max-w-2xl space-y-2">
             <div id="hero-quiet-pill" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#00B14F]/20 text-[#4ADE80] border border-[#A7F3D0]/45 backdrop-blur-sm">
               <span>⚡</span>
-              <span data-i18n="hero_quiet_pill">Off-Peak Kitchen Savings (-5% on subtotal)</span>
+              <span id="hero-quiet-pill-text" data-i18n="hero_quiet_pill">Off-Peak Kitchen Savings</span>
             </div>
             <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight" data-i18n="hero_headline">
               Saigon's virtual kitchens — one bag, one delivery fee
@@ -286,7 +286,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span id="bag-hub-name" class="font-semibold text-[#1C1917] truncate">SaigonBite Hub Q1 - Ben Thanh</span>
-                    <span id="bag-hub-quiet-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F9EE] text-[#009944] border border-[#A7F3D0]">-5%</span>
+                    <span id="bag-hub-quiet-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F9EE] text-[#009944] border border-[#A7F3D0]">Off-Peak</span>
                     <span id="bag-hub-busy-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-[#E11D48]">Busy</span>
                   </div>
                   <span id="bag-hub-distance" class="text-[11px] text-[#78716C] font-mono tabular-nums">-- km away</span>
@@ -346,7 +346,7 @@
                   <span id="uc1-q-fee" class="font-mono font-medium tabular-nums text-[#1C1917]">0 VND</span>
                 </div>
                 <div id="uc1-q-quiet-row" class="hidden flex justify-between text-[#009944] font-medium">
-                  <span data-i18n="lbl_quiet_discount">Off-Peak Kitchen (-5%)</span>
+                  <span id="uc1-q-quiet-label" data-i18n="lbl_quiet_discount">Off-Peak Kitchen Savings</span>
                   <span id="uc1-q-quiet" class="font-mono font-semibold tabular-nums">-0 VND</span>
                 </div>
                 <div id="uc1-q-voucher-row" class="hidden flex justify-between text-[#009944] font-medium">
@@ -361,7 +361,7 @@
 
               <!-- Clean Promo Code Input + ONLY valid offer chips -->
               <div class="pt-2.5 border-t border-[#E2ECE7]">
-                <label class="field-label" data-i18n="lbl_promo_code">Promo Code</label>
+                <label for="uc1-voucher-input" class="field-label" data-i18n="lbl_promo_code">Promo Code</label>
                 <div class="flex gap-2">
                   <input type="text" id="uc1-voucher-input" class="field-input font-mono uppercase text-xs" data-i18n-placeholder="promo_placeholder" placeholder="Enter promo code" />
                   <button type="button" id="btn-apply-voucher" class="btn-teal shrink-0 px-3 text-xs">
@@ -400,11 +400,11 @@
               <!-- Local Resident Fields -->
               <div id="uc1-local-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label class="field-label text-[11px]" data-i18n="lbl_customer_name">Full Name</label>
+                  <label for="uc1-local-name" class="field-label text-[11px]" data-i18n="lbl_customer_name">Full Name</label>
                   <input type="text" id="uc1-local-name" class="field-input text-xs" value="Nguyen Minh Anh" placeholder="Nguyen Minh Anh" />
                 </div>
                 <div>
-                  <label class="field-label text-[11px]" data-i18n="lbl_vn_phone">Phone Number</label>
+                  <label for="uc1-local-phone" class="field-label text-[11px]" data-i18n="lbl_vn_phone">Phone Number</label>
                   <input type="text" id="uc1-local-phone" class="field-input font-mono tabular-nums text-xs" value="0903123456" placeholder="0903xxxxxx" />
                 </div>
               </div>
@@ -412,19 +412,19 @@
               <!-- Tourist / Hotel Fields -->
               <div id="uc1-tourist-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label class="field-label text-[11px]" data-i18n="lbl_guest_name">Guest Name</label>
+                  <label for="uc1-tourist-name" class="field-label text-[11px]" data-i18n="lbl_guest_name">Guest Name</label>
                   <input type="text" id="uc1-tourist-name" class="field-input text-xs" value="Emma Watson" placeholder="Full Name" />
                 </div>
                 <div>
-                  <label class="field-label text-[11px]" data-i18n="lbl_passport">Passport</label>
+                  <label for="uc1-tourist-passport" class="field-label text-[11px]" data-i18n="lbl_passport">Passport</label>
                   <input type="text" id="uc1-tourist-passport" class="field-input font-mono tabular-nums text-xs" value="UK9823411" placeholder="e.g. UK9823411" />
                 </div>
                 <div>
-                  <label class="field-label text-[11px]" data-i18n="lbl_hotel_name">Hotel</label>
+                  <label for="uc1-tourist-hotel" class="field-label text-[11px]" data-i18n="lbl_hotel_name">Hotel</label>
                   <input type="text" id="uc1-tourist-hotel" class="field-input text-xs" value="Caravelle Saigon Hotel" placeholder="Hotel Name" />
                 </div>
                 <div>
-                  <label class="field-label text-[11px]" data-i18n="lbl_room_number">Room</label>
+                  <label for="uc1-tourist-room" class="field-label text-[11px]" data-i18n="lbl_room_number">Room</label>
                   <input type="text" id="uc1-tourist-room" class="field-input text-xs" value="Room 1402" placeholder="Room 1402" />
                 </div>
               </div>
@@ -448,7 +448,7 @@
                 </div>
 
                 <div>
-                  <label class="field-label text-[11px]" data-i18n="lbl_pay_channel">Payment Channel</label>
+                  <label for="uc1-pay-channel" class="field-label text-[11px]" data-i18n="lbl_pay_channel">Payment Channel</label>
                   <select id="uc1-pay-channel" class="field-input text-xs font-medium"></select>
                 </div>
 
@@ -569,7 +569,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <h1 class="font-display text-2xl sm:text-[26px] font-extrabold text-[#0F172A] tracking-tight" data-i18n="uc2_title">Hub Operations &amp; Capacity</h1>
-          <p class="text-sm text-[#64748B] mt-0.5" data-i18n="uc2_subtitle">Manage SaigonBite kitchen hubs, live 20-segment load thresholds (30% off-peak / 80% busy), lifecycle status, and activity logs.</p>
+          <p class="text-sm text-[#64748B] mt-0.5" data-i18n="uc2_subtitle">Manage SaigonBite kitchen hubs, live 20-segment load thresholds (30% off-peak / configurable busy threshold), lifecycle status, and activity logs.</p>
         </div>
 
         <!-- Status Filter Pills -->
@@ -635,33 +635,33 @@
               <input type="hidden" id="uc2-edit-hub-id" value="" />
 
               <div>
-                <label class="field-label">Hub Name *</label>
+                <label for="uc2-hub-name" class="field-label">Hub Name *</label>
                 <input type="text" id="uc2-hub-name" class="field-input" required placeholder="e.g., SaigonBite Hub Binh Thanh" />
               </div>
 
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="field-label">District *</label>
+                  <label for="uc2-district" class="field-label">District *</label>
                   <input type="text" id="uc2-district" class="field-input" required placeholder="Binh Thanh" />
                 </div>
                 <div>
-                  <label class="field-label">Max Radius (km) *</label>
+                  <label for="uc2-radius" class="field-label">Max Radius (km) *</label>
                   <input type="number" step="0.5" min="1" max="50" id="uc2-radius" class="field-input font-mono tabular-nums" required value="10.0" />
                 </div>
               </div>
 
               <div>
-                <label class="field-label">Street Address *</label>
+                <label for="uc2-address" class="field-label">Street Address *</label>
                 <input type="text" id="uc2-address" class="field-input" required placeholder="208 Nguyen Huu Canh, Binh Thanh, HCMC" />
               </div>
 
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="field-label">Latitude *</label>
+                  <label for="uc2-lat" class="field-label">Latitude *</label>
                   <input type="number" step="0.0001" id="uc2-lat" class="field-input font-mono tabular-nums" required value="10.7950" />
                 </div>
                 <div>
-                  <label class="field-label">Longitude *</label>
+                  <label for="uc2-lng" class="field-label">Longitude *</label>
                   <input type="number" step="0.0001" id="uc2-lng" class="field-input font-mono tabular-nums" required value="106.7218" />
                 </div>
               </div>
@@ -670,19 +670,19 @@
                 <span class="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block mb-2.5">Kitchen Capacity Thresholds</span>
                 <div class="grid grid-cols-3 gap-2.5">
                   <div>
-                    <label class="field-label text-[11px]">Max Orders *</label>
+                    <label for="uc2-max-orders" class="field-label text-[11px]">Max Orders *</label>
                     <input type="number" min="1" max="500" id="uc2-max-orders" class="field-input font-mono tabular-nums" required value="20" />
                   </div>
                   <div>
-                    <label class="field-label text-[11px]">Busy Thresh *</label>
+                    <label for="uc2-busy-thresh" class="field-label text-[11px]">Busy Thresh *</label>
                     <input type="number" min="1" max="500" id="uc2-busy-thresh" class="field-input font-mono tabular-nums" required value="16" />
                   </div>
                   <div>
-                    <label class="field-label text-[11px]">Quiet Rate *</label>
+                    <label for="uc2-quiet-rate" class="field-label text-[11px]">Quiet Rate *</label>
                     <input type="number" step="0.01" min="0" max="0.50" id="uc2-quiet-rate" class="field-input font-mono tabular-nums" required value="0.05" />
                   </div>
                 </div>
-                <p class="text-[11px] text-[#64748B] mt-1.5">Off-peak savings apply at ≤ 30% utilization. Busy status triggers at ≥ Busy Threshold (80%).</p>
+                <p class="text-[11px] text-[#64748B] mt-1.5">Off-peak savings apply at ≤ 30% utilization. Busy status triggers at ≥ Busy Threshold.</p>
               </div>
 
               <div class="flex gap-2 pt-2">
@@ -841,7 +841,7 @@
                 <!-- Reject Box with Reason & Refund Notice -->
                 <div class="p-2.5 rounded-xl bg-[#0B1120] border border-rose-500/35 space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label class="text-[11px] font-bold text-rose-300">Reject Order (Reason required)</label>
+                    <label for="uc3-reject-preset" class="text-[11px] font-bold text-rose-300">Reject Order (Reason required)</label>
                     <span id="uc3-reject-refund-note" class="text-[10.5px] font-medium text-amber-300">
                       Pre-paid online orders trigger automatic refund pending.
                     </span>
@@ -914,19 +914,19 @@
       <div class="card bento-card p-5 mb-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
           <div class="lg:col-span-3">
-            <label class="field-label" data-i18n="lbl_report_type">Report Type</label>
+            <label for="uc4-report-type" class="field-label" data-i18n="lbl_report_type">Report Type</label>
             <select id="uc4-report-type" class="field-input text-sm"></select>
           </div>
           <div class="lg:col-span-2">
-            <label class="field-label" data-i18n="lbl_start_date">Start Date</label>
+            <label for="uc4-start-date" class="field-label" data-i18n="lbl_start_date">Start Date</label>
             <input type="date" id="uc4-start-date" class="field-input font-mono tabular-nums text-sm" value="2026-11-01" />
           </div>
           <div class="lg:col-span-2">
-            <label class="field-label" data-i18n="lbl_end_date">End Date</label>
+            <label for="uc4-end-date" class="field-label" data-i18n="lbl_end_date">End Date</label>
             <input type="date" id="uc4-end-date" class="field-input font-mono tabular-nums text-sm" value="" />
           </div>
           <div class="lg:col-span-3">
-            <label class="field-label" data-i18n="lbl_hub_filter">Hub Filter (Includes Archived)</label>
+            <label for="uc4-hub-filter" class="field-label" data-i18n="lbl_hub_filter">Hub Filter (Includes Archived)</label>
             <select id="uc4-hub-filter" class="field-input text-sm"></select>
           </div>
           <div class="lg:col-span-2">
@@ -1105,7 +1105,7 @@
         <button type="button" id="btn-open-portal" class="font-semibold text-[#1C1917] hover:text-[#00B14F] transition cursor-pointer" data-i18n="footer_portal_link">
           Partner &amp; Staff Portal →
         </button>
-        <button type="button" id="btn-open-demo-drawer" class="text-[#A8A29E] hover:text-[#57534E] transition cursor-pointer" title="Ctrl + Shift + D">
+        <button type="button" id="btn-open-demo-drawer" class="text-[#A8A29E] hover:text-[#57534E] transition cursor-pointer" title="Ctrl+Shift+D / Cmd+Shift+D">
           Demo Tools
         </button>
       </div>
@@ -1115,7 +1115,7 @@
   <!-- ====================================================================== -->
   <!-- MODAL 1: LOCATION & KITCHEN PICKER MODAL (`#location-modal`)           -->
   <!-- ====================================================================== -->
-  <div id="location-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-sm p-3 sm:p-5">
+  <div id="location-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-sm p-3 sm:p-5">
     <div id="location-modal-panel" class="bg-white rounded-2xl shadow-2xl border border-[#E2ECE7] max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-modal">
       <div class="px-5 py-4 border-b border-[#E2ECE7] flex items-center justify-between bg-[#F7FAF8]">
         <div>
@@ -1171,11 +1171,11 @@
           <!-- Address & District Inputs -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <div class="sm:col-span-8">
-              <label class="field-label" data-i18n="lbl_delivery_address">Delivery Address</label>
+              <label for="uc1-address" class="field-label" data-i18n="lbl_delivery_address">Delivery Address</label>
               <input type="text" id="uc1-address" class="field-input text-xs" value="120 Nguyen Hue, Ben Nghe, District 1" />
             </div>
             <div class="sm:col-span-4">
-              <label class="field-label" data-i18n="lbl_delivery_district">District</label>
+              <label for="uc1-district" class="field-label" data-i18n="lbl_delivery_district">District</label>
               <input type="text" id="uc1-district" class="field-input text-xs" value="District 1" />
             </div>
           </div>
@@ -1194,7 +1194,7 @@
   <!-- ====================================================================== -->
   <!-- MODAL 2: PENDING PAYMENT MODAL (`#pending-payment-modal`)              -->
   <!-- ====================================================================== -->
-  <div id="pending-payment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-sm p-4">
+  <div id="pending-payment-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-amber-300 max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-modal">
       <div class="px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
         <div>
@@ -1220,7 +1220,7 @@
   <!-- ====================================================================== -->
   <!-- MODAL 3: ORDER CONFIRMATION RECEIPT MODAL (`#receipt-modal`)           -->
   <!-- ====================================================================== -->
-  <div id="receipt-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-sm p-4">
+  <div id="receipt-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 backdrop-blur-sm p-4">
     <div id="uc1-receipt-card" class="bg-white rounded-2xl shadow-2xl border-2 border-[#00B14F] max-w-lg w-full overflow-hidden animate-modal">
       <div id="uc1-receipt-header" class="px-5 py-4 bg-[#009944] text-white flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -1294,7 +1294,7 @@
   <!-- ====================================================================== -->
   <!-- MODE 3: HIDDEN DEMO & QA DRAWER (`#demo-drawer`, CLOSED BY DEFAULT)    -->
   <!-- ====================================================================== -->
-  <div id="demo-drawer" class="hidden fixed inset-0 z-50 flex justify-end">
+  <div id="demo-drawer" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex justify-end">
     <div id="demo-drawer-backdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]"></div>
     <aside class="relative z-10 w-full max-w-sm bg-[#0F172A] text-white h-full shadow-2xl border-l border-slate-800 flex flex-col overflow-hidden animate-drawer">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
@@ -1375,7 +1375,7 @@
 
       <div class="px-5 py-3 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-[11px]">
         <span id="demo-api-health" class="font-mono text-slate-400">Checking API...</span>
-        <span class="text-slate-500 font-mono">Ctrl+Shift+D</span>
+        <span class="text-slate-500 font-mono">Ctrl/Cmd+Shift+D</span>
       </div>
     </aside>
   </div>
@@ -1383,7 +1383,7 @@
   <!-- ====================================================================== -->
   <!-- REUSABLE CONFIRMATION MODAL (Suspend / Archive / Reset DB)             -->
   <!-- ====================================================================== -->
-  <div id="app-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+  <div id="app-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden animate-modal">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 id="modal-title" class="font-display font-bold text-base text-[#0F172A]">Confirm Action</h3>
@@ -1392,7 +1392,7 @@
       <div class="p-5 space-y-3">
         <p id="modal-description" class="text-sm text-slate-600"></p>
         <div id="modal-input-wrap" class="hidden">
-          <label id="modal-input-label" class="field-label">Reason *</label>
+          <label for="modal-input" id="modal-input-label" class="field-label">Reason *</label>
           <input type="text" id="modal-input" class="field-input" placeholder="Enter reason..." />
         </div>
       </div>

@@ -10,7 +10,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.domain.enums import (
     CustomerTypeEnum,
@@ -64,12 +64,16 @@ class MenuItemDTO(BaseModel):
 # UC1 — PLACE AN ORDER DTOs
 # ============================================================================
 class OrderLineDTO(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     menu_item_id: int
     quantity: int = Field(..., gt=0)
     item_notes: str = ""
 
 
 class QuoteRequestDTO(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     customer_id: int = 9001
     customer_type: CustomerTypeEnum = CustomerTypeEnum.LOCAL
     customer_name: str = Field(..., min_length=1)
@@ -80,9 +84,9 @@ class QuoteRequestDTO(BaseModel):
     hub_id: int
     items: List[OrderLineDTO] = Field(..., min_length=1)
     delivery_address: str = Field(..., min_length=3)
-    delivery_district: str = "District 1"
-    delivery_lat: float
-    delivery_lng: float
+    delivery_district: str = Field(default="District 1", min_length=1)
+    delivery_lat: float = Field(..., ge=-90.0, le=90.0)
+    delivery_lng: float = Field(..., ge=-180.0, le=180.0)
 
 
 class QuotedLineDTO(BaseModel):
@@ -118,6 +122,8 @@ class QuoteDTO(BaseModel):
 
 
 class ApplyVoucherRequestDTO(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     voucher_code: str = Field(..., min_length=1)
 
 
@@ -157,6 +163,8 @@ class OrderConfirmationDTO(BaseModel):
 # UC2 — MANAGE HUBS AND KITCHEN CAPACITY DTOs
 # ============================================================================
 class HubInputDTO(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     hub_name: str = Field(..., min_length=2, max_length=120)
     district: str = Field(..., min_length=2, max_length=80)
     address: str = Field(..., min_length=5, max_length=255)
@@ -182,10 +190,14 @@ class UpdateHubRequestDTO(BaseModel):
 
 
 class ArchiveHubRequestDTO(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     archive_reason: str = Field(..., min_length=1)
 
 
 class SuspendHubRequestDTO(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     reason: str = Field(..., min_length=1)
 
 
@@ -252,6 +264,8 @@ class KitchenOrderDetailDTO(BaseModel):
 
 
 class RejectOrderRequestDTO(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     rejection_reason: str
 
 

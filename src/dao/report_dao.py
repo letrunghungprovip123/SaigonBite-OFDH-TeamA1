@@ -336,6 +336,18 @@ class ReportDAO:
             "per_hub": per_hub_decimal,
         }
 
+    def hub_exists(self, hub_id: int) -> bool:
+        """Return True if a Hub with `hub_id` exists (Active, Busy, Inactive, or Archived)."""
+        conn = self.db.get_connection()
+        try:
+            row = conn.execute(
+                "SELECT 1 FROM hubs WHERE hub_id = ? LIMIT 1;",
+                (hub_id,),
+            ).fetchone()
+            return row is not None
+        finally:
+            conn.close()
+
     def find_all_active_and_archived_hubs(self) -> list[Hub]:
         """Return ALL hubs (including Archived) joined with kitchen_capacity for UC4."""
         return self.query_hub_workload_snapshot(hub_id=None)

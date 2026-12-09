@@ -22,13 +22,43 @@ skinparam class {
     BackgroundColor #FFFFFF
     BorderColor #1E3A5F
     HeaderBackgroundColor #0F2744
+    HeaderFontColor #FFFFFF
     FontColor #FFFFFF
+    StereotypeFontColor #E2E8F0
     AttributeFontColor #0F172A
     AttributeFontSize 9
     MethodFontSize 9
 }
 
-skinparam stereotypeCBackgroundColor #0D9488
+<style>
+classDiagram {
+    class {
+        BackgroundColor #FFFFFF
+        LineColor #1E3A5F
+        FontColor #0F172A
+        header {
+            FontColor #FFFFFF
+            BackGroundColor #0F2744
+            FontStyle bold
+        }
+    }
+    enum {
+        BackgroundColor #FFFFFF
+        LineColor #1E3A5F
+        FontColor #0F172A
+        header {
+            FontColor #FFFFFF
+            BackGroundColor #0F2744
+            FontStyle bold
+        }
+    }
+    stereotype {
+        FontColor #CBD5E1
+    }
+}
+</style>
+
+skinparam stereotypeCBackgroundColor #00B14F
 skinparam stereotypeEBackgroundColor #E85D3F
 
 ' ============================================================================
@@ -103,6 +133,7 @@ package "API Boundary Layer (FastAPI — src/api/)" as ApiLayer #F0FDFA {
     }
 
     class uc2_routes <<APIRouter>> {
+        + get_hub_controller(request: Request): HubController
         + list_hubs(status_filter: str): List[HubSummaryDTO]
         + create_hub(payload: CreateHubRequestDTO): HubResponseDTO
         + update_hub(hub_id: int, payload: UpdateHubRequestDTO): HubResponseDTO

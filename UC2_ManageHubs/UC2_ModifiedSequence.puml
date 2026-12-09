@@ -16,6 +16,7 @@ sequenceDiagram {
   activationBox {
     BackgroundColor #DBEAFE
     LineColor #1E3A8A
+    LineThickness 1.2
   }
 }
 </style>
@@ -30,7 +31,7 @@ control HubDAO as DAO
 database "SQLite Database" as DB
 
 == 1. List Hubs with Status Filter ==
-Admin -> View : openUC2Tab(statusFilter)
+Admin -> View : loadUC2Data(statusFilter)
 activate View
 View -> API : GET /api/uc2/hubs?status_filter={ALL|Active|Busy|Inactive|Archived}
 activate API
@@ -63,6 +64,7 @@ DAO -> DB : SELECT 1 FROM hubs WHERE LOWER(hub_name) = LOWER(?) LIMIT 1
 activate DB
 DB --> DAO : exists (bool)
 deactivate DB
+DAO --> Ctrl : exists (bool)
 deactivate DAO
 
 alt duplicate hub name
@@ -71,12 +73,13 @@ alt duplicate hub name
 else unique name
     Ctrl -> Cap : validate_thresholds()\n[0 < busy_threshold <= max_concurrent_orders]
     activate Cap
-    alt thresholds invalid
-        Cap --> Ctrl : False
+    Cap --> Ctrl : is_valid (bool)
+    deactivate Cap
+
+    alt thresholds invalid (is_valid == False)
         Ctrl --> API : HubResponseDTO(success=False, error_code="INVALID_CAPACITY_THRESHOLDS")
         API --> View : 400 JSONResponse
-    else valid
-        Cap --> Ctrl : True
+    else valid (is_valid == True)
         Ctrl -> DAO : insert_hub(hub)
         activate DAO
         DAO -> DB : BEGIN IMMEDIATE
@@ -87,23 +90,28 @@ else unique name
         DAO -> DB : INSERT OR IGNORE INTO hub_menu_availability\nSELECT ?, menu_item_id, 1 FROM menu_items
         DAO -> DB : INSERT INTO admin_audit_logs (hub_id, action='CREATE_HUB', actor_id, details, created_at)
         DAO -> DB : COMMIT
+        DB --> DAO : committed
         deactivate DB
         DAO --> Ctrl : new_hub_id
         deactivate DAO
         Ctrl -> DAO : find_hub_by_id(new_hub_id)
         activate DAO
+        DAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id = ?
+        activate DB
+        DB --> DAO : Hub
+        deactivate DB
+        DAO --> Ctrl : Hub
         deactivate DAO
         Ctrl --> API : HubResponseDTO(success=True, hub)
         API --> View : 200 HubResponseDTO
     end
-    deactivate Cap
 end
 deactivate Ctrl
 deactivate API
 deactivate View
 
 == 3. Update Hub Profile & Capacity (Active <-> Busy Re-evaluation) ==
-Admin -> View : editHubAndCapacity(hub_id, hubInput, capacityInput)
+Admin -> View : startEditUC2Hub(hub_id) & submitUC2HubForm(ev)
 activate View
 View -> API : PUT /api/uc2/hubs/{hub_id} (UpdateHubRequestDTO)
 activate API
@@ -115,18 +123,23 @@ DAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id
 activate DB
 DB --> DAO : Hub
 deactivate DB
+DAO --> Ctrl : Hub
 deactivate DAO
 Ctrl -> DAO : exists_by_name(new_name, exclude_hub_id=hub_id)
 activate DAO
 DAO -> DB : SELECT 1 FROM hubs WHERE LOWER(hub_name) = LOWER(?) AND hub_id != ?
 activate DB
+DB --> DAO : False
 deactivate DB
+DAO --> Ctrl : False
 deactivate DAO
 Ctrl -> Cap : update_thresholds(max_orders, busy_limit, incentive)
 activate Cap
+Cap --> Ctrl : True
 deactivate Cap
 Ctrl -> Hub : update_profile(name, district, address, lat, lng, max_radius_km)
 activate Hub
+Hub --> Ctrl : profile updated
 deactivate Hub
 Ctrl -> Hub : evaluate_operating_status()\n[Active <-> Busy based on active_orders_count >= busy_threshold]
 activate Hub
@@ -140,7 +153,9 @@ DAO -> DB : UPDATE hubs SET hub_name=?, ..., operating_status=?, updated_at=? WH
 DAO -> DB : UPDATE kitchen_capacity SET max_concurrent_orders=?, busy_threshold=?,\nquiet_incentive_rate=? WHERE hub_id=?
 DAO -> DB : INSERT INTO admin_audit_logs (hub_id, action='UPDATE_HUB', actor_id, details, created_at)
 DAO -> DB : COMMIT
+DB --> DAO : committed
 deactivate DB
+DAO --> Ctrl : True
 deactivate DAO
 Ctrl --> API : HubResponseDTO(success=True, hub)
 deactivate Ctrl
@@ -158,6 +173,11 @@ alt Suspend Hub: Active/Busy -> Inactive
     activate Ctrl
     Ctrl -> DAO : find_hub_by_id(hub_id)
     activate DAO
+    DAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id = ?
+    activate DB
+    DB --> DAO : Hub
+    deactivate DB
+    DAO --> Ctrl : Hub
     deactivate DAO
     alt active_orders_count > 0 or missing reason
         Ctrl --> API : HubResponseDTO(success=False, error_code="ACTIVE_ORDERS_EXIST")
@@ -165,6 +185,7 @@ alt Suspend Hub: Active/Busy -> Inactive
     else eligible to suspend
         Ctrl -> Hub : suspend_hub(reason) [guards active_orders_count == 0]
         activate Hub
+        Hub --> Ctrl : operating_status = Inactive
         deactivate Hub
         Ctrl -> DAO : update_hub_status(hub, action='SUSPEND_HUB', audit_detail)
         activate DAO
@@ -173,9 +194,12 @@ alt Suspend Hub: Active/Busy -> Inactive
         DAO -> DB : UPDATE hubs SET operating_status='Inactive', archive_reason=?, updated_at=? WHERE hub_id=?
         DAO -> DB : INSERT INTO admin_audit_logs (hub_id, action='SUSPEND_HUB', ...)
         DAO -> DB : COMMIT
+        DB --> DAO : committed
         deactivate DB
+        DAO --> Ctrl : True
         deactivate DAO
-        Ctrl --> API : HubResponseDTO(success=True)
+        Ctrl --> API : HubResponseDTO(success=True, hub)
+        API --> View : 200 HubResponseDTO
     end
     deactivate Ctrl
     deactivate API
@@ -189,9 +213,15 @@ else Activate Hub: Inactive -> Active / Busy
     activate Ctrl
     Ctrl -> DAO : find_hub_by_id(hub_id)
     activate DAO
+    DAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id = ?
+    activate DB
+    DB --> DAO : Hub
+    deactivate DB
+    DAO --> Ctrl : Hub
     deactivate DAO
     Ctrl -> Hub : activate_hub() [validate_thresholds() -> Active or Busy]
     activate Hub
+    Hub --> Ctrl : operating_status (Active | Busy)
     deactivate Hub
     Ctrl -> DAO : update_hub_status(hub, action='ACTIVATE_HUB', audit_detail)
     activate DAO
@@ -200,10 +230,13 @@ else Activate Hub: Inactive -> Active / Busy
     DAO -> DB : UPDATE hubs SET operating_status=?, archive_reason=NULL, updated_at=? WHERE hub_id=?
     DAO -> DB : INSERT INTO admin_audit_logs (hub_id, action='ACTIVATE_HUB', ...)
     DAO -> DB : COMMIT
+    DB --> DAO : committed
     deactivate DB
+    DAO --> Ctrl : True
     deactivate DAO
-    Ctrl --> API : HubResponseDTO(success=True)
+    Ctrl --> API : HubResponseDTO(success=True, hub)
     deactivate Ctrl
+    API --> View : 200 HubResponseDTO
     deactivate API
     deactivate View
 end
@@ -217,16 +250,25 @@ API -> Ctrl : archive_hub(hub_id, archive_reason)
 activate Ctrl
 Ctrl -> DAO : find_hub_by_id(hub_id)
 activate DAO
+DAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id = ?
+activate DB
+DB --> DAO : Hub
+deactivate DB
+DAO --> Ctrl : Hub
 deactivate DAO
 Ctrl -> Hub : can_be_archived() [not is_archived and active_orders_count == 0]
 activate Hub
-alt active_orders_count > 0
-    Hub --> Ctrl : False
+Hub --> Ctrl : can_archive (bool)
+deactivate Hub
+
+alt active_orders_count > 0 (can_archive == False)
     Ctrl --> API : HubResponseDTO(success=False, error_code="ACTIVE_ORDERS_EXIST")
     API --> View : 400 JSONResponse
-else active_orders_count == 0
-    Hub --> Ctrl : True
+else active_orders_count == 0 (can_archive == True)
     Ctrl -> Hub : mark_as_archived(archive_reason)
+    activate Hub
+    Hub --> Ctrl : is_archived=True, status=Archived
+    deactivate Hub
     Ctrl -> DAO : archive_hub_record(hub_id, reason, updated_at)
     activate DAO
     DAO -> DB : BEGIN IMMEDIATE
@@ -234,12 +276,13 @@ else active_orders_count == 0
     DAO -> DB : UPDATE hubs SET is_archived=1, operating_status='Archived',\narchive_reason=?, updated_at=? WHERE hub_id=?
     DAO -> DB : INSERT INTO admin_audit_logs (hub_id, action='ARCHIVE_HUB', ...)
     DAO -> DB : COMMIT
+    DB --> DAO : committed
     deactivate DB
+    DAO --> Ctrl : True
     deactivate DAO
     Ctrl --> API : HubResponseDTO(success=True, hub)
     API --> View : 200 HubResponseDTO
 end
-deactivate Hub
 deactivate Ctrl
 deactivate API
 deactivate View

@@ -31,6 +31,7 @@ from src.dao.db import DatabaseManager, default_db
 from src.dao.report_dao import ReportDAO
 from src.domain.entities import Hub, ManagementReport, to_money
 from src.domain.enums import ReportStateEnum, ReportTypeEnum
+from src.domain.exceptions import NotFoundError
 from src.dto.schemas import (
     HubBreakdownDTO,
     HubDTO,
@@ -155,37 +156,19 @@ class ReportController:
             )
             return report, dto
 
-        report.total_orders_in_period = agg["total_orders_in_period"]
-        report.total_delivered_orders = agg["total_delivered_orders"]
-        report.total_confirmed_orders = agg["total_confirmed_orders"]
-        report.total_rejected_orders = agg["total_rejected_orders"]
-        report.total_failed_deliveries = agg["total_failed_deliveries"]
-        report.gross_sales_amount = agg["gross_sales_amount"]
-        report.total_discount_amount = agg["total_discount_amount"]
-        report.net_sales_amount = agg["net_sales_amount"]
-        report.reconciliation_delta = agg["reconciliation_delta"]
-
-        decided = report.total_confirmed_orders + report.total_rejected_orders
-        report.acceptance_rate_pct = (
-            round((report.total_confirmed_orders / decided) * 100.0, 2)
-            if decided > 0
-            else 0.0
-        )
-        report.peak_utilization_pct = (
-            round(max((h.get_utilization_ratio() * 100.0 for h in hubs), default=0.0), 2)
-            if hubs
-            else 0.0
-        )
-
-        delivery_attempts = (
-            report.total_delivered_orders + report.total_failed_deliveries
-        )
-        report.delivery_success_rate_pct = (
-            round((report.total_delivered_orders / delivery_attempts) * 100.0, 2)
-            if delivery_attempts > 0
-            else 0.0
-        )
-        report.avg_fulfilment_minutes = agg["avg_fulfilment_minutes"]
+        if agg["total_orders_in_period"] <= 5_000:
+            orders = self.report_dao.query_orders_by_criteria(
+                start_date=start_date,
+                end_date=end_date,
+                hub_id=hub_filter_id,
+            )
+            report.compute_sales_kpis(orders)
+            report.compute_workload_kpis(hubs, orders)
+            report.compute_delivery_kpis(orders)
+        else:
+            report.compute_sales_kpis(agg=agg)
+            report.compute_workload_kpis(hubs, agg=agg)
+            report.compute_delivery_kpis(agg=agg)
         report.report_state = ReportStateEnum.RENDERED
 
         per_hub_stats = agg["per_hub"]
@@ -272,6 +255,14 @@ class ReportController:
                     "INVALID_DATE_RANGE: End date must not be in the future."
                 )
             raise ValueError(f"INVALID_DATE_RANGE: {err_code}")
+
+        if criteria.hub_filter_id is not None and not self.report_dao.hub_exists(
+            criteria.hub_filter_id
+        ):
+            raise NotFoundError(
+                code="HUB_NOT_FOUND",
+                message=f"Hub #{criteria.hub_filter_id} not found.",
+            )
 
         now = datetime.now()
         report_id = f"RPT-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"

@@ -15,6 +15,7 @@ from src.dao.db import DatabaseManager, default_db
 from src.dao.hub_dao import HubDAO
 from src.domain.entities import Hub, KitchenCapacity
 from src.domain.enums import HubStatusEnum
+from src.domain.exceptions import BusinessRuleError
 from src.dto.schemas import (
     AdminAuditLogDTO,
     CapacityInputDTO,
@@ -150,6 +151,16 @@ class HubController:
         old_busy = hub.capacity.busy_threshold
         old_status = hub.operating_status.value
 
+        if cap_dto.max_concurrent_orders < hub.capacity.active_orders_count:
+            raise BusinessRuleError(
+                code="MAX_BELOW_ACTIVE_LOAD",
+                message=(
+                    f"Cannot set max_concurrent_orders ({cap_dto.max_concurrent_orders}) "
+                    f"below current active_orders_count ({hub.capacity.active_orders_count}) "
+                    f"for Hub '{hub.hub_name}'."
+                ),
+            )
+
         if not hub.capacity.update_thresholds(
             max_orders=cap_dto.max_concurrent_orders,
             busy_limit=cap_dto.busy_threshold,
@@ -272,6 +283,17 @@ class HubController:
                 hub=self._to_hub_summary_dto(hub),
                 error_code="HUB_ARCHIVED",
                 message=f"Cannot activate archived Hub '{hub.hub_name}'.",
+            )
+
+        if hub.operating_status != HubStatusEnum.INACTIVE:
+            return HubResponseDTO(
+                success=False,
+                hub=self._to_hub_summary_dto(hub),
+                error_code="HUB_ALREADY_ACTIVE",
+                message=(
+                    f"Hub '{hub.hub_name}' is already '{hub.operating_status.value}' "
+                    "and does not require activation."
+                ),
             )
 
         try:

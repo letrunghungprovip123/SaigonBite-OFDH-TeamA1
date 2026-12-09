@@ -16,6 +16,7 @@ from fastapi.responses import Response
 
 from src.controller.report_controller import ReportController
 from src.dao.db import DatabaseManager, default_db
+from src.domain.exceptions import NotFoundError
 from src.dto.schemas import (
     ManagementReportDTO,
     ReportAuditLogDTO,
@@ -52,6 +53,14 @@ def generate_management_report(
     controller = _get_controller(request)
     try:
         return controller.generate_report(criteria)
+    except NotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "error_code": exc.code,
+                "message": exc.message,
+            },
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=400,

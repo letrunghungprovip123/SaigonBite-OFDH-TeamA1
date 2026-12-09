@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from src.controller.order_controller import OrderController
 from src.dao.db import default_db
+from src.domain.exceptions import BusinessRuleError, NotFoundError
 from src.dto.schemas import (
     ApplyVoucherRequestDTO,
     MenuItemDTO,
@@ -82,6 +83,16 @@ def submit_order(
     controller = _get_controller(request)
     try:
         return controller.submit_order(order_id, req)
+    except NotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={"error_code": exc.code, "message": exc.message},
+        ) from exc
+    except BusinessRuleError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail={"error_code": exc.code, "message": exc.message},
+        ) from exc
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:

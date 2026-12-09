@@ -16,6 +16,7 @@ sequenceDiagram {
   activationBox {
     BackgroundColor #DBEAFE
     LineColor #1E3A8A
+    LineThickness 1.2
   }
 }
 </style>
@@ -35,7 +36,7 @@ database "SQLite Database" as DB
 participant "Simulated Gateway\n(in OrderController)" as Gateway
 
 == Step 1: Request Quotation & Eligibility Check ==
-Customer -> View : selectHub(), pickItems(), setDeliveryCoords()
+Customer -> View : selectUC1Hub(), updateCartQty(), setDeliveryCoords()
 activate View
 View -> API : POST /api/uc1/quotations (QuoteRequestDTO)
 activate API
@@ -81,6 +82,7 @@ else hub eligible
 
     Ctrl -> Order : add_order_line(OrderLine)
     activate Order
+    Order --> Ctrl : line added
     deactivate Order
     Ctrl -> Order : calculate_quotation(distance_km, is_quiet_kitchen, incentive_rate)\n[ceil(>3km), 5% quiet discount, Decimal NFR-05]
     activate Order
@@ -93,12 +95,16 @@ else hub eligible
     activate ODAO
     ODAO -> DB : INSERT INTO orders (..., order_status='Quoted', ...)
     DB --> ODAO : order_id
+    ODAO --> Ctrl : order_id
     deactivate ODAO
     Ctrl -> ODAO : insert_order_lines(order_id, lines, conn)
     activate ODAO
     ODAO -> DB : INSERT INTO order_lines (...)
+    DB --> ODAO : rows_inserted
+    ODAO --> Ctrl : rows_inserted
     deactivate ODAO
     Ctrl -> DB : COMMIT
+    DB --> Ctrl : committed
     deactivate DB
     Ctrl --> API : QuoteDTO(eligible=True, order_id, itemized totals)
     API --> View : 200 QuoteDTO
@@ -119,8 +125,9 @@ opt Customer applies voucher code
     activate ODAO
     ODAO -> DB : SELECT * FROM orders WHERE order_id = ?;\nSELECT * FROM order_lines WHERE order_id = ?
     activate DB
-    DB --> ODAO : Order
+    DB --> ODAO : Order + OrderLines
     deactivate DB
+    ODAO --> Ctrl : Order
     deactivate ODAO
     Ctrl -> VDAO : find_by_code(normalized_code)
     activate VDAO
@@ -128,27 +135,30 @@ opt Customer applies voucher code
     activate DB
     DB --> VDAO : Voucher row
     deactivate DB
+    VDAO --> Ctrl : Voucher
     deactivate VDAO
     Ctrl -> Order : apply_discount(voucher)
     activate Order
     Order -> Voucher : validate_eligibility(subtotal_amount)
     activate Voucher
-    alt valid voucher & first applied
-        Voucher --> Order : (True, None)
-        Order --> Ctrl : (True, None)
+    Voucher --> Order : (is_valid, err_code)
+    deactivate Voucher
+    Order --> Ctrl : (is_valid, err_code)
+    deactivate Order
+
+    alt valid voucher & first applied (is_valid == True)
         Ctrl -> ODAO : update_order_voucher(order)
         activate ODAO
         ODAO -> DB : UPDATE orders SET voucher_code=?, voucher_discount=?,\ndiscount_amount=?, final_total=? WHERE order_id=?
         activate DB
+        DB --> ODAO : ok
         deactivate DB
+        ODAO --> Ctrl : True
         deactivate ODAO
         Ctrl --> API : QuoteDTO (eligible=True, recalculated totals)
     else VOUCHER_EXPIRED / VOUCHER_ARCHIVED / BELOW_MIN / MAX_ONE_VOUCHER
-        Voucher --> Order : (False, err_code)
         Ctrl --> API : QuoteDTO (eligible=False, preserves existing final_total)
     end
-    deactivate Voucher
-    deactivate Order
     deactivate Ctrl
     API --> View : 200 QuoteDTO
     deactivate API
@@ -166,30 +176,40 @@ Ctrl -> ODAO : find_order_by_id(order_id)
 activate ODAO
 ODAO -> DB : SELECT * FROM orders / order_lines WHERE order_id = ?
 activate DB
+DB --> ODAO : Order + OrderLines
 deactivate DB
+ODAO --> Ctrl : Order
 deactivate ODAO
 Ctrl -> Order : validate_payment_channel(method, channel) [DR-02]
 activate Order
+Order --> Ctrl : True
 deactivate Order
 Ctrl -> Order : lock_delivery_address()
 activate Order
+Order --> Ctrl : address locked
 deactivate Order
 
 alt payment_method == COD
     Ctrl -> Order : change_status(PendingKitchen)
     activate Order
+    Order --> Ctrl : status updated
     deactivate Order
     Ctrl -> DB : BEGIN IMMEDIATE
     activate DB
     Ctrl -> ODAO : update_order_submission(order, conn)
     activate ODAO
     ODAO -> DB : UPDATE orders SET is_address_locked=1, payment_method='COD',\npayment_channel='CASH', payment_status='Pending',\norder_status='PendingKitchen' WHERE order_id=?
+    DB --> ODAO : ok
+    ODAO --> Ctrl : True
     deactivate ODAO
     Ctrl -> PDAO : insert_transaction(tx, conn)
     activate PDAO
     PDAO -> DB : INSERT INTO payment_transactions (..., payment_status='Pending')
+    DB --> PDAO : transaction_id
+    PDAO --> Ctrl : transaction_id
     deactivate PDAO
     Ctrl -> DB : COMMIT
+    DB --> Ctrl : committed
     deactivate DB
     Ctrl --> API : OrderConfirmationDTO(order_status='PendingKitchen', collect_cash_on_delivery=True)
     API --> View : 200 OrderConfirmationDTO
@@ -197,67 +217,87 @@ else payment_method == ONLINE — DR-01 Two-Phase Persistence
     note over Ctrl, DB : DR-01 Phase 1: Persist PendingPayment + PaymentTransaction BEFORE gateway call
     Ctrl -> Order : change_status(PendingPayment)
     activate Order
+    Order --> Ctrl : status updated
     deactivate Order
     Ctrl -> DB : BEGIN IMMEDIATE
     activate DB
     Ctrl -> ODAO : update_order_submission(order, conn)
     activate ODAO
     ODAO -> DB : UPDATE orders SET is_address_locked=1, payment_method='ONLINE',\npayment_channel=?, payment_status='Pending',\norder_status='PendingPayment' WHERE order_id=?
+    DB --> ODAO : ok
+    ODAO --> Ctrl : True
     deactivate ODAO
     Ctrl -> PDAO : insert_transaction(tx, conn)
     activate PDAO
     PDAO -> DB : INSERT INTO payment_transactions (..., payment_status='Pending')
+    DB --> PDAO : transaction_id
+    PDAO --> Ctrl : transaction_id
     deactivate PDAO
     Ctrl -> DB : COMMIT
+    DB --> Ctrl : committed
     deactivate DB
 
     note over Ctrl, Gateway : DR-01 Phase 2: Authorize via PaymentGateway
     Ctrl -> Gateway : authorize(order_id, payment_channel, final_total)
     activate Gateway
+    Gateway --> Ctrl : gateway_result (APPROVED | DECLINED, gateway_ref)
+    deactivate Gateway
+
     alt Gateway result == APPROVED
-        Gateway --> Ctrl : APPROVED (gateway_ref)
         Ctrl -> Order : confirm_online_payment(True)\n[order_status='PendingKitchen', payment_status='Confirmed']
         activate Order
+        Order --> Ctrl : True
         deactivate Order
         Ctrl -> PayTx : mark_confirmed(gateway_ref)
         activate PayTx
+        PayTx --> Ctrl : tx confirmed
         deactivate PayTx
         Ctrl -> DB : BEGIN IMMEDIATE
         activate DB
         Ctrl -> ODAO : update_order_status(order_id, 'PendingKitchen', 'Confirmed', conn)
         activate ODAO
         ODAO -> DB : UPDATE orders SET order_status='PendingKitchen',\npayment_status='Confirmed' WHERE order_id=?
+        DB --> ODAO : ok
+        ODAO --> Ctrl : True
         deactivate ODAO
         Ctrl -> PDAO : update_transaction(tx, conn)
         activate PDAO
         PDAO -> DB : UPDATE payment_transactions SET payment_status='Confirmed',\ngateway_ref=?, retry_deadline=NULL WHERE transaction_id=?
+        DB --> PDAO : ok
+        PDAO --> Ctrl : True
         deactivate PDAO
         Ctrl -> DB : COMMIT
+        DB --> Ctrl : committed
         deactivate DB
         Ctrl --> API : OrderConfirmationDTO(order_status='PendingKitchen')
     else Gateway result == DECLINED
-        Gateway --> Ctrl : DECLINED (gateway_ref)
         Ctrl -> Order : confirm_online_payment(False)\n[order_status='PendingPayment', payment_status='Failed']
         activate Order
+        Order --> Ctrl : False
         deactivate Order
         Ctrl -> PayTx : mark_failed(gateway_ref) [retry_deadline = +10 min]
         activate PayTx
+        PayTx --> Ctrl : tx failed + retry_deadline
         deactivate PayTx
         Ctrl -> DB : BEGIN IMMEDIATE
         activate DB
         Ctrl -> ODAO : update_order_status(order_id, 'PendingPayment', 'Failed', conn)
         activate ODAO
         ODAO -> DB : UPDATE orders SET order_status='PendingPayment',\npayment_status='Failed' WHERE order_id=?
+        DB --> ODAO : ok
+        ODAO --> Ctrl : True
         deactivate ODAO
         Ctrl -> PDAO : update_transaction(tx, conn)
         activate PDAO
         PDAO -> DB : UPDATE payment_transactions SET payment_status='Failed',\ngateway_ref=?, retry_deadline=? WHERE transaction_id=?
+        DB --> PDAO : ok
+        PDAO --> Ctrl : True
         deactivate PDAO
         Ctrl -> DB : COMMIT
+        DB --> Ctrl : committed
         deactivate DB
         Ctrl --> API : OrderConfirmationDTO(order_status='PendingPayment', retry_deadline)
     end
-    deactivate Gateway
     API --> View : 200 OrderConfirmationDTO
 end
 deactivate Ctrl
@@ -266,36 +306,60 @@ deactivate View
 
 == Step 4: Optional 10-Minute Retry Payment / Timeout ==
 opt Customer retries PendingPayment order
-    Customer -> View : retryPayment(order_id, channel)
+    Customer -> View : retryPendingOrder(order_id, channel)
     activate View
     View -> API : POST /api/uc1/orders/{order_id}/retry-payment (RetryPaymentRequestDTO)
     activate API
     API -> Ctrl : retry_online_payment(order_id, req)
     activate Ctrl
-    Ctrl -> ODAO : find_order_by_id(order_id) & find_hub_by_id(hub_id)
+    Ctrl -> ODAO : find_order_by_id(order_id)
     activate ODAO
+    ODAO -> DB : SELECT * FROM orders / order_lines WHERE order_id = ?
+    activate DB
+    DB --> ODAO : Order + OrderLines
+    deactivate DB
+    ODAO --> Ctrl : Order
+    deactivate ODAO
+    Ctrl -> ODAO : find_hub_by_id(order.hub_id)
+    activate ODAO
+    ODAO -> DB : SELECT h.*, kc.* FROM hubs h JOIN kitchen_capacity kc WHERE h.hub_id = ?
+    activate DB
+    DB --> ODAO : Hub + KitchenCapacity
+    deactivate DB
+    ODAO --> Ctrl : Hub
     deactivate ODAO
     Ctrl -> Order : validate_payment_channel(ONLINE, req.payment_channel)
     activate Order
+    Order --> Ctrl : True
     deactivate Order
     Ctrl -> PDAO : find_latest_by_order_id(order_id)
     activate PDAO
     PDAO -> DB : SELECT * FROM payment_transactions WHERE order_id=? ORDER BY transaction_id DESC LIMIT 1
     activate DB
+    DB --> PDAO : PaymentTransaction
     deactivate DB
+    PDAO --> Ctrl : PaymentTransaction
     deactivate PDAO
-    Ctrl -> Gateway : simulate_gateway_result [or check retry_deadline expiry]
+    Ctrl -> Gateway : authorize(order_id, channel, final_total)\n[or check retry_deadline expiry]
     activate Gateway
+    Gateway --> Ctrl : APPROVED | DECLINED | EXPIRED
     deactivate Gateway
     Ctrl -> DB : BEGIN IMMEDIATE
     activate DB
     Ctrl -> ODAO : update_order_submission(order, conn)\n[PendingKitchen | PendingPayment | Cancelled]
     activate ODAO
+    ODAO -> DB : UPDATE orders SET payment_channel=?, payment_status=?,\norder_status=? WHERE order_id=?
+    DB --> ODAO : ok
+    ODAO --> Ctrl : True
     deactivate ODAO
     Ctrl -> PDAO : update_transaction(tx, conn)
     activate PDAO
+    PDAO -> DB : UPDATE payment_transactions SET payment_status=?,\ngateway_ref=?, retry_deadline=? WHERE transaction_id=?
+    DB --> PDAO : ok
+    PDAO --> Ctrl : True
     deactivate PDAO
     Ctrl -> DB : COMMIT
+    DB --> Ctrl : committed
     deactivate DB
     Ctrl --> API : OrderConfirmationDTO
     deactivate Ctrl

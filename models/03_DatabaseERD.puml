@@ -3,19 +3,42 @@ title Figure 4.3 — Relational Database Entity-Relationship Diagram (11 Tables)
 
 skinparam shadowing false
 skinparam linetype polyline
-skinparam defaultFontName "Helvetica"
-skinparam defaultFontSize 10
-skinparam roundcorner 6
-skinparam nodesep 70
-skinparam ranksep 65
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 11
+skinparam roundcorner 8
+skinparam nodesep 75
+skinparam ranksep 75
+skinparam padding 4
 
 skinparam entity {
     BackgroundColor #FFFFFF
     BorderColor #1E3A5F
     HeaderBackgroundColor #0F2744
+    HeaderFontColor #FFFFFF
     FontColor #0F172A
-    AttributeFontSize 9
+    AttributeFontColor #0F172A
+    AttributeFontSize 10
 }
+
+<style>
+classDiagram {
+    class {
+        BackgroundColor #FFFFFF
+        LineColor #1E3A5F
+        FontColor #0F172A
+        Padding 6
+        Margin 6
+        header {
+            BackGroundColor #0F2744
+            FontColor #FFFFFF
+            FontStyle bold
+            Padding 6
+        }
+    }
+}
+</style>
+
+skinparam stereotypeEBackgroundColor #00B14F
 
 entity "hubs" as hubs {
     * **hub_id** : INTEGER <<PK>>

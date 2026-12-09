@@ -11,6 +11,15 @@ skinparam sequenceLifeLineBorderColor #64748B
 skinparam sequenceLifeLineBackgroundColor #DBEAFE
 skinparam sequenceActivationBackgroundColor #DBEAFE
 skinparam sequenceActivationBorderColor #1E3A8A
+<style>
+sequenceDiagram {
+  activationBox {
+    BackgroundColor #DBEAFE
+    LineColor #1E3A8A
+    LineThickness 1.2
+  }
+}
+</style>
 
 actor "Platform Manager" as Manager
 boundary ReportDashboardForm as View
@@ -21,7 +30,7 @@ control ReportDAO as DAO
 database "SQLite Database" as DB
 
 == 1. Load Filter Options (Includes Archived Hubs) ==
-Manager -> View : openUC4Tab()
+Manager -> View : loadUC4Filters()
 activate View
 View -> API : GET /api/uc4/filters
 activate API
@@ -50,14 +59,13 @@ API -> Ctrl : generate_report(criteria)
 activate Ctrl
 Ctrl -> Report : validate_criteria(start_date, end_date, today)
 activate Report
+Report --> Ctrl : (is_valid, err_code)
+deactivate Report
 
-alt INVALID_DATE_RANGE (start_date > end_date or end_date > today)
-    Report --> Ctrl : (False, "START_AFTER_END" | "END_IN_FUTURE")
+alt INVALID_DATE_RANGE (is_valid == False: start_date > end_date or end_date > today)
     Ctrl --> API : raise ValueError("INVALID_DATE_RANGE")
     API --> View : 400 HTTPException(detail.error_code="INVALID_DATE_RANGE")
-else criteria valid
-    Report --> Ctrl : (True, None)
-    deactivate Report
+else criteria valid (is_valid == True)
     Ctrl -> Ctrl : _assemble_report(...)
     activate Ctrl
     Ctrl -> DAO : query_aggregated_metrics(start_date, end_date, hub_filter_id)
@@ -110,46 +118,62 @@ deactivate Ctrl
 deactivate API
 deactivate View
 
-== 3. Export Report (CSV BOM or ReportLab A4 PDF) ==
+== 3. Export Report (CSV BOM or ReportLab A4 PDF — Exception E3 & T-20) ==
 Manager -> View : exportUC4Report(format=CSV|PDF)
 activate View
 View -> API : GET /api/uc4/reports/{report_id}/export?format={CSV|PDF}
 activate API
 API -> Ctrl : export_report(report_id, fmt)
 activate Ctrl
-opt report_id not in _report_cache (restart-resilient rebuild)
-    Ctrl -> Ctrl : _rebuild_report_from_audit(report_id)
-    activate Ctrl
-    Ctrl -> DAO : get_report_audit_by_id(report_id)
-    activate DAO
-    DAO -> DB : SELECT * FROM report_audit_logs WHERE report_id = ?
-    activate DB
-    DB --> DAO : audit row
-    deactivate DB
-    DAO --> Ctrl : audit record
-    deactivate DAO
-    deactivate Ctrl
-end
-Ctrl -> DAO : update_report_state(report_id, 'Exported')
-activate DAO
-DAO -> DB : BEGIN IMMEDIATE
-activate DB
-DAO -> DB : UPDATE report_audit_logs SET report_state = 'Exported' WHERE report_id = ?
-DAO -> DB : COMMIT
-DB --> DAO : committed
-deactivate DB
-DAO --> Ctrl : ok
-deactivate DAO
 
-alt format == CSV
-    Ctrl -> Ctrl : _render_csv(dto) [UTF-8 BOM \ufeff]
-    Ctrl --> API : (bytes, "text/csv; charset=utf-8", "{report_id}.csv")
-else format == PDF
-    Ctrl -> Ctrl : _render_pdf(dto) [ReportLab A4 executive PDF]
-    Ctrl --> API : (bytes, "application/pdf", "{report_id}.pdf")
+alt fmt not in {CSV, PDF} (Exception E3 / T-20)
+    Ctrl --> API : raise ValueError("UNSUPPORTED_FORMAT")
+    API --> View : 400 HTTPException(detail.error_code="UNSUPPORTED_FORMAT")
+else format supported
+    opt report_id not in _report_cache (restart-resilient rebuild)
+        Ctrl -> Ctrl : _rebuild_report_from_audit(report_id)
+        activate Ctrl
+        Ctrl -> DAO : get_report_audit_by_id(report_id)
+        activate DAO
+        DAO -> DB : SELECT * FROM report_audit_logs WHERE report_id = ?
+        activate DB
+        DB --> DAO : audit row (or None)
+        deactivate DB
+        DAO --> Ctrl : audit record (or None)
+        deactivate DAO
+        deactivate Ctrl
+    end
+
+    alt report_id not found in cache or audit_logs (Exception E3 / T-20)
+        Ctrl --> API : raise KeyError("REPORT_NOT_FOUND")
+        API --> View : 404 HTTPException(detail.error_code="REPORT_NOT_FOUND")
+    else report found
+        Ctrl -> DAO : update_report_state(report_id, 'Exported')
+        activate DAO
+        DAO -> DB : BEGIN IMMEDIATE
+        activate DB
+        DAO -> DB : UPDATE report_audit_logs SET report_state = 'Exported' WHERE report_id = ?
+        DAO -> DB : COMMIT
+        DB --> DAO : committed
+        deactivate DB
+        DAO --> Ctrl : ok
+        deactivate DAO
+
+        alt format == CSV
+            Ctrl -> Ctrl : _render_csv(dto) [UTF-8 BOM \ufeff]
+            activate Ctrl
+            deactivate Ctrl
+            Ctrl --> API : (bytes, "text/csv; charset=utf-8", "{report_id}.csv")
+        else format == PDF
+            Ctrl -> Ctrl : _render_pdf(dto) [ReportLab A4 executive PDF]
+            activate Ctrl
+            deactivate Ctrl
+            Ctrl --> API : (bytes, "application/pdf", "{report_id}.pdf")
+        end
+        API --> View : 200 Streaming File Download
+    end
 end
 deactivate Ctrl
-API --> View : 200 Streaming File Download
 deactivate API
 deactivate View
 

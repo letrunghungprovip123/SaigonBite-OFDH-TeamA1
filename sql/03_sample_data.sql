@@ -65,10 +65,10 @@ INSERT INTO hub_menu_availability (hub_id, menu_item_id, is_available) VALUES
 -- 6. VOUCHERS (Valid, VIP, Expired, Archived)
 -- ----------------------------------------------------------------------------
 INSERT INTO vouchers (voucher_code, discount_amount, min_order_value, expiry_date, is_archived) VALUES
-('SAIGON10',   10000.00,  50000.00, '2026-12-31', 0),
-('TOURIST20',  20000.00, 120000.00, '2026-12-31', 0),
+('SAIGON10',   10000.00,  50000.00, '2027-12-31', 0),
+('TOURIST20',  20000.00, 120000.00, '2027-12-31', 0),
 ('OLD2025',    15000.00,  50000.00, '2025-12-31', 0),
-('ARCHIVED50', 50000.00, 100000.00, '2026-12-31', 1);
+('ARCHIVED50', 50000.00, 100000.00, '2027-12-31', 1);
 
 -- ----------------------------------------------------------------------------
 -- 7. SAMPLE ORDERS (12 orders covering full lifecycle & UC4 analytics)

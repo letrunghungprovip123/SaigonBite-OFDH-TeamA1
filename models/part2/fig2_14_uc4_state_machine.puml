@@ -1,0 +1,85 @@
+@startuml fig2_14_uc4_state_machine
+title Figure 2.14 (Corrected) — UC4 ManagementReport Lifecycle State Machine\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+skinparam shadowing false
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 11
+skinparam roundcorner 12
+skinparam nodesep 55
+skinparam ranksep 50
+
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #0F2744
+  BorderThickness 1.5
+  FontColor #0F172A
+  StartColor #00B14F
+  EndColor #0F2744
+  ArrowColor #1E3A5F
+}
+
+[*] -down-> FilterSelection : loadUC4Filters()\n/ loadAllActiveAndArchivedHubs()
+
+state FilterSelection #EFF6FF {
+  FilterSelection : do / selectReportType(), startDate, endDate, hubFilterId
+}
+
+state ValidatingCriteria #FEFCE8 {
+  ValidatingCriteria : do / validateCriteria(startDate, endDate, currentDate)
+}
+
+state AggregatingMetrics #F5F3FF {
+  AggregatingMetrics : do / queryAggregatedMetrics() [NFR-02 <= 3.0s @ 50k rows]
+  AggregatingMetrics : do / computeExactDecimalKPIs() [NFR-05 delta == 0.00]
+  AggregatingMetrics : do / queryHubWorkloadSnapshot()
+}
+
+state Rendered #E6F9EE {
+  Rendered : entry / populateKPIs() & saveReportAuditLog()
+  Rendered : do / renderKPICardsAndCharts()
+}
+
+state EmptyDataset #FFF7ED {
+  EmptyDataset : entry / markEmptyDataset() [zeroes all KPIs safely]
+  EmptyDataset : do / saveReportAuditLog() & displayZeroedMetricsNotice()
+}
+
+state Exported #ECFDF5 {
+  Exported : entry / updateReportState('Exported')
+  Exported : do / streamFile(CSV_UTF8_BOM | ReportLab_A4_PDF)
+}
+
+FilterSelection -down-> ValidatingCriteria : generateReport(criteria)
+
+ValidatingCriteria -up-> FilterSelection : [startDate > endDate OR endDate > currentDate]\n/ return 400 INVALID_DATE_RANGE
+
+ValidatingCriteria -down-> AggregatingMetrics : [startDate <= endDate AND endDate <= currentDate]
+
+AggregatingMetrics -down-> Rendered : [totalOrdersInPeriod > 0]
+AggregatingMetrics -down-> EmptyDataset : [totalOrdersInPeriod == 0]
+
+Rendered -down-> Exported : exportReport(format)\n[format in {CSV, PDF} AND reportExists]
+EmptyDataset -down-> Exported : exportReport(format)\n[format in {CSV, PDF} AND reportExists]
+
+Rendered --> Rendered : exportReport(format)\n[format not in {CSV, PDF} -> 400 UNSUPPORTED_FORMAT\n OR missing -> 404 REPORT_NOT_FOUND]
+
+Rendered -up-> FilterSelection : modifyFilters()
+EmptyDataset -up-> FilterSelection : modifyFilters()
+Exported -up-> FilterSelection : generateNewReport()
+Exported -down-> [*]
+
+note right of ValidatingCriteria
+  <b>Audit Correction #1 (Date Range Guard):</b>
+  Guard explicitly checks BOTH bounds:
+  • Valid: [startDate <= endDate AND endDate <= currentDate]
+  • Invalid: [startDate > endDate OR endDate > currentDate]
+end note
+
+note right of EmptyDataset
+  <b>Audit Correction #2 (Audit Persistence):</b>
+  EmptyDataset explicitly persists a ReportAuditLog
+  record (report_state = 'EmptyDataset') and displays
+  a zeroed-metrics notice — never divides by zero.
+end note
+
+@enduml

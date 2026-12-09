@@ -94,10 +94,11 @@ class KitchenCapacity:
     quiet_incentive_rate: float = 0.05
 
     def validate_thresholds(self) -> bool:
-        """Rule: 0 < busyThreshold <= maxConcurrentOrders and 0 <= quietIncentiveRate <= 0.5."""
+        """Rule: 0 < busyThreshold <= maxConcurrentOrders, maxConcurrentOrders >= activeOrdersCount, and 0 <= quietIncentiveRate <= 0.5."""
         return (
             self.max_concurrent_orders > 0
             and 0 < self.busy_threshold <= self.max_concurrent_orders
+            and self.max_concurrent_orders >= self.active_orders_count
             and 0.0 <= self.quiet_incentive_rate <= 0.50
             and self.active_orders_count >= 0
         )
@@ -584,10 +585,23 @@ class ManagementReport:
             return False, "END_IN_FUTURE"
         return True, None
 
-    def compute_sales_kpis(self, orders: List[Order]) -> None:
+    def compute_sales_kpis(
+        self, orders: Optional[List[Order]] = None, *, agg: Optional[dict] = None
+    ) -> None:
         """Compute sales strictly from Delivered orders using exact Decimal math (A-05, NFR-05)."""
-        delivered = [o for o in orders if o.is_delivered()]
-        self.total_orders_in_period = len(orders)
+        if agg is not None:
+            self.total_orders_in_period = int(agg["total_orders_in_period"])
+            self.total_delivered_orders = int(agg["total_delivered_orders"])
+            self.gross_sales_amount = to_money(agg["gross_sales_amount"])
+            self.total_discount_amount = to_money(agg["total_discount_amount"])
+            self.net_sales_amount = to_money(agg["net_sales_amount"])
+            expected_net = to_money(self.gross_sales_amount - self.total_discount_amount)
+            self.reconciliation_delta = to_money(abs(self.net_sales_amount - expected_net))
+            return
+
+        order_list = orders or []
+        delivered = [o for o in order_list if o.is_delivered()]
+        self.total_orders_in_period = len(order_list)
         self.total_delivered_orders = len(delivered)
         self.gross_sales_amount = to_money(
             sum((o.subtotal_amount + o.delivery_fee for o in delivered), Decimal("0.00"))
@@ -601,12 +615,23 @@ class ManagementReport:
         expected_net = to_money(self.gross_sales_amount - self.total_discount_amount)
         self.reconciliation_delta = to_money(abs(self.net_sales_amount - expected_net))
 
-    def compute_workload_kpis(self, hubs: List[Hub], orders: List[Order]) -> None:
+    def compute_workload_kpis(
+        self,
+        hubs: List[Hub],
+        orders: Optional[List[Order]] = None,
+        *,
+        agg: Optional[dict] = None,
+    ) -> None:
         """Compute kitchen acceptance rate, rejected count, and peak hub utilization."""
-        confirmed = [o for o in orders if o.confirmed_at is not None]
-        rejected = [o for o in orders if o.is_rejected()]
-        self.total_confirmed_orders = len(confirmed)
-        self.total_rejected_orders = len(rejected)
+        if agg is not None:
+            self.total_confirmed_orders = int(agg["total_confirmed_orders"])
+            self.total_rejected_orders = int(agg["total_rejected_orders"])
+        else:
+            order_list = orders or []
+            confirmed = [o for o in order_list if o.confirmed_at is not None]
+            rejected = [o for o in order_list if o.is_rejected()]
+            self.total_confirmed_orders = len(confirmed)
+            self.total_rejected_orders = len(rejected)
         decided = self.total_confirmed_orders + self.total_rejected_orders
         self.acceptance_rate_pct = (
             round((self.total_confirmed_orders / decided) * 100.0, 2) if decided > 0 else 0.0
@@ -618,10 +643,25 @@ class ManagementReport:
         else:
             self.peak_utilization_pct = 0.0
 
-    def compute_delivery_kpis(self, orders: List[Order]) -> None:
+    def compute_delivery_kpis(
+        self, orders: Optional[List[Order]] = None, *, agg: Optional[dict] = None
+    ) -> None:
         """Compute delivery success rate and average fulfilment duration (minutes)."""
-        delivered = [o for o in orders if o.is_delivered()]
-        failed = [o for o in orders if o.order_status == OrderStatusEnum.DELIVERY_FAILED]
+        if agg is not None:
+            delivered_cnt = int(agg["total_delivered_orders"])
+            self.total_failed_deliveries = int(agg["total_failed_deliveries"])
+            total_delivery_attempts = delivered_cnt + self.total_failed_deliveries
+            self.delivery_success_rate_pct = (
+                round((delivered_cnt / total_delivery_attempts) * 100.0, 2)
+                if total_delivery_attempts > 0
+                else 0.0
+            )
+            self.avg_fulfilment_minutes = float(agg["avg_fulfilment_minutes"])
+            return
+
+        order_list = orders or []
+        delivered = [o for o in order_list if o.is_delivered()]
+        failed = [o for o in order_list if o.order_status == OrderStatusEnum.DELIVERY_FAILED]
         self.total_failed_deliveries = len(failed)
         total_delivery_attempts = len(delivered) + len(failed)
         self.delivery_success_rate_pct = (

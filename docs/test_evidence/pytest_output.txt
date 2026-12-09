@@ -3,16 +3,22 @@ platform darwin -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- /Users/hung123/.
 cachedir: .pytest_cache
 rootdir: /Users/hung123/.gemini/antigravity/scratch/SaigonBite-OFDH-TeamA1
 plugins: anyio-4.16.0
-collecting ... collected 28 items
+collecting ... collected 34 items
 
+tests/test_edge_cases.py::test_edge01_uc4_unknown_hub_filter_returns_404 PASSED
+tests/test_edge_cases.py::test_edge02_whitespace_and_coordinate_bounds_validation PASSED
+tests/test_edge_cases.py::test_edge03_uc1_toctou_hub_ineligible_at_submit PASSED
+tests/test_edge_cases.py::test_edge04_uc1_unavailable_item_invalid_channel_and_double_submit PASSED
+tests/test_edge_cases.py::test_edge05_uc2_max_below_active_load_and_duplicate_activate_guard PASSED
+tests/test_edge_cases.py::test_edge06_uc3_simulate_sla_and_delivery_failed PASSED
 tests/test_foundation_gate1.py::test_gate1_schema_and_seed_integrity PASSED
 tests/test_foundation_gate1.py::test_gate1_domain_entities_and_rules PASSED
 tests/test_integration_e2e.py::test_e2e_uc2_uc1_uc3_uc4_full_lifecycle PASSED
 tests/test_nfrs.py::test_nfr01_quotation_latency_200_requests 
-[NFR-01] 200 quotations -> p50=4.96 ms, p95=6.11 ms, max=9.07 ms
+[NFR-01] 200 quotations -> p50=5.05 ms, p95=8.07 ms, max=12.21 ms
 PASSED
 tests/test_nfrs.py::test_nfr02_report_50k_orders_under_3s 
-[NFR-02] 50,000 orders report -> elapsed=156.32 ms (total_orders=50012, delivered=30005)
+[NFR-02] 50,000 orders report -> elapsed=156.72 ms (total_orders=50012, delivered=30005)
 PASSED
 tests/test_nfrs.py::test_nfr03_atomic_rollback_fault_injection PASSED
 tests/test_nfrs.py::test_nfr04_kitchen_pii_masking_all_orders PASSED
@@ -45,4 +51,4 @@ tests/test_postconditions.py::test_T20_uc4_export_csv_bom_and_pdf PASSED
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: /Users/hung123/.gemini/antigravity/scratch/SaigonBite-OFDH-TeamA1/docs/test_evidence/.junit_results.xml -
-======================== 28 passed, 1 warning in 5.34s =========================
+======================== 34 passed, 1 warning in 5.60s =========================

@@ -271,11 +271,15 @@ def test_nfr05_exact_decimal_reconciliation(
     """NFR-05: ReportController net_sales_amount must match direct Decimal summation with reconciliation_delta == Decimal('0.00') on both seed DB and 50,000-row DB."""
     # 1. Seed DB check
     today = date.today()
+    seed_start = date(2026, 11, 1)
+    seed_start_bound = seed_start.isoformat()
+    end_bound = (today + timedelta(days=1)).isoformat()
+
     seed_ctrl = ReportController(db=db)
     seed_report = seed_ctrl.generate_report(
         ReportCriteriaDTO(
             report_type=ReportTypeEnum.COMPREHENSIVE,
-            start_date=date(2026, 11, 1),
+            start_date=seed_start,
             end_date=today,
         ),
         today=today,
@@ -283,7 +287,12 @@ def test_nfr05_exact_decimal_reconciliation(
     conn = db.get_connection()
     try:
         seed_delivered = conn.execute(
-            "SELECT final_total FROM orders WHERE order_status = 'Delivered';"
+            """
+            SELECT final_total FROM orders
+            WHERE order_status = 'Delivered'
+              AND created_at >= ? AND created_at < ?;
+            """,
+            (seed_start_bound, end_bound),
         ).fetchall()
         direct_seed_sum = sum(
             (to_money(r["final_total"]) for r in seed_delivered),
@@ -295,16 +304,23 @@ def test_nfr05_exact_decimal_reconciliation(
     assert seed_report.net_sales_amount == direct_seed_sum
     assert seed_report.reconciliation_delta == Decimal("0.00")
 
-    # 2. 50,000-row DB check
+    # 2. 50,000-row DB check (bounded identically to ReportController window)
     db_50k = DatabaseManager(tmp_path / "test_nfr05_50k.db")
     db_50k.reset_demo_db()
     synthetic_delivered_sum = _seed_50k_orders(db_50k, today)
 
-    # Seed DB also contains 5 Delivered orders from 2026-11-20..24; compute total directly from DB
+    start_d = min(date(2026, 11, 1), today - timedelta(days=25))
+    start_bound = start_d.isoformat()
+
     conn50 = db_50k.get_connection()
     try:
         all_delivered = conn50.execute(
-            "SELECT final_total FROM orders WHERE order_status = 'Delivered';"
+            """
+            SELECT final_total FROM orders
+            WHERE order_status = 'Delivered'
+              AND created_at >= ? AND created_at < ?;
+            """,
+            (start_bound, end_bound),
         ).fetchall()
         direct_50k_sum = sum(
             (to_money(r["final_total"]) for r in all_delivered),
@@ -318,7 +334,7 @@ def test_nfr05_exact_decimal_reconciliation(
     report_50k = ctrl_50k.generate_report(
         ReportCriteriaDTO(
             report_type=ReportTypeEnum.COMPREHENSIVE,
-            start_date=today - timedelta(days=25),
+            start_date=start_d,
             end_date=today,
         ),
         today=today,

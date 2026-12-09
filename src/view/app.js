@@ -36,7 +36,7 @@
       role_badge_admin: 'Administrator',
       role_badge_kitchen: 'Kitchen Staff — Hub Q1',
       role_badge_manager: 'Operations Manager',
-      hero_quiet_pill: 'Off-Peak Kitchen Savings (-5% on subtotal)',
+      hero_quiet_pill: 'Off-Peak Kitchen Savings (-{pct}% on subtotal)',
       hero_headline: "Saigon's virtual kitchens — one bag, one delivery fee",
       hero_subtitle: 'Mix & match pho, craft banh mi, and fresh bowls from one neighborhood kitchen with instant local delivery.',
       hero_change_kitchen: 'Change Kitchen / Map',
@@ -49,7 +49,7 @@
       quote_summary_title: 'Order Summary',
       lbl_subtotal: 'Subtotal',
       lbl_delivery_fee: 'Delivery Fee',
-      lbl_quiet_discount: 'Off-Peak Kitchen (-5%)',
+      lbl_quiet_discount: 'Off-Peak Kitchen (-{pct}%)',
       lbl_voucher_discount: 'Promo Discount',
       lbl_final_total: 'Total',
       lbl_promo_code: 'Promo Code',
@@ -104,7 +104,7 @@
       btn_close: 'Close',
       btn_start_new_order: 'Order More Food',
       uc2_title: 'Hub Operations & Capacity',
-      uc2_subtitle: 'Manage SaigonBite kitchen hubs, live 20-segment load thresholds (30% off-peak / 80% busy), lifecycle status, and activity logs.',
+      uc2_subtitle: 'Manage SaigonBite kitchen hubs, live 20-segment load thresholds (30% off-peak / configurable busy threshold), lifecycle status, and activity logs.',
       uc2_activity_title: 'Activity Log',
       uc2_activity_sub: 'Audit trail of hub creations, capacity edits, suspensions, and archives.',
       uc3_title: 'Kitchen Display',
@@ -150,7 +150,7 @@
       role_badge_admin: 'Quản Trị Viên',
       role_badge_kitchen: 'Nhân Viên Bếp — Hub Q1',
       role_badge_manager: 'Quản Lý Vận Hành',
-      hero_quiet_pill: 'Ưu Đãi Giờ Thấp Điểm (-5% tạm tính)',
+      hero_quiet_pill: 'Ưu Đãi Giờ Thấp Điểm (-{pct}% tạm tính)',
       hero_headline: 'Các bếp ảo Sài Gòn — một giỏ hàng, một phí giao',
       hero_subtitle: 'Kết hợp phở, bánh mì thủ công và salad tươi từ cùng một bếp khu vực chỉ với một lần giao.',
       hero_change_kitchen: 'Đổi Bếp / Bản Đồ',
@@ -163,7 +163,7 @@
       quote_summary_title: 'Chi Tiết Đơn Hàng',
       lbl_subtotal: 'Tạm Tính',
       lbl_delivery_fee: 'Phí Giao Hàng',
-      lbl_quiet_discount: 'Ưu Đãi Bếp Ít Tải (-5%)',
+      lbl_quiet_discount: 'Ưu Đãi Bếp Ít Tải (-{pct}%)',
       lbl_voucher_discount: 'Mã Khuyến Mãi',
       lbl_final_total: 'Tổng Cộng',
       lbl_promo_code: 'Mã Khuyến Mãi',
@@ -218,7 +218,7 @@
       btn_close: 'Đóng',
       btn_start_new_order: 'Đặt Thêm Món',
       uc2_title: 'Quản Lý Bếp Hub & Công Suất',
-      uc2_subtitle: 'Điều phối các bếp trung tâm TP.HCM, thanh tải 20 mức (30% thấp điểm / 80% quá tải), trạng thái hoạt động và nhật ký.',
+      uc2_subtitle: 'Điều phối các bếp trung tâm TP.HCM, thanh tải 20 mức (30% thấp điểm / ngưỡng quá tải tùy chỉnh), trạng thái hoạt động và nhật ký.',
       uc2_activity_title: 'Nhật Ký Hoạt Động',
       uc2_activity_sub: 'Lịch sử tạo mới, chỉnh công suất, tạm ngưng và lưu trữ bếp Hub.',
       uc3_title: 'Màn Hình Bếp',
@@ -538,6 +538,17 @@
     };
   }
 
+  function quietPct(rate) {
+    return Math.round(Number(rate || 0) * 100);
+  }
+
+  function busyThresholdPct(hub) {
+    const max = Number(hub && hub.max_concurrent_orders) || 0;
+    const busy = Number(hub && hub.busy_threshold) || 0;
+    if (max <= 0) return 80;
+    return Math.min(100, Math.max(0, Math.round((busy / max) * 100)));
+  }
+
   function getGatewaySimResult() {
     const el = $('demo-gateway-sim');
     return el ? el.value : 'APPROVED';
@@ -738,6 +749,10 @@
     renderLocationHubCards();
     updateUC1LiveDistance();
     updateStorefrontChrome();
+    if (state.uc1.activeQuote && $('uc1-q-quiet-label')) {
+      const qPct = quietPct(state.uc1.activeQuote.quiet_incentive_rate);
+      $('uc1-q-quiet-label').textContent = t('lbl_quiet_discount').replace('{pct}', String(qPct));
+    }
   }
 
   async function showStaffSignInView(syncHash = true) {
@@ -944,12 +959,22 @@
         state.uc1.deliveryLng
       );
 
+      const qPct = quietPct(selectedHub.quiet_incentive_rate);
       if ($('header-hub-name')) $('header-hub-name').textContent = shortHubLabel(selectedHub.hub_name);
-      if ($('storefront-header-quiet-badge')) $('storefront-header-quiet-badge').classList.toggle('hidden', !isQuiet);
+      if ($('storefront-header-quiet-badge')) {
+        $('storefront-header-quiet-badge').textContent = `-${qPct}%`;
+        $('storefront-header-quiet-badge').classList.toggle('hidden', !isQuiet);
+      }
+      if ($('hero-quiet-pill-text')) {
+        $('hero-quiet-pill-text').textContent = t('hero_quiet_pill').replace('{pct}', String(qPct));
+      }
       if ($('hero-quiet-pill')) $('hero-quiet-pill').classList.toggle('hidden', !isQuiet);
 
       if ($('bag-hub-name')) $('bag-hub-name').textContent = selectedHub.hub_name;
-      if ($('bag-hub-quiet-badge')) $('bag-hub-quiet-badge').classList.toggle('hidden', !isQuiet);
+      if ($('bag-hub-quiet-badge')) {
+        $('bag-hub-quiet-badge').textContent = `-${qPct}%`;
+        $('bag-hub-quiet-badge').classList.toggle('hidden', !isQuiet);
+      }
       if ($('bag-hub-busy-badge')) $('bag-hub-busy-badge').classList.toggle('hidden', !isBusy);
       if ($('bag-hub-distance')) {
         const outOfRange = dist > selectedHub.max_radius_km;
@@ -1075,7 +1100,7 @@
         <div style="font-family:Inter,sans-serif;font-size:12px;line-height:1.45;">
           <strong>${escapeHtml(hub.hub_name)}</strong><br/>
           Status: <b>${escapeHtml(hub.operating_status)}</b> (${hub.active_orders_count}/${hub.max_concurrent_orders})<br/>
-          ${hub.is_quiet_kitchen ? '<span style="color:#0F766E;font-weight:700;">⚡ Off-Peak -5% Off</span><br/>' : ''}
+          ${hub.is_quiet_kitchen ? `<span style="color:#0F766E;font-weight:700;">⚡ Off-Peak -${quietPct(hub.quiet_incentive_rate)}% Off</span><br/>` : ''}
           Radius: ${hub.max_radius_km} km
         </div>
       `);
@@ -1209,7 +1234,7 @@
       let badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700">Open</span>`;
       let barColor = '#2563EB';
       if (isQuiet) {
-        badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#CCFBF1] text-[#0F766E]">⚡ Quiet -5%</span>`;
+        badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#CCFBF1] text-[#0F766E]">⚡ Quiet -${quietPct(hub.quiet_incentive_rate)}%</span>`;
         barColor = '#10B981';
       } else if (isBusy) {
         badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-[#E11D48]">Busy</span>`;
@@ -1686,7 +1711,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${h.is_quiet_kitchen ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F9EE] text-[#009944] border border-[#A7F3D0]">-5%</span>' : ''}
+              ${h.is_quiet_kitchen ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F9EE] text-[#009944] border border-[#A7F3D0]">-${quietPct(h.quiet_incentive_rate)}%</span>` : ''}
               <span class="text-xs font-bold text-[#00B14F]">Switch →</span>
             </div>
           </button>
@@ -1719,6 +1744,10 @@
     $('uc1-q-fee').textContent = formatVND(quote.delivery_fee);
 
     const quietAmt = Number(quote.quiet_discount || 0);
+    const quoteQuietPct = quietPct(quote.quiet_incentive_rate);
+    if ($('uc1-q-quiet-label')) {
+      $('uc1-q-quiet-label').textContent = t('lbl_quiet_discount').replace('{pct}', String(quoteQuietPct));
+    }
     $('uc1-q-quiet-row').classList.toggle('hidden', quietAmt <= 0);
     $('uc1-q-quiet').textContent = `-${formatVND(quietAmt)}`;
 
@@ -2060,6 +2089,8 @@
 
     grid.innerHTML = state.uc2.hubs.map((h) => {
       const pct = Math.min(100, Math.max(0, Number(h.utilization_pct || 0)));
+      const busyPct = busyThresholdPct(h);
+      const qPct = quietPct(h.quiet_incentive_rate);
       let gaugeColor = '#2563EB';
       let gaugeLabel = 'Normal Load';
       if (h.is_archived || h.operating_status === 'Archived') {
@@ -2068,12 +2099,12 @@
       } else if (h.operating_status === 'Inactive') {
         gaugeColor = '#D97706';
         gaugeLabel = 'Inactive (Suspended)';
-      } else if (h.operating_status === 'Busy' || pct >= 80) {
+      } else if (h.operating_status === 'Busy' || h.active_orders_count >= h.busy_threshold || pct >= busyPct) {
         gaugeColor = '#E11D48';
-        gaugeLabel = 'Busy / Peak (≥80%)';
+        gaugeLabel = `Busy / Peak (≥${busyPct}%)`;
       } else if (pct <= 30 && h.operating_status === 'Active') {
         gaugeColor = '#10B981';
-        gaugeLabel = `Quiet Zone (-${Math.round(h.quiet_incentive_rate * 100)}%)`;
+        gaugeLabel = `Quiet Zone (-${qPct}%)`;
       }
 
       const canSuspend = (h.operating_status === 'Active' || h.operating_status === 'Busy') && !h.is_archived;
@@ -2089,7 +2120,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-mono tabular-nums text-xs font-bold text-[#64748B]">HUB #${h.hub_id}</span>
                   <span class="status-badge ${statusBadgeClass(h.operating_status)}">${escapeHtml(h.operating_status)}</span>
-                  ${(h.is_quiet_kitchen && h.operating_status === 'Active' && !h.is_archived) ? '<span class="status-badge badge-quiet">⚡ Quiet -5%</span>' : ''}
+                  ${(h.is_quiet_kitchen && h.operating_status === 'Active' && !h.is_archived) ? `<span class="status-badge badge-quiet">⚡ Quiet -${qPct}%</span>` : ''}
                 </div>
                 <h3 class="font-display font-bold text-base text-[#0F172A] mt-1">${escapeHtml(h.hub_name)}</h3>
               </div>
@@ -2115,11 +2146,11 @@
             <div class="load-meter-track">
               <div class="load-meter-fill" style="width:${pct}%;background:${gaugeColor};"></div>
               <div class="load-tick" style="left:30%;" title="30% Quiet Threshold"></div>
-              <div class="load-tick" style="left:80%;" title="80% Busy Threshold"></div>
+              <div class="load-tick" style="left:${busyPct}%;" title="${busyPct}% Busy Threshold"></div>
             </div>
             <div class="load-tick-labels tabular-nums">
               <span class="load-tick-label-30">30% Quiet</span>
-              <span class="load-tick-label-80">80% Busy</span>
+              <span class="load-tick-label-80" style="left:${busyPct}%;">${busyPct}% Busy</span>
             </div>
             <div class="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#64748B] pt-1 border-t border-slate-200/70">
               <span>Active: <strong class="text-[#0F172A]">${h.active_orders_count}</strong></span>
@@ -2876,23 +2907,48 @@
     });
   }
 
-  function exportUC4Report(format) {
+  async function exportUC4Report(format) {
     if (!state.uc4.currentReport || !state.uc4.currentReport.report_id) {
       showToast('Generate a report before exporting.', 'warning');
       return;
     }
     const reportId = state.uc4.currentReport.report_id;
     const url = `/api/uc4/reports/${encodeURIComponent(reportId)}/export?format=${encodeURIComponent(format)}`;
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${reportId}.${format.toLowerCase()}`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    const statePill = $('uc4-report-state-pill');
-    if (statePill) statePill.textContent = 'Exported';
-    showToast(`Exporting ${reportId} as ${format}...`, 'info');
-    setTimeout(() => loadUC4AuditLogs(), 450);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) {
+        let errMsg = `HTTP ${res.status} ${res.statusText}`;
+        try {
+          const errPayload = await res.json();
+          if (errPayload && errPayload.detail) {
+            errMsg = typeof errPayload.detail === 'string'
+              ? errPayload.detail
+              : (errPayload.detail.message || errPayload.detail.error_code || errMsg);
+          }
+        } catch {
+          // ignore non-JSON error body
+        }
+        showToast(`Failed to export ${format}: ${errMsg}`, 'error');
+        return;
+      }
+
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `${reportId}.${format.toLowerCase()}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+
+      const statePill = $('uc4-report-state-pill');
+      if (statePill) statePill.textContent = 'Exported';
+      showToast(`Exported ${reportId} as ${format}.`, 'success');
+      await loadUC4AuditLogs();
+    } catch (err) {
+      showToast(`Failed to export ${format}: ${err.message}`, 'error');
+    }
   }
 
   async function loadUC4AuditLogs() {
@@ -3141,12 +3197,12 @@
       );
     });
 
-    // Hidden Demo & QA Drawer (Footer trigger + Ctrl+Shift+D)
+    // Hidden Demo & QA Drawer (Footer trigger + Ctrl+Shift+D / Cmd+Shift+D)
     $('btn-open-demo-drawer').addEventListener('click', openDemoDrawer);
     $('btn-close-demo-drawer').addEventListener('click', closeDemoDrawer);
     $('demo-drawer-backdrop').addEventListener('click', closeDemoDrawer);
     document.addEventListener('keydown', (ev) => {
-      if (ev.ctrlKey && ev.shiftKey && ev.key.toLowerCase() === 'd') {
+      if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && ev.key.toLowerCase() === 'd') {
         ev.preventDefault();
         toggleDemoDrawer();
       } else if (ev.key === 'Escape') {

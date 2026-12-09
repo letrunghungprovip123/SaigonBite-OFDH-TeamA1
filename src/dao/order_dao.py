@@ -135,28 +135,30 @@ class OrderDAO:
     # ------------------------------------------------------------------
     # Hub & Menu reference queries (self-contained)
     # ------------------------------------------------------------------
-    def find_hub_by_id(self, hub_id: int) -> Optional[Hub]:
-        """Load a Hub with its 1:1 KitchenCapacity."""
-        conn = self.db.get_connection()
+    def find_hub_by_id(
+        self, hub_id: int, conn: Optional[sqlite3.Connection] = None
+    ) -> Optional[Hub]:
+        """Load a Hub with its 1:1 KitchenCapacity (optionally reusing an active transaction)."""
+        sql = """
+            SELECT h.hub_id, h.hub_name, h.district, h.address,
+                   h.latitude, h.longitude, h.max_radius_km,
+                   h.operating_status, h.is_archived, h.archive_reason, h.updated_at,
+                   kc.capacity_id, kc.max_concurrent_orders, kc.busy_threshold,
+                   kc.active_orders_count, kc.quiet_incentive_rate
+            FROM hubs h
+            INNER JOIN kitchen_capacity kc ON kc.hub_id = h.hub_id
+            WHERE h.hub_id = ?;
+        """
+        if conn is not None:
+            row = conn.execute(sql, (hub_id,)).fetchone()
+            return self._row_to_hub(row) if row is not None else None
+
+        own_conn = self.db.get_connection()
         try:
-            row = conn.execute(
-                """
-                SELECT h.hub_id, h.hub_name, h.district, h.address,
-                       h.latitude, h.longitude, h.max_radius_km,
-                       h.operating_status, h.is_archived, h.archive_reason, h.updated_at,
-                       kc.capacity_id, kc.max_concurrent_orders, kc.busy_threshold,
-                       kc.active_orders_count, kc.quiet_incentive_rate
-                FROM hubs h
-                INNER JOIN kitchen_capacity kc ON kc.hub_id = h.hub_id
-                WHERE h.hub_id = ?;
-                """,
-                (hub_id,),
-            ).fetchone()
-            if row is None:
-                return None
-            return self._row_to_hub(row)
+            row = own_conn.execute(sql, (hub_id,)).fetchone()
+            return self._row_to_hub(row) if row is not None else None
         finally:
-            conn.close()
+            own_conn.close()
 
     def find_alternative_quiet_hubs(
         self, delivery_lat: float, delivery_lng: float, exclude_hub_id: int
@@ -387,18 +389,19 @@ class OrderDAO:
         with self.db.transaction() as own_conn:
             return _exec(own_conn)
 
-    def find_order_by_id(self, order_id: int) -> Optional[Order]:
-        """Load an Order aggregate along with its OrderLines."""
-        conn = self.db.get_connection()
-        try:
-            row = conn.execute(
+    def find_order_by_id(
+        self, order_id: int, conn: Optional[sqlite3.Connection] = None
+    ) -> Optional[Order]:
+        """Load an Order aggregate along with its OrderLines (optionally reusing an active transaction)."""
+        def _query(active_conn: sqlite3.Connection) -> Optional[Order]:
+            row = active_conn.execute(
                 "SELECT * FROM orders WHERE order_id = ?;",
                 (order_id,),
             ).fetchone()
             if row is None:
                 return None
 
-            line_rows = conn.execute(
+            line_rows = active_conn.execute(
                 """
                 SELECT order_line_id, order_id, menu_item_id, item_name,
                        quantity, unit_price, line_total, item_notes
@@ -410,8 +413,15 @@ class OrderDAO:
             ).fetchall()
             lines = [self._row_to_order_line(lr) for lr in line_rows]
             return self._row_to_order(row, lines)
+
+        if conn is not None:
+            return _query(conn)
+
+        own_conn = self.db.get_connection()
+        try:
+            return _query(own_conn)
         finally:
-            conn.close()
+            own_conn.close()
 
     def update_order_voucher(
         self, order: Order, conn: Optional[sqlite3.Connection] = None

@@ -1,0 +1,98 @@
+@startuml 03_BusinessFlowchart
+title Figure 1.3 — SaigonBite OFDH End-to-End Business Process Flowchart\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+skinparam shadowing false
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 11
+skinparam roundcorner 10
+
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #0F2744
+  FontColor #0F172A
+  DiamondBackgroundColor #E6F9EE
+  DiamondBorderColor #00B14F
+  DiamondFontColor #0F2744
+  StartColor #00B14F
+  EndColor #0F2744
+  BarColor #0F2744
+  ArrowColor #1E3A5F
+}
+
+start
+partition "1. Order Quotation & Eligibility (UC1)" #F8FAFC {
+  :Customer selects Cloud-Kitchen Hub,\nVirtual Brand Menu Items & Delivery Coordinates;
+  repeat
+    :Calculate Haversine Distance (DR-03)\n& Check Hub Status + Kitchen Capacity;
+    if (Hub Active/Busy & Distance <= max_radius_km\n& Active Load < max_concurrent_orders?) then (No)
+      :Display Error Reason &\nSuggest Alternative Quiet Hubs (5% Incentive);
+      :Customer selects suggested Quiet Hub;
+    else (Yes)
+      break
+    endif
+  repeat while (Retry Hub Selection?)
+  :Calculate Itemized Quotation (Decimal NFR-05):\nSubtotal + Distance Fee - 5% Quiet Discount;
+  if (Customer applies Promotional Voucher?) then (Yes)
+    :Validate Voucher (Max 1, Not Expired,\nNot Archived, Subtotal >= Min Order Value);
+    if (Valid?) then (Yes)
+      :Apply Voucher Discount & Recalculate Final Total;
+    else (No)
+      :Show Voucher Rejection Notice\n(Preserve Existing Final Total);
+    endif
+  endif
+}
+
+partition "2. Payment Validation & DR-01 Persistence (UC1)" #EFF6FF {
+  :Validate Customer Type & Payment Channel (DR-02)\n(Local: COD/VNPay/MoMo | Tourist: Online Visa/MasterCard);
+  :Lock Delivery Address (is_address_locked = true);
+  if (Payment Method == COD?) then (Yes — Local Only)
+    :Persist Order (PendingKitchen)\n+ PaymentTransaction (Pending);
+  else (No — ONLINE)
+    :DR-01 Phase 1: Persist Order (PendingPayment)\n+ PaymentTransaction (Pending) BEFORE Gateway;
+    :Authorize via External Payment Gateway;
+    if (Gateway Approved?) then (Yes)
+      :Update Order -> PendingKitchen\n& PaymentTransaction -> Confirmed;
+    else (No — Declined)
+      :Mark Payment Failed & Set 10-Min Retry Deadline;
+      if (Retry Approved within 10 Mins?) then (Yes)
+        :Update Order -> PendingKitchen\n& PaymentTransaction -> Confirmed;
+      else (No — Timeout / Abandon)
+        :Cancel Order (Cancelled);
+        stop
+      endif
+    endif
+  endif
+}
+
+partition "3. Kitchen Review & Atomic Fulfilment (UC3)" #ECFDF5 {
+  :Route Order to Hub Kitchen Queue (PendingKitchen)\nwith Backend PII Masking (NFR-04);
+  note right
+    Assumption A-06: If wait > 5 mins,
+    raise SLA Alert Badge (never auto-reject).
+  end note
+  if (Kitchen Staff Decision?) then (Confirm)
+    :Atomic SQLite Transaction (NFR-03):\nOrder -> Preparing, Hub Active Load++,\nRe-evaluate Hub Status (Active -> Busy);
+    :Prepare Meal -> ReadyForPickup -> Dispatched;
+    if (Delivery Outcome?) then (Delivered)
+      :Mark Order Delivered (COD -> Confirmed),\nDecrement Hub Load (Busy -> Active Recovery);
+    else (Delivery Failed)
+      :Mark Order DeliveryFailed,\nDecrement Hub Load (Busy -> Active Recovery);
+    endif
+  else (Reject — Mandatory Reason FR-12)
+    :Record Rejection Reason & Set Order -> Rejected;
+    if (Pre-paid Online Confirmed?) then (Yes)
+      :Flag PaymentStatus = RefundPending;
+    endif
+    :Archive Terminal Order (Preserve Audit Record);
+  endif
+}
+
+partition "4. Executive BI Reporting (UC4)" #FEFCE8 {
+  :Operations Manager selects Report Type,\nDate Range & Hub Filter (incl. Archived Hubs);
+  :Validate Date Range (start <= end <= today);
+  :Run Indexed SQL Aggregation (NFR-02 <= 3.0s)\n& Exact Decimal Reconciliation (NFR-05 delta = 0.00);
+  :Save Report Audit Log & Export CSV (UTF-8 BOM) / A4 PDF;
+}
+stop
+
+@enduml

@@ -1,0 +1,237 @@
+@startuml fig3_1_uc1_ood_sequence
+title Figure 3.1 (Corrected) — OOD Multilayer Sequence Diagram: UC1 Place an Order\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+autonumber
+skinparam shadowing false
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 10
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 210
+skinparam sequenceLifeLineBorderColor #64748B
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+skinparam sequenceActivationBackgroundColor #DBEAFE
+skinparam sequenceActivationBorderColor #1E3A8A
+<style>
+sequenceDiagram {
+  activationBox {
+    BackgroundColor #DBEAFE
+    LineColor #1E3A8A
+    LineThickness 1.2
+  }
+}
+</style>
+
+actor ":Customer" as Customer
+
+box "View Layer" #EFF6FF
+  boundary ":OrderPlacementForm" as View
+end box
+
+box "Controller Layer" #FEFCE8
+  control ":OrderController" as Ctrl
+end box
+
+box "Domain Layer" #ECFDF5
+  entity ":Hub" as Hub
+  entity ":KitchenCapacity" as Cap
+  entity ":Voucher" as Voucher
+  entity ":Order" as Order
+  entity ":OrderLine" as Line
+  entity ":PaymentTransaction" as PayTx
+end box
+
+box "Data Access Layer" #F5F3FF
+  control ":OrderDAO" as ODAO
+  control ":VoucherDAO" as VDAO
+  control ":PaymentDAO" as PDAO
+end box
+
+box "External Service" #FFF7ED
+  participant ":PaymentGateway" as Gateway
+end box
+
+== 1. Request Quotation & Hub Eligibility ==
+Customer -> View : requestQuotation(hubId, items, deliveryCoords)
+activate View
+View -> Ctrl : requestQuotation(quoteReqDTO)
+activate Ctrl
+Ctrl -> ODAO : findHubById(hubId)
+activate ODAO
+ODAO --> Ctrl : hubInstance
+deactivate ODAO
+Ctrl -> Hub : checkEligibility(deliveryLat, deliveryLng)
+activate Hub
+Hub -> Cap : isAcceptingOrders()
+activate Cap
+Cap --> Hub : isAccepting
+deactivate Cap
+Hub --> Ctrl : (isEligible, distanceKm, errorCode)
+deactivate Hub
+
+alt isEligible == true AND distanceKm <= maxRadiusKm
+    Ctrl -> Order : <<create>> Order(customer, hubId, deliveryCoords)
+    activate Order
+    loop for each item in items
+        Order -> Line : <<create>> OrderLine(menuItemId, qty, unitPrice)
+        activate Line
+        Line --> Order : lineInstance
+        deactivate Line
+    end
+    Order --> Ctrl : orderInstance
+    deactivate Order
+    Ctrl -> Order : calculateQuotation(distanceKm, isQuietKitchen, incentiveRate)
+    activate Order
+    Order --> Ctrl : finalTotal [Decimal NFR-05]
+    deactivate Order
+    Ctrl -> ODAO : insertOrder(orderInstance) & insertOrderLines(orderId, lines)
+    activate ODAO
+    ODAO --> Ctrl : orderId (status = 'Quoted')
+    deactivate ODAO
+    Ctrl --> View : quoteDTO(eligible=true, orderId, itemizedTotals)
+    View --> Customer : display itemized quotation
+else not eligible (OUT_OF_RADIUS / HUB_OVERLOADED / INACTIVE)
+    Ctrl -> ODAO : findAlternativeQuietHubs(lat, lng, hubId)
+    activate ODAO
+    ODAO --> Ctrl : alternativeQuietHubs
+    deactivate ODAO
+    Ctrl --> View : quoteDTO(eligible=false, errorCode, alternativeQuietHubs)
+    View --> Customer : show rejection reason & 5% quiet-hub suggestions
+end
+deactivate Ctrl
+deactivate View
+
+== 2. Optional Promotional Voucher (Max 1 — FR-05) ==
+opt customer applies voucher code
+    Customer -> View : applyVoucher(orderId, voucherCode)
+    activate View
+    View -> Ctrl : applyVoucher(orderId, voucherCode)
+    activate Ctrl
+    Ctrl -> VDAO : findByCode(voucherCode)
+    activate VDAO
+    VDAO --> Ctrl : voucherInstance
+    deactivate VDAO
+    Ctrl -> Order : applyDiscount(voucherInstance)
+    activate Order
+    Order -> Voucher : validateEligibility(subtotal, today)
+    activate Voucher
+    Voucher --> Order : (isValid, errorCode)
+    deactivate Voucher
+    Order --> Ctrl : (isValid, errorCode)
+    deactivate Order
+    alt isValid == true
+        Ctrl -> ODAO : updateOrderVoucher(orderInstance)
+        activate ODAO
+        ODAO --> Ctrl : updated
+        deactivate ODAO
+        Ctrl --> View : updatedQuoteDTO(eligible=true, recalculatedTotal)
+        View --> Customer : display discounted quotation
+    else isValid == false
+        Ctrl --> View : quoteDTO(eligible=false, errorCode, unchangedFinalTotal)
+        View --> Customer : display voucher error (total unchanged)
+    end
+    deactivate Ctrl
+    deactivate View
+end
+
+== 3. Submit Order (COD vs. DR-01 Persist-Before-Gateway ONLINE) ==
+Customer -> View : submitOrder(orderId, paymentMethod, paymentChannel)
+activate View
+View -> Ctrl : submitOrder(orderId, submitReqDTO)
+activate Ctrl
+Ctrl -> Order : validatePaymentChannel(method, channel) [DR-02]
+activate Order
+Order --> Ctrl : valid = true
+deactivate Order
+Ctrl -> Order : lockDeliveryAddress()
+activate Order
+Order --> Ctrl : addressLocked = true
+deactivate Order
+
+alt paymentMethod == 'COD' (LocalCustomer only)
+    Ctrl -> Order : changeStatus(PendingKitchen)
+    activate Order
+    Order --> Ctrl : statusUpdated
+    deactivate Order
+    Ctrl -> PayTx : <<create>> PaymentTransaction(COD, CASH, amount, Pending)
+    activate PayTx
+    PayTx --> Ctrl : txInstance
+    deactivate PayTx
+    Ctrl -> ODAO : updateOrderSubmission(orderInstance) [PendingKitchen]
+    activate ODAO
+    ODAO --> Ctrl : persisted
+    deactivate ODAO
+    Ctrl -> PDAO : insertTransaction(txInstance)
+    activate PDAO
+    PDAO --> Ctrl : transactionId
+    deactivate PDAO
+    Ctrl --> View : orderConfirmationDTO(orderId, status='PendingKitchen', COD)
+    View --> Customer : display order receipt (Pay Cash on Delivery)
+else paymentMethod == 'ONLINE' (DR-01 Two-Phase Persistence)
+    note over Ctrl, PDAO : **Audit Correction (DR-01 Phase 1):** Persist Order (PendingPayment) + OrderLines +\nPaymentTransaction (Pending) BEFORE calling External PaymentGateway
+    Ctrl -> Order : changeStatus(PendingPayment)
+    activate Order
+    Order --> Ctrl : statusUpdated
+    deactivate Order
+    Ctrl -> PayTx : <<create>> PaymentTransaction(ONLINE, channel, amount, Pending)
+    activate PayTx
+    PayTx --> Ctrl : txInstance
+    deactivate PayTx
+    Ctrl -> ODAO : updateOrderSubmission(orderInstance) [PendingPayment]
+    activate ODAO
+    ODAO --> Ctrl : persisted
+    deactivate ODAO
+    Ctrl -> PDAO : insertTransaction(txInstance)
+    activate PDAO
+    PDAO --> Ctrl : transactionId
+    deactivate PDAO
+
+    note over Ctrl, Gateway : **Audit Correction (DR-01 Phase 2):** Explicit PaymentGateway Authorization
+    Ctrl -> Gateway : authorize(orderId, paymentChannel, finalTotal)
+    activate Gateway
+    Gateway --> Ctrl : gatewayResult (APPROVED | DECLINED, gatewayRef)
+    deactivate Gateway
+
+    alt gatewayResult == APPROVED
+        Ctrl -> Order : confirmOnlinePayment(true) [status='PendingKitchen']
+        activate Order
+        Order --> Ctrl : paymentConfirmed = true
+        deactivate Order
+        Ctrl -> PayTx : markConfirmed(gatewayRef)
+        activate PayTx
+        PayTx --> Ctrl : confirmed
+        deactivate PayTx
+        Ctrl -> ODAO : updateOrderStatus(orderId, 'PendingKitchen', 'Confirmed')
+        activate ODAO
+        ODAO --> Ctrl : ok
+        deactivate ODAO
+        Ctrl -> PDAO : updateTransaction(txInstance)
+        activate PDAO
+        PDAO --> Ctrl : ok
+        deactivate PDAO
+        Ctrl --> View : orderConfirmationDTO(orderId, status='PendingKitchen', Confirmed)
+        View --> Customer : display confirmed online receipt
+    else gatewayResult == DECLINED (Persisted PendingPayment + 10-Min Retry Window)
+        Ctrl -> Order : confirmOnlinePayment(false) [retains status='PendingPayment']
+        activate Order
+        Order --> Ctrl : paymentConfirmed = false
+        deactivate Order
+        Ctrl -> PayTx : markFailed(gatewayRef) [retryDeadline = now + 10 mins]
+        activate PayTx
+        PayTx --> Ctrl : failed + retryDeadline
+        deactivate PayTx
+        Ctrl -> ODAO : updateOrderStatus(orderId, 'PendingPayment', 'Failed')
+        activate ODAO
+        ODAO --> Ctrl : ok
+        deactivate ODAO
+        Ctrl -> PDAO : updateTransaction(txInstance)
+        activate PDAO
+        PDAO --> Ctrl : ok
+        deactivate PDAO
+        Ctrl --> View : orderConfirmationDTO(orderId, status='PendingPayment', retryDeadline)
+        View --> Customer : show payment declined & 10-min retry countdown
+    end
+end
+deactivate Ctrl
+deactivate View
+
+@enduml

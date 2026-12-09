@@ -1,0 +1,68 @@
+@startuml 01_OrgChart
+title Figure 1.1 — SaigonBite Stakeholder & Organization Chart\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 11
+skinparam roundcorner 10
+skinparam nodesep 35
+skinparam ranksep 45
+
+<style>
+rectangle {
+  FontColor #0F172A
+  LineColor #1E3A5F
+  LineThickness 1.4
+  Padding 10
+}
+</style>
+
+rectangle "<b>SaigonBite OFDH Platform Leadership</b>\nExecutive Sponsor & Operations Manager\n<i>Owns UC4: Management BI Reports, SLA Governance, Revenue Reconciliation</i>" as Exec #0F2744;text:FFFFFF
+
+package "Internal Operations & Platform Administration" #F8FAFC {
+  rectangle "<b>Hub Administrators</b>\nPlatform Operations Team\n• UC2: Hub CRUD & Capacity Thresholds\n• Suspend / Activate / Archive Hubs\n• Admin Audit Log Oversight" as Admin #E6F9EE
+
+  rectangle "<b>Cloud-Kitchen Staff (Per Hub)</b>\nDistrict 1, District 3, District 7, Thu Duc\n• UC3: Incoming Queue Monitoring\n• Confirm / Reject Orders (Mandatory Reason)\n• 5-Min SLA Alert & Masked PII Handling" as Kitchen #EFF6FF
+
+  rectangle "<b>Customer Support & Finance</b>\nRefund & Concierge Desk\n• Process Online RefundPending Flags\n• Tourist Hotel Delivery Support\n• Voucher & Escalation Management" as Support #FEFCE8
+}
+
+package "Field Logistics & External Partners" #F1F5F9 {
+  rectangle "<b>Delivery Shippers</b>\nLast-Mile HCMC Fleet\n• Pickup ReadyForPickup Orders\n• Collect COD Cash (Local Orders)\n• Record Delivered / DeliveryFailed" as Shipper #FFFFFF
+
+  rectangle "<b>External Payment Gateway</b>\nVNPay / MoMo / Visa / MasterCard\n• Online Authorization & Ref IDs\n• 10-Min Payment Retry Settlement\n• Refund Disbursement Rail" as Gateway #FFFFFF
+}
+
+package "Target Customer Segments (UC1 Primary Users)" #ECFDF5 {
+  rectangle "<b>Local HCMC Customers</b>\nResidents & Office Workers\n• Vietnamese Phone & Street Address\n• COD Cash, VNPay, or MoMo\n• Quiet-Kitchen 5% Incentive & Vouchers" as LocalCust #FFFFFF
+
+  rectangle "<b>Foreign Tourists</b>\nHCMC Hotels & Visitors\n• Passport, Email & Hotel Room Info\n• Mandatory Online Payment (DR-02)\n• Visa / MasterCard Bilingual UI (VI/EN)" as TouristCust #FFFFFF
+}
+
+note right of Exec
+  <b>Solo Project Role Mapping — Team A1: Le Trung Hung (522H0032)</b>
+  • Project Manager & Business Analyst: Charter, WBS, Agile Gantt, Use Case Specs (UC1–UC4)
+  • System & Database Architect: Domain Model, State Machines, 3-Layer OOD, 11-Table SQLite DDL
+  • Full-Stack Engineer: FastAPI REST API, Rich Domain Model (Decimal NFR-05), SPA Web UI
+  • QA & Verification Lead: 45-Test Pytest Suite, 50k-Row Benchmark (NFR-02), UAT & Demo Video
+end note
+
+Exec --> Admin : governs
+Exec --> Kitchen : "SLA & KPIs"
+Exec --> Support : directs
+
+Kitchen --> Shipper : "hands off\nReadyForPickup"
+Support --> Gateway : "reconciles\nrefunds"
+
+Admin -[hidden]right-> Kitchen
+Kitchen -[hidden]right-> Support
+Shipper -[hidden]right-> Gateway
+LocalCust -[hidden]right-> TouristCust
+
+Shipper ..> LocalCust : delivers
+Shipper ..> TouristCust : delivers
+Gateway ..> LocalCust : "VNPay / MoMo"
+Gateway ..> TouristCust : "Visa / MC"
+
+@enduml

@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from src.controller.hub_controller import HubController
 from src.dao.db import default_db
+from src.domain.exceptions import BusinessRuleError
 from src.dto.schemas import (
     AdminAuditLogDTO,
     ArchiveHubRequestDTO,
@@ -66,11 +67,21 @@ def update_hub(
     controller: HubController = Depends(get_hub_controller),
 ) -> HubResponseDTO | JSONResponse:
     """Update an existing Hub's profile and KitchenCapacity thresholds."""
-    resp = controller.update_hub_capacity(
-        hub_id=hub_id,
-        hub_dto=payload.hub,
-        cap_dto=payload.capacity,
-    )
+    try:
+        resp = controller.update_hub_capacity(
+            hub_id=hub_id,
+            hub_dto=payload.hub,
+            cap_dto=payload.capacity,
+        )
+    except BusinessRuleError as exc:
+        return _format_hub_response(
+            HubResponseDTO(
+                success=False,
+                hub=None,
+                error_code=exc.code,
+                message=exc.message,
+            )
+        )
     return _format_hub_response(resp)
 
 

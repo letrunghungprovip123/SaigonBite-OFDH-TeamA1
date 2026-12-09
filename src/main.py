@@ -49,7 +49,7 @@ def create_app(db: Optional[DatabaseManager] = None) -> FastAPI:
             "(UC1 Place Order, UC2 Manage Hubs & Capacity, UC3 Kitchen Order Decision, "
             "UC4 Management Reports). Author: Le Trung Hung (522H0032)."
         ),
-        version="1.0.0",
+        version="2.0.0",
         lifespan=lifespan,
     )
     application.state.db = active_db

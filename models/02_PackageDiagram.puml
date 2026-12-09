@@ -7,8 +7,8 @@ skinparam packageStyle folder
 skinparam defaultFontName "Helvetica"
 skinparam defaultFontSize 11
 skinparam roundcorner 6
-skinparam nodesep 65
-skinparam ranksep 65
+skinparam nodesep 85
+skinparam ranksep 95
 top to bottom direction
 
 package "src.view (Presentation / Web UI)" as P_View #EFF6FF {
@@ -73,8 +73,8 @@ P_Ctrl ..> P_Dto : "builds & consumes"
 P_Ctrl ..> P_Domain : "domain rules"
 P_Ctrl ..> P_Dao : "persists & queries"
 
-P_Dto ..> P_Domain : "enums"
-P_Dao ..> P_Domain : "hydrates entities"
+P_Dto ..> P_Domain : "enums\n "
+P_Dao ..> P_Domain : "\nhydrates entities"
 P_Dao ..> P_Dto : "MenuItem / Audit DTOs"
 P_Dao ..> P_Sql : "parameterized SQLite"
 

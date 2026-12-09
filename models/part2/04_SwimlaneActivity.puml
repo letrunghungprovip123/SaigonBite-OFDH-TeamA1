@@ -1,0 +1,90 @@
+@startuml 04_SwimlaneActivity
+title Figure 1.4 — Cross-Functional Swimlane Activity Diagram (UC1–UC4 Integrated Workflow)\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+skinparam shadowing false
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 10
+skinparam roundcorner 8
+
+skinparam swimlane {
+  TitleBackgroundColor #0F2744
+  TitleFontColor #0F2744
+  TitleFontSize 12
+  TitleFontStyle bold
+  BorderColor #1E3A5F
+  BorderThickness 1.5
+}
+
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #0F2744
+  FontColor #0F172A
+  DiamondBackgroundColor #E6F9EE
+  DiamondBorderColor #00B14F
+  StartColor #00B14F
+  EndColor #0F2744
+  ArrowColor #1E3A5F
+}
+
+|#FEFCE8|Administrator|
+start
+:UC2: Create / Configure Hub &\nKitchenCapacity Thresholds\n(max_concurrent, busy_threshold);
+
+|#EFF6FF|OFDH System|
+:Validate Hub Name & Thresholds,\nPersist Hub & AdminAuditLog;
+
+|#ECFDF5|Customer|
+:UC1: Select Hub, Menu Items &\nPin HCMC Delivery Coordinates;
+
+|OFDH System|
+:Check Haversine Distance (DR-03) &\nHub Capacity Eligibility;
+if (Eligible?) then (No)
+  :Return Error + Suggest\nAlternative Quiet Hubs (5% Off);
+  |Customer|
+  :Switch to Suggested Quiet Hub;
+  |OFDH System|
+endif
+:Compute Itemized Quote (Decimal NFR-05)\n& Validate Optional Voucher (Max 1);
+
+|Customer|
+:Choose Payment Method\n(Local: COD/Online | Tourist: Online)\n& Submit Order;
+
+|OFDH System|
+:Validate Channel (DR-02) & Lock Address;
+if (ONLINE?) then (Yes)
+  :DR-01: Persist PendingPayment BEFORE Gateway;\nAuthorize via Payment Gateway;
+  if (Approved?) then (No)
+    :Set Payment Failed & 10-Min Retry Window;
+    |Customer|
+    :Retry Payment or Abandon (Cancelled);
+    stop
+  endif
+endif
+|OFDH System|
+:Enqueue Order as PendingKitchen\n& Apply Backend PII Masking (NFR-04);
+
+|#F8FAFC|Kitchen Staff|
+:UC3: Inspect Masked Order Details\n& Monitor 5-Min SLA Alert (A-06);
+if (Accept Order?) then (Confirm)
+  |OFDH System|
+  :Atomic Tx (NFR-03): Order -> Preparing,\nactive_orders_count++, Evaluate Busy Status;
+  |Kitchen Staff|
+  :Prepare Food & Dispatch to Shipper;
+  |OFDH System|
+  :Record Delivered / DeliveryFailed,\nDecrement Load (Busy -> Active Recovery);
+else (Reject with Reason FR-12)
+  |OFDH System|
+  :Set Order -> Rejected;\nFlag RefundPending if Pre-Paid Online;\nAllow Archive of Terminal Order;
+endif
+
+|#F5F3FF|Operations Manager|
+:UC4: Select Report Type,\nDate Range & Hub Filter;
+
+|OFDH System|
+:Validate Date Range (start <= end <= today);\nAggregate Indexed KPIs (NFR-02 & NFR-05);\nPersist ReportAuditLog;
+
+|Operations Manager|
+:Review KPI Dashboard &\nExport CSV (UTF-8 BOM) or A4 PDF;
+stop
+
+@enduml

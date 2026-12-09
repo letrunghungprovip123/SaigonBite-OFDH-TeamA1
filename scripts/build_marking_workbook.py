@@ -41,15 +41,15 @@ CASE_STUDY = "SaigonBite (OFDH)"
 REPO_URL = "https://github.com/letrunghungprovip123/SaigonBite-OFDH-TeamA1"
 FIGMA_KEY = "gkbqR6zUI61bO64CfhfAnH"
 
-# Lecturer-only cells that MUST remain strictly blank (None)
+# Lecturer-only green cells (FFDDF0DF) that MUST remain strictly blank (None)
 LECTURER_BLANK_CELLS: list[tuple[str, str]] = (
     [("Summary", f"B{r}") for r in range(8, 11)]
-    + [("Summary", "B34"), ("Summary", "G21")]
+    + [("Summary", "B34")]
+    + [("Summary", f"{c}{r}") for r in range(21, 24) for c in ("F", "G")]
     + [("Team Marking", f"F{r}") for r in range(5, 15)]
     + [("Team Marking", f"I{r}") for r in range(5, 15)]
-    + [("Part 3 Individual", f"E{r}") for r in range(6, 12)]
-    + [("Part 3 Individual", f"K{r}") for r in range(6, 12)]
-    + [("Checklist", f"E{r}") for r in range(13, 58)]
+    + [("Part 3 Individual", f"{c}{r}") for r in range(6, 12) for c in ("E", "G", "I", "K")]
+    + [("Checklist", f"E{r}") for r in list(range(13, 21)) + list(range(22, 44)) + list(range(45, 53)) + list(range(54, 58))]
 )
 
 CHECKLIST_ROWS: list[int] = (
@@ -115,8 +115,8 @@ def populate_summary(wb: openpyxl.Workbook) -> None:
         "E21",
         "UC2: Manage Hubs and Kitchen Capacity (also owns UC3 & UC4 solo)",
     )
-    set_cell(ws, "F21", 20, wrap=False)
-    # Leave G21 blank (defaults to 1.00) and leave B8:B10, B34 blank for lecturer
+    # Leave F21 (Commits on GitHub) and G21 (Contribution Factor) strictly BLANK for lecturer per Instructions!B9
+    # Leave B8:B10, F22:G23, B34 strictly BLANK for lecturer
 
     set_cell(
         ws,
@@ -126,16 +126,19 @@ def populate_summary(wb: openpyxl.Workbook) -> None:
             "I delivered all four use cases across groups (a)-(d): UC1 Place an Order, UC2 Manage Hubs "
             "and Kitchen Capacity, UC3 Confirm or Reject an Incoming Order, and UC4 Produce Management "
             "Reports. Part 2 to Part 3 self-audit refinements (DR-01..DR-06) unified an 11-table SQLite "
-            "schema, 4-layer FastAPI/Python OOP backend, Fresh Emerald Storefront v3.1 web app, 3-page "
-            "Figma kit, UML Figs 4.1-4.7 with activation bars, and 28/28 automated pytest passes "
-            "(T-01..T-20, cross-UC E2E, and NFR-01..NFR-05). Key lessons: freezing docs/CONTRACTS.md "
-            "eliminated model-to-code drift; transparent limitations (solo self-review, unconfirmed "
-            "Team Baseline Q1-Q5 assumptions, and final student MP4 narration recording) are explicitly "
-            "documented in the Conclusions, Feedback Log, and Checklist."
+            "schema (+5 indexes), 4-layer FastAPI/Python OOP backend (14,990 LOC / 40 files; 26 REST paths / "
+            "27 HTTP ops), Fresh Emerald Storefront v3.1 web app, 3-page Figma kit, 16 .puml + 16 .png UML "
+            "models across Parts 1-3 (34 zip entries, activation bars), 21 GitHub commits (v1.0 & v2.0), and "
+            "34/34 automated pytest passes (20 post-condition T-01..T-20, 1 E2E 0.103s, 2 Gate 1, 5 NFR "
+            "benchmarks [NFR-01 p95=7.27 ms, NFR-02=161.83 ms, VND 0.00 delta], and 6 audit edge-case "
+            "regressions). Key lessons: freezing docs/CONTRACTS.md eliminated model-to-code drift; transparent "
+            "limitations (solo self-review, unconfirmed Team Baseline Q1-Q5 assumptions, and final student MP4 "
+            "recording using the 16-slide deck & 13:30 transcript) are explicitly documented in the Conclusions, "
+            "Feedback Log, and Checklist."
         ),
     )
     ws.row_dimensions[21].height = 34.0
-    ws.row_dimensions[33].height = 96.0
+    ws.row_dimensions[33].height = 112.0
 
 
 def populate_team_marking(wb: openpyxl.Workbook) -> None:
@@ -168,9 +171,9 @@ def populate_team_marking(wb: openpyxl.Workbook) -> None:
             2.4,
             (
                 "Complete Report (TeamA1_BRS_SRS_for_SaigonBite.pdf) includes a concise Executive Summary "
-                "synthesizing UC1-UC4 analysis, design, 4-layer implementation, and 28/28 test verification, "
-                "plus honest Conclusions & Recommendations addressing solo governance, unconfirmed Q1-Q5 "
-                "baselines, and production hardening roadmap."
+                "synthesizing UC1-UC4 analysis, design, 4-layer implementation (14,990 LOC / 40 files), "
+                "and 34/34 test verification, plus honest Conclusions & Recommendations addressing solo "
+                "governance, unconfirmed Q1-Q5 baselines, and production hardening roadmap."
             ),
         ),
         (
@@ -212,10 +215,11 @@ def populate_team_marking(wb: openpyxl.Workbook) -> None:
             9.8,
             (
                 "Report Section IV (4.1-4.3.6), Figma kit (gkbqR6zUI61bO64CfhfAnH), & GitHub tag v2.0 "
-                "(20 commits): Integrated DCD Fig 4.1, Package Diagram Fig 4.2, 11-table SQLite ERD Fig 4.3 "
-                "& sql/01..03, Modified Sequence Diagrams Figs 4.4-4.7 with UML activation bars & exact SQL, "
-                "4-stage UI progression Figs 4.8-4.12 + Fresh Emerald Storefront v3.1 web app, 4-layer "
-                "FastAPI codebase, and TeamA1_Model_Source_Files.zip."
+                "(21 commits): Integrated DCD Fig 4.1, Package Diagram Fig 4.2, 11-table (+5 indexes) "
+                "SQLite ERD Fig 4.3 & sql/01..03, Modified Sequence Diagrams Figs 4.4-4.7 with UML "
+                "activation bars & exact SQL, 4-stage UI progression Figs 4.8-4.12 + Fresh Emerald "
+                "Storefront v3.1 web app, 4-layer FastAPI codebase (14,990 LOC / 40 files; 26 REST paths / "
+                "27 HTTP ops), and TeamA1_Model_Source_Files.zip (16 .puml + 16 .png = 34 entries across Parts 1-3)."
             ),
         ),
         (
@@ -223,10 +227,11 @@ def populate_team_marking(wb: openpyxl.Workbook) -> None:
             7.3,
             (
                 "Report Section V (5.1-5.3), docs/test_evidence/test_results.csv, & Team Workbook: "
-                "20 post-condition tests (T-01..T-20: 20/20 Pass), cross-UC E2E lifecycle test, and all "
-                "5 NFR benchmarks verified (28/28 pytest PASS in 5.34s: NFR-01 p95=6.80 ms <= 1500 ms; "
-                "NFR-02 50k rows=154.39 ms <= 3000 ms; NFR-03 fault-injected rollback; NFR-04 0 PII leaks; "
-                "NFR-05 VND 0.00 delta), plus reproducible local deployment steps & live UI screenshots."
+                "20 post-condition tests (T-01..T-20: 20/20 Pass), 1 cross-UC E2E lifecycle test (0.103s), "
+                "2 Gate 1 checks, 5 NFR benchmarks, and 6 audit edge-case regressions verified "
+                "(34/34 pytest PASS: NFR-01 p95=7.27 ms <= 1500 ms; NFR-02 50k rows=161.83 ms <= 3000 ms; "
+                "NFR-03 fault-injected atomic rollback PASS; NFR-04 0 PII leaks; NFR-05 VND 0.00 delta), "
+                "plus reproducible local deployment steps & live UI screenshots."
             ),
         ),
         (
@@ -242,10 +247,10 @@ def populate_team_marking(wb: openpyxl.Workbook) -> None:
             14,
             1.9,
             (
-                "Part 3 Sprint 2/3 Review presentation (TeamA1_Presentation_for_SaigonBite.pptx) demonstrates "
-                "live working UC1-UC4 system (Fresh Emerald Storefront v3.1, Dark KDS, Bento Ops, BI), "
-                "28/28 pytest & 5 NFR results, deployment steps, and Sprint 2 (64h->0h) & Sprint 3 (8h->0h) "
-                "burndown & retrospective."
+                "Part 3 Sprint 2/3 Review presentation (TeamA1_Presentation_for_SaigonBite.pptx, 16 slides) "
+                "demonstrates live working UC1-UC4 system (Fresh Emerald Storefront v3.1, Dark KDS, Bento Ops, BI), "
+                "34/34 pytest & 5 NFR results, deployment steps, and Sprint 2 (64h->0h) & Sprint 3 (8h->0h) "
+                "burndown & retrospective (112h->0h total across 22/22 tasks)."
             ),
         ),
     ]
@@ -265,18 +270,19 @@ def populate_part3_individual(wb: openpyxl.Workbook) -> None:
             6,
             5.8,
             (
-                "UC1 Place an Order Analysis Model (Report Sec 2.2.1, Figs 2.2-2.5 & Final Slides): "
+                "UC1 Place an Order Analysis Model (Report Sec 2.2.1, Figs 2.2-2.5 & Final 16-Slide Deck): "
                 "Fully developed description with pre/post-conditions, Activity Diagram, SSD (requestQuotation, "
-                "applyVoucher, submitOrder, retryOnlinePayment), Order State Machine directly linked to UC1 "
-                "post-conditions (Draft -> PendingPayment -> PendingKitchen / Cancelled), and Domain Class "
-                "Diagram showing Customer (Local/Tourist), Order, OrderLine, PaymentTransaction, Hub & Voucher."
+                "applyVoucher, submitOrder, retryOnlinePayment), 11-state Order State Machine directly linked "
+                "to UC1 post-conditions (Quoted -> PendingPayment / PendingKitchen -> Preparing -> ... / "
+                "Cancelled / Rejected), and Domain Class Diagram (Sec 2.1.7, Fig 2.2) showing Customer "
+                "(Local/Tourist), Order, OrderLine, PaymentTransaction, Hub & Voucher."
             ),
         ),
         (
             7,
             5.8,
             (
-                "UC1 Design Model (Report Sec 3.1, Sec 4.1, Figs 3.1, 4.1, 4.4 & Final Slides): "
+                "UC1 Design Model (Report Sec 3.1, Sec 4.1, Figs 3.1, 4.1, 4.4 & Final 16-Slide Deck): "
                 "4-layer UC1 DCD (CheckoutView/uc1_routes -> OrderController -> Order/OrderLine/Hub/Voucher/"
                 "PaymentTransaction -> OrderDAO/HubDAO/VoucherDAO/PaymentDAO), CRC cards, and Modified "
                 "Multilayer Sequence Diagram Fig 4.4 with UML activation bars, persist-before-gateway DR-01 "
@@ -288,10 +294,10 @@ def populate_part3_individual(wb: openpyxl.Workbook) -> None:
             4.8,
             (
                 "UC1 User Interface (Report Sec 4.3.3, Figs 4.8-4.10, Figma gkbqR6zUI61bO64CfhfAnH & "
-                "Final Slides): Complete 4-stage Figma progression (Lo-Fi Sketch -> Mid-Fi Wireframe with "
-                "SSD badges 1-4 -> High-Fi Mockup -> Clickable Prototype), explicit 15-row SSD-to-UI mapping "
-                "table, and live Fresh Emerald Storefront v3.1 with Leaflet 10 km map, EN/VI toggle, and "
-                "Local/Tourist checkout validation."
+                "Final 16-Slide Deck): Complete 4-stage Figma progression (Lo-Fi Sketch -> Mid-Fi Wireframe "
+                "with SSD badges 1-4 -> High-Fi Mockup -> Clickable Prototype), explicit 15-row SSD-to-UI "
+                "mapping table, and live Fresh Emerald Storefront v3.1 with Leaflet 10 km map, EN/VI toggle, "
+                "and Local/Tourist checkout validation."
             ),
         ),
         (
@@ -299,32 +305,35 @@ def populate_part3_individual(wb: openpyxl.Workbook) -> None:
             4.0,
             (
                 "UC1 Test Cases (Report Sec 5.1, tests/test_postconditions.py & docs/test_evidence/test_results.csv): "
-                "All 5 UC1 post-condition tests (T-01 COD happy path + 5% quiet + voucher; T-02 Tourist hotel "
-                "ONLINE payment; T-03 >10 km & Busy hub block with quiet alternatives; T-04 voucher cap/expiry/"
-                "min-subtotal guard; T-05 declined ONLINE held in PendingPayment 10-min retry & excluded from "
-                "kitchen) pass 5/5 (20/20 overall) plus NFR-01 p95=6.80 ms and NFR-05 VND 0.00 delta."
+                "All 5 UC1 post-condition tests pass: T-01 COD happy path + 5% quiet incentive (no voucher: "
+                "157,500 VND); T-02 Tourist hotel ONLINE VISA payment; T-03 >10 km & Busy hub block with quiet "
+                "alternatives; T-04 voucher single-use & rejection (cap/expiry/archived/min-subtotal guard); "
+                "T-05 declined ONLINE held in PendingPayment 10-min retry & excluded from kitchen. "
+                "20/20 post-condition + 14 integration/NFR/edge tests (1 E2E 0.103s + 2 Gate 1 + 5 NFRs + "
+                "6 audit edge-case regressions) = 34/34 PASS; NFR-01 p95=7.27 ms; NFR-05 VND 0.00 delta."
             ),
         ),
         (
             10,
             5.9,
             (
-                "UC1 Programming Model (Report Sec 4.3.4-4.3.6, GitHub v2.0): Direct 1-to-1 derivation from "
-                "design to sql/02_create_tables.sql (orders, order_lines, payment_transactions, vouchers, "
-                "hubs, kitchen_capacity), src/domain/entities.py (Order, Hub.calculate_distance_km Haversine, "
-                "Decimal/xu pricing), src/dao/order_dao.py & payment_dao.py, src/controller/order_controller.py, "
-                "and src/api/uc1_routes.py demonstrated running live on FastAPI + Swagger /docs."
+                "UC1 Programming Model (Report Sec 4.3.4-4.3.6, GitHub v2.0, 21 commits): Direct 1-to-1 "
+                "derivation from design to sql/02_create_tables.sql (11 SQL tables + 5 indexes incl. orders, "
+                "order_lines, payment_transactions, vouchers, hubs, kitchen_capacity), src/domain/entities.py "
+                "(Order, Hub.calculate_distance_km Haversine, Decimal/xu pricing), src/dao/order_dao.py & "
+                "payment_dao.py, src/controller/order_controller.py, and src/api/uc1_routes.py (14,990 LOC / "
+                "40 files; 26 REST paths / 27 HTTP ops) demonstrated running live on FastAPI + Swagger /docs."
             ),
         ),
         (
             11,
             2.8,
             (
-                "Final Video & Transcript package: synchronized ~15-minute script & transcript "
-                "(submission/TeamA1_Project_Transcript.txt) and UC1 3-Model slide deck "
-                "(submission/TeamA1_Presentation_for_SaigonBite.pptx) completed for solo presenter Le Trung Hung "
-                "(522H0032); student records final TeamA1_Project_for_SaigonBite.mp4 narration prior to upload. "
-                "Deducted 0.2 mark pending final recorded video playback review."
+                "Final Video & Transcript package: synchronized 13:30 script & transcript "
+                "(submission/TeamA1_Project_Transcript.txt) and 16-slide UC1 3-Model deck "
+                "(submission/TeamA1_Presentation_for_SaigonBite.pptx) finalized for solo presenter "
+                "Le Trung Hung (522H0032); author records TeamA1_Project_for_SaigonBite.mp4 & inserts URL "
+                "in Readme.txt prior to eLearning upload. Deducted 0.2 mark pending recorded video review."
             ),
         ),
     ]
@@ -355,8 +364,8 @@ def populate_checklist(wb: openpyxl.Workbook) -> None:
         (24, "Yes", "Sec 1.1-1.2: System Vision, approval/feedback record, Stakeholder/Org Chart (Fig 1.1) & Gantt Chart (Fig 1.2)."),
         (25, "Yes", "Sec 1.3 & Team Workbook: Iteration Plan, prioritized backlog (US-01..US-10, 44 pts) & Risk Register (R-01..R-05)."),
         (26, "Yes", "Sec 1.4-1.7: Business Narrative, Assumption Log (12 entries), Swimlane Fig 1.4 & FR-01..FR-13 / NFR-01..NFR-05."),
-        (27, "Yes", "Sec 2.1: Events Table (EV-01..EV-13), Local/Tourist Actor Hierarchy, 4-UC list with owners & Use Case Diagram Fig 2.1."),
-        (28, "Yes", "Sec 2.1.5: Domain Model Class Diagram (Fig 2.2) with Customer generalization, Hub-Capacity composition & OrderLine."),
+        (27, "Yes", "Sec 2.1: Events Table (EV-01..EV-13), Local/Tourist Actor Hierarchy, 4-UC list with owners & Use Case Diagram (Fig 2.1)."),
+        (28, "Yes", "Sec 2.1.7 (Figure 2.2): Domain Model Class Diagram with Customer generalization, Hub-Capacity composition & OrderLine."),
         (29, "Yes", "Sec 2.2.1-2.2.4: Fully developed descriptions (pre/post-conditions), Activity Diagrams & SSDs for all 4 UCs."),
         (30, "Yes", "Sec 2.2: 4 State Machine Diagrams delivered (Order, Hub, Kitchen Order & ManagementReport — exceeds >=1/student)."),
         (31, "Yes", "Sec 2.3 & Team Workbook 'CRUD Check': Cross-Actor CRUD matrix verified with 0 gaps after DR-01 PaymentDAO closure."),
@@ -365,27 +374,27 @@ def populate_checklist(wb: openpyxl.Workbook) -> None:
         (34, "Yes", "Sec 3.1-3.4: 3-Layer/4-Layer Design Class Diagrams (View, Controller, Domain, DAO) provided for UC1, UC2, UC3 & UC4."),
         (35, "Yes", "Sec 3.1-3.4 & Appendix 2: CRC cards and Multilayer Sequence Diagrams (Figs 3.1-3.8) provided for UC1-UC4."),
         (36, "Yes", "Sec 4.1 & Appendix 3 (Landscape): Integrated Subsystem Final Design Class Diagram (Fig 4.1) unifying UC1-UC4."),
-        (37, "Yes", "Sec 4.2, 4.3.1, 4.3.4: Package Diagram Fig 4.2, 11-table ERD Fig 4.3 & verified SQL DDL/seed (sql/01..03)."),
-        (38, "Yes", "Sec 4.3.3, 4.3.5: Figma 4-stage UI progression (gkbqR6zUI61bO64CfhfAnH), Fresh Emerald v3.1 web app & Python/FastAPI code."),
-        (39, "Yes", "TeamA1_Model_Source_Files.zip (.puml sources for all diagrams) + GitHub release tags v1.0 & v2.0 (20 commits)."),
-        (40, "Yes", "Sec 5.1 & Team Workbook 'Test Cases': 20 post-condition tests (T-01..T-20: 20/20 Pass) + E2E + 5 NFR benchmarks (28/28)."),
+        (37, "Yes", "Sec 4.2, 4.3.1, 4.3.4: Package Diagram Fig 4.2, 11-table (+5 indexes) ERD Fig 4.3 & verified SQL DDL/seed (sql/01..03)."),
+        (38, "Yes", "Sec 4.3.3, 4.3.5: Figma 4-stage UI progression (gkbqR6zUI61bO64CfhfAnH), Fresh Emerald v3.1 web app & 4-layer FastAPI code (14,990 LOC / 40 files; 26 REST paths / 27 HTTP ops)."),
+        (39, "Yes", "TeamA1_Model_Source_Files.zip (16 .puml + 16 .png = 34 zip entries covering Parts 1, 2 & 3) + GitHub release tags v1.0 & v2.0 (21 commits)."),
+        (40, "Yes", "Sec 5.1 & Team Workbook 'Test Cases': 20 post-condition tests (T-01..T-20: 20/20 Pass) + 1 E2E (0.103s) + 2 Gate 1 + 5 NFR benchmarks (NFR-01 p95=7.27 ms, NFR-02=161.83 ms, VND 0.00 delta) + 6 audit edge-case regressions = 34/34 PASS."),
         (41, "Yes", "Sec 5.2-5.3: Local FastAPI/SQLite deployment steps, live UI screenshots (Figs 5.1-5.4) & walkthrough demo steps."),
         (42, "Yes", "Appendix 4 & submission/TeamA1_Contribution_Statement.pdf signed by solo member Le Trung Hung (522H0032)."),
-        (43, "Yes", "Appendix 5 & Team Workbook 'AI Usage Log': 9 transparent AI usage entries spanning Sprints 1-3."),
+        (43, "Yes", "Appendix 5 & Team Workbook 'AI Usage Log': 9 matching transparent AI usage entries spanning Sprints 1-3."),
         # Part 3 (rows 45..52)
         (45, "Yes", "Solo student Le Trung Hung (522H0032) presents main use case UC1: Place an Order (with live E2E UC1->UC4 demo)."),
-        (46, "Yes", "UC1 Analysis Model shown in Final Slides & Report: Activity, SSD, description (pre/post), Order State Machine & Domain Model."),
-        (47, "Yes", "UC1 Design Model shown in Final Slides & Report: 4-Layer DCD, CRC cards & Modified Sequence Fig 4.4 with activation bars."),
+        (46, "Yes", "UC1 Analysis Model shown in Final 16-Slide Deck & Report: Activity, SSD, description (pre/post), 11-state Order State Machine & Domain Model (Sec 2.1.7, Fig 2.2)."),
+        (47, "Yes", "UC1 Design Model shown in Final 16-Slide Deck & Report: 4-Layer DCD, CRC cards & Modified Sequence Fig 4.4 with activation bars."),
         (48, "Yes", "UC1 UI shown from Figma Sketch -> Wireframe -> High-Fi -> Prototype -> Fresh Emerald v3.1 with 15-row SSD-to-UI map."),
-        (49, "Yes", "UC1 post-condition tests (T-01..T-05 + NFR-01/NFR-05) derived from UC1 post-conditions shown with Pass evidence."),
-        (50, "Yes", "UC1 SQL tables, Domain entities, DAOs, OrderController & /api/uc1 FastAPI endpoints demonstrated running live."),
-        (51, "Yes", "Synchronized ~15-min transcript (TeamA1_Project_Transcript.txt) ready; student records final MP4 video before upload."),
-        (52, "Yes", "Exact filenames used: TeamA1_Presentation_for_SaigonBite.pptx (ready) & TeamA1_Project_for_SaigonBite.mp4 (ready to record)."),
+        (49, "Yes", "UC1 post-condition tests (T-01..T-05 + NFR-01 p95=7.27 ms & NFR-05 VND 0.00 delta; 34/34 overall PASS) derived from UC1 post-conditions shown with Pass evidence."),
+        (50, "Yes", "UC1 SQL tables (11 tables + 5 indexes), Domain entities, DAOs, OrderController & /api/uc1 FastAPI endpoints (14,990 LOC / 40 files; 26 REST paths / 27 HTTP ops) demonstrated running live."),
+        (51, "Partial", "Transcript (13:30, TeamA1_Project_Transcript.txt) & 16-slide deck finalized; author records TeamA1_Project_for_SaigonBite.mp4 & inserts URL in Readme.txt before eLearning upload."),
+        (52, "Partial", "TeamA1_Presentation_for_SaigonBite.pptx (16 slides) finalized with exact filename; author records TeamA1_Project_for_SaigonBite.mp4 & inserts URL in Readme.txt before eLearning upload."),
         # Other (rows 54..57)
-        (54, "Yes", "20 meaningful GitHub commits on main (exceeding >10 requirement) covering SQL, backend, UI, UML, tests & final release v2.0."),
-        (55, "Yes", "submission/Readme.txt included with GitHub URL, tags v1.0/v2.0, Figma kit URL, setup steps & file index."),
+        (54, "Yes", "21 meaningful GitHub commits on main (exceeding >10 requirement) covering SQL, backend, UI, 16 UML models, 34/34 tests & tags v1.0/v2.0 (Summary!F21 left blank for lecturer)."),
+        (55, "Yes", "submission/Readme.txt included with GitHub URL, tags v1.0/v2.0 (21 commits), Figma kit URL, setup steps & file index."),
         (56, "Yes", "5 Client Q&A questions (Q1-Q5) raised and Assumption Log updated with A-01..A-06 plus DR-01..DR-06 (12 entries)."),
-        (57, "Yes", "Final package compiled on schedule for on-time submission (0 days late; Summary!B8 left blank for lecturer)."),
+        (57, "Yes", "Final package compiled on schedule prior to deadline; author records TeamA1_Project_for_SaigonBite.mp4 & uploads to eLearning/Drive before deadline (0 days late; Summary!B8 left blank for lecturer)."),
     ]
 
     if [r for r, _, _ in items] != CHECKLIST_ROWS:
@@ -654,12 +663,24 @@ def verify_output(template_wb: openpyxl.Workbook, out_path: Path) -> None:
     if len(actual_formulas) != 91:
         raise RuntimeError(f"Expected 91 formulas, found {len(actual_formulas)}")
 
-    # Verify all Lecturer-only cells are strictly blank
+    # Verify all Lecturer-only cells are strictly blank (both explicit list and green fill sweep)
     non_blank_lecturer = [
         (sh, coord, wb_f[sh][coord].value)
         for sh, coord in LECTURER_BLANK_CELLS
         if wb_f[sh][coord].value is not None
     ]
+    for sname in wb_f.sheetnames:
+        tws = template_wb[sname]
+        ows = wb_f[sname]
+        for r in range(1, tws.max_row + 1):
+            for c in range(1, tws.max_column + 1):
+                tcell = tws.cell(r, c)
+                fg = tcell.fill.fgColor.rgb if tcell.fill and tcell.fill.fgColor else None
+                if fg and fg.upper() == "FFDDF0DF":
+                    if sname == "Instructions" and tcell.coordinate == "A14":
+                        continue
+                    if ows.cell(r, c).value is not None:
+                        non_blank_lecturer.append((sname, tcell.coordinate, ows.cell(r, c).value))
     if non_blank_lecturer:
         raise RuntimeError(f"Lecturer cells must stay blank: {non_blank_lecturer}")
 
@@ -679,11 +700,17 @@ def verify_output(template_wb: openpyxl.Workbook, out_path: Path) -> None:
     if found_errors:
         raise RuntimeError(f"Excel formula errors found: {found_errors}")
 
-    # Verify key numeric results
+    # Verify key numeric results & factual corrections
     sm = wb_v["Summary"]
     tm = wb_v["Team Marking"]
     p3 = wb_v["Part 3 Individual"]
     cl = wb_v["Checklist"]
+
+    assert wb_f["Summary"]["F21"].value is None, f"Summary!F21 must be None, got {wb_f['Summary']['F21'].value}"
+    assert "Draft" not in str(p3["J6"].value), f"Part 3 Individual!J6 still mentions Draft: {p3['J6'].value}"
+    assert "Quoted -> PendingPayment / PendingKitchen" in str(p3["J6"].value)
+    assert "157,500 VND" in str(p3["J9"].value) and "34/34 PASS" in str(p3["J9"].value)
+    assert "Sec 2.1.7 (Figure 2.2)" in str(cl["F28"].value)
 
     assert sm["B7"].value == 1, f"Team size expected 1, got {sm['B7'].value}"
     assert sm["H21"].value == "OK", f"Summary!H21 expected OK, got {sm['H21'].value}"
@@ -694,18 +721,20 @@ def verify_output(template_wb: openpyxl.Workbook, out_path: Path) -> None:
     assert sm["B16"].value == 68.5, f"Team total expected 68.5, got {sm['B16'].value}"
     assert p3["D12"].value == 29.1, f"Part 3 total expected 29.1, got {p3['D12'].value}"
     assert sm["D28"].value == 97.6, f"Total self expected 97.6, got {sm['D28'].value}"
-    assert cl["D5"].value == 42, f"Checklist Yes expected 42, got {cl['D5'].value}"
-    assert cl["D9"].value == 1, f"Checklist completion expected 1.0, got {cl['D9'].value}"
+    assert cl["D5"].value == 40, f"Checklist Yes expected 40, got {cl['D5'].value}"
+    assert cl["D6"].value == 2, f"Checklist Partial expected 2, got {cl['D6'].value}"
+    assert cl["D7"].value == 0, f"Checklist No expected 0, got {cl['D7'].value}"
+    assert abs(float(cl["D9"].value) - (41.0 / 42.0)) < 1e-9, f"Checklist completion expected 41/42, got {cl['D9'].value}"
 
     print(
         f"[OK] Verified {out_path.name}: "
         f"{len(wb_f.sheetnames)} sheets, "
         f"{len(actual_formulas)}/{len(expected_formulas)} formulas intact, "
-        f"0 errors, all Lecturer cells blank, "
+        f"0 errors, all green Lecturer cells blank (Summary!F21=None), "
         f"Part1={tm['E18'].value}/20, Report={tm['E19'].value}/55 (capped {tm['E20'].value}/45), "
         f"Pres={tm['E21'].value}/5, Team={sm['B16'].value}/70, "
         f"Part3={p3['D12'].value}/30, TotalSelf={sm['D28'].value}/100, "
-        f"Checklist={cl['D5'].value}/42 Yes ({cl['D9'].value * 100:.0f}%)."
+        f"Checklist={cl['D5'].value} Yes + {cl['D6'].value} Partial / 42 ({cl['D9'].value * 100:.1f}%)."
     )
 
 

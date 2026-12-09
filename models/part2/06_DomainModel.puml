@@ -1,0 +1,215 @@
+@startuml 06_DomainModel
+title Figure 2.2 — SaigonBite Domain Model Class Diagram (Satzinger 7th Ed.)\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "SansSerif"
+skinparam defaultFontSize 11
+skinparam roundcorner 8
+skinparam nodesep 45
+skinparam ranksep 50
+hide empty methods
+
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #1E3A5F
+    HeaderBackgroundColor #0F2744
+    HeaderFontColor #FFFFFF
+    FontColor #FFFFFF
+    AttributeFontColor #0F172A
+    AttributeFontSize 10
+}
+
+<style>
+classDiagram {
+    class {
+        BackgroundColor #FFFFFF
+        LineColor #1E3A5F
+        FontColor #0F172A
+        Padding 5
+        header {
+            BackGroundColor #0F2744
+            FontColor #FFFFFF
+            FontStyle bold
+            Padding 5
+        }
+    }
+}
+</style>
+
+skinparam stereotypeCBackgroundColor #00B14F
+
+' ============================================================
+' 1. CUSTOMER GENERALIZATION HIERARCHY
+' ============================================================
+class Customer {
+    {field} customerId : Integer
+    {field} fullName : String
+    {field} customerType : CustomerTypeEnum
+}
+
+class LocalCustomer {
+    {field} vietnamesePhone : String
+    {field} deliveryStreet : String
+}
+
+class ForeignTourist {
+    {field} passportNumber : String
+    {field} email : String
+    {field} hotelName : String
+    {field} roomNumber : String
+}
+
+Customer <|-- LocalCustomer
+Customer <|-- ForeignTourist
+
+' ============================================================
+' 2. HUB, CAPACITY & VIRTUAL BRAND / MENU CATALOG
+' ============================================================
+class Hub {
+    {field} hubId : Integer
+    {field} hubName : String
+    {field} district : String
+    {field} address : String
+    {field} latitude : Real
+    {field} longitude : Real
+    {field} maxRadiusKm : Real
+    {field} operatingStatus : HubStatusEnum
+    {field} isArchived : Boolean
+    {field} archiveReason : String
+}
+
+class KitchenCapacity {
+    {field} capacityId : Integer
+    {field} maxConcurrentOrders : Integer
+    {field} busyThreshold : Integer
+    {field} activeOrdersCount : Integer
+    {field} quietIncentiveRate : Real
+}
+
+class VirtualBrand {
+    {field} brandId : Integer
+    {field} brandNameVi : String
+    {field} brandNameEn : String
+    {field} cuisineTag : String
+}
+
+class MenuItem {
+    {field} menuItemId : Integer
+    {field} itemNameVi : String
+    {field} itemNameEn : String
+    {field} unitPrice : Decimal
+}
+
+class HubMenuAvailability {
+    {field} isAvailable : Boolean
+}
+
+' Whole-Part Compositions & Association Class
+Hub "1" *-- "1" KitchenCapacity : owns
+VirtualBrand "1" *-- "1..*" MenuItem : offers
+Hub "1..*" -- "1..*" MenuItem : stocks
+(Hub, MenuItem) .. HubMenuAvailability
+
+' ============================================================
+' 3. ORDER, ORDER LINE, VOUCHER & PAYMENT TRANSACTION
+' ============================================================
+class Order {
+    {field} orderId : Integer
+    {field} deliveryAddress : String
+    {field} deliveryDistrict : String
+    {field} deliveryLat : Real
+    {field} deliveryLng : Real
+    {field} isAddressLocked : Boolean
+    {field} distanceKm : Real
+    {field} subtotalAmount : Decimal
+    {field} deliveryFee : Decimal
+    {field} quietDiscount : Decimal
+    {field} voucherDiscount : Decimal
+    {field} finalTotal : Decimal
+    {field} orderStatus : OrderStatusEnum
+    {field} rejectionReason : String
+    {field} createdAt : DateTime
+    {field} confirmedAt : DateTime
+    {field} deliveredAt : DateTime
+    {field} isArchived : Boolean
+}
+
+class OrderLine {
+    {field} orderLineId : Integer
+    {field} itemName : String
+    {field} quantity : Integer
+    {field} unitPrice : Decimal
+    {field} lineTotal : Decimal
+    {field} itemNotes : String
+}
+
+class Voucher {
+    {field} voucherCode : String
+    {field} discountAmount : Decimal
+    {field} minOrderValue : Decimal
+    {field} expiryDate : Date
+    {field} isArchived : Boolean
+}
+
+class PaymentTransaction {
+    {field} transactionId : Integer
+    {field} paymentMethod : PaymentMethodEnum
+    {field} paymentChannel : PaymentChannelEnum
+    {field} amount : Decimal
+    {field} gatewayRef : String
+    {field} paymentStatus : PaymentStatusEnum
+    {field} retryDeadline : DateTime
+    {field} createdAt : DateTime
+}
+
+' Order Associations & Whole-Part Composition
+Customer "1" -- "0..*" Order : places
+Order "1" *-- "1..*" OrderLine : contains
+OrderLine "0..*" -- "1" MenuItem : references
+Order "0..*" -- "1" Hub : assigned to
+Order "0..*" -- "0..1" Voucher : applies (max 1)
+Order "1" *-- "0..*" PaymentTransaction : tracks (DR-01)
+
+' ============================================================
+' 4. GOVERNANCE, AUDIT & BI REPORTING
+' ============================================================
+class ManagementReport {
+    {field} reportId : String
+    {field} reportType : ReportTypeEnum
+    {field} startDate : Date
+    {field} endDate : Date
+    {field} reportState : ReportStateEnum
+    {field} grossSalesAmount : Decimal
+    {field} netSalesAmount : Decimal
+    {field} acceptanceRatePct : Real
+    {field} peakUtilizationPct : Real
+    {field} deliverySuccessRatePct : Real
+    {field} reconciliationDelta : Decimal
+}
+
+class AdminAuditLog {
+    {field} auditId : Integer
+    {field} action : String
+    {field} actorId : String
+    {field} details : String
+    {field} createdAt : DateTime
+}
+
+class ReportAuditLog {
+    {field} reportId : String
+    {field} reportType : String
+    {field} startDate : Date
+    {field} endDate : Date
+    {field} reportState : String
+    {field} netSalesAmount : Decimal
+    {field} generatedAt : DateTime
+}
+
+Hub "1" -- "0..*" AdminAuditLog : audited by
+Hub "0..1" -- "0..*" ManagementReport : scopes filter
+ManagementReport "1" -- "1" ReportAuditLog : persisted in
+ManagementReport "0..*" ..> "0..*" Order : aggregates
+
+@enduml

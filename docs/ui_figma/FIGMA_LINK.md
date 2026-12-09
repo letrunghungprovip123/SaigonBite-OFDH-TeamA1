@@ -1,13 +1,13 @@
-# SaigonBite OFDH — Figma Design Kit & Interactive Prototype Reference
+# SaigonBite OFDH — Figma Design Kit (`v2.0` Baseline) & Storefront `v3.1` Reference
 
 - **Project**: SaigonBite — Online Food Delivery Hub Platform (OFDH)
 - **Author**: Le Trung Hung (`522H0032`) — Team A1
-- **Design System**: *SaigonBite Culinary OS (`v2.0` — Multi-Persona Adaptive UI/UX)*
+- **Design System**: *SaigonBite Culinary OS* — Figma Baseline `v2.0` (Warm Coral `#E54826`) → Live Production Storefront `v3.1` (Fresh Saigon Emerald `#00B14F`, Multi-Persona Adaptive UI/UX)
 - **Figma File Key**: `gkbqR6zUI61bO64CfhfAnH`
 - **Design File URL**: https://www.figma.com/design/gkbqR6zUI61bO64CfhfAnH
 - **Interactive Prototype URL**: https://www.figma.com/proto/gkbqR6zUI61bO64CfhfAnH?page-id=2%3A3&node-id=3-3&starting-point-node-id=3%3A3
 
-> Note: Built on Figma Starter Tier (3-page file limit), organized cleanly across 3 pages using Sections and Auto Layout frames covering all 4 stages required by Section 4.3.3 (`Sketch → Wireframe → Mockup → Prototype`) plus the visual `SSD-to-UI Map`.
+> **v2.0 → v3.1 UI Iteration Note**: The interactive Figma file (`gkbqR6zUI61bO64CfhfAnH`) establishes the baseline **v2.0 Warm Coral (`#E54826`)** visual design system and complete 4-stage design progression (`Sketch → Wireframe → Mockup → Prototype`, built cleanly across Figma Starter Tier's 3-page limit using Sections and Auto Layout plus the visual `SSD-to-UI Map`). During Sprint 2 implementation, the live production storefront (`src/view/`) iterated to **Fresh Saigon Emerald (`#00B14F`, Storefront `v3.1`)** — reserving crimson (`#E11D48`) strictly for semantic Busy/Error states — and introduced **1-Click Role-Based Staff Sign-In** (`Administrator`, `Kitchen Staff — Hub Q1`, `Operations Manager`) while maintaining **100% functional parity across all 15 SSD operations (`UC1–UC4`)**.
 
 ---
 

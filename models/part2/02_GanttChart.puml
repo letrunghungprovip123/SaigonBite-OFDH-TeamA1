@@ -1,0 +1,82 @@
+@startgantt 02_GanttChart
+title Figure 1.2 — Six-Iteration / Three-Sprint Agile Project Gantt Chart (Nov–Dec 2026)\nCase: SaigonBite OFDH | Team A1 | Author: Le Trung Hung (522H0032)
+
+Project starts 2026-11-02
+printscale daily zoom 1.5
+
+<style>
+ganttDiagram {
+  task {
+    FontName SansSerif
+    FontSize 11
+    FontColor #0F172A
+    BackGroundColor #00B14F
+    LineColor #0F2744
+  }
+  milestone {
+    FontName SansSerif
+    FontSize 11
+    FontStyle bold
+    FontColor #0F2744
+    BackGroundColor #0F2744
+    LineColor #00B14F
+  }
+  separator {
+    FontName SansSerif
+    FontSize 12
+    FontStyle bold
+    FontColor #FFFFFF
+    BackGroundColor #0F2744
+    LineColor #0F2744
+  }
+  arrow {
+    LineColor #334155
+  }
+  timeline {
+    FontName SansSerif
+    FontSize 10
+    FontColor #0F2744
+    BackGroundColor #F8FAFC
+  }
+}
+</style>
+
+-- Part 1: Project Proposal & Feasibility (02–08 Nov 2026) --
+[Iter 1: Stakeholder Analysis, Scope & Business Case (100%)] as [I1] starts 2026-11-02 and ends 2026-11-05
+[I1] is 100% completed
+[Iter 2: System Vision, WBS & Proposal Finalization (100%)] as [I2] starts 2026-11-06 and ends 2026-11-08
+[I2] is 100% completed
+[I1] -> [I2]
+[M1: Part 1 Proposal Submitted] happens at 2026-11-08
+
+-- Sprint 1 / Part 2: OO Analysis & Design (09–16 Nov 2026) --
+[Iter 3: Use Case Specs, Domain Model & State Machines (100%)] as [I3] starts 2026-11-09 and ends 2026-11-12
+[I3] is 100% completed
+[I2] -> [I3]
+[Iter 4: 3-Layer OOD Sequences, DCD & UI Wireframes (100%)] as [I4] starts 2026-11-13 and ends 2026-11-16
+[I4] is 100% completed
+[I3] -> [I4]
+[M2: Part 2 Analysis & Design Approved] happens at 2026-11-16
+
+-- Sprint 2 / Part 3: Build, Test & Deploy (17–30 Nov 2026) --
+[Iter 5: SQLite DDL, FastAPI Backend & SPA Frontend (100%)] as [I5] starts 2026-11-17 and ends 2026-11-24
+[I5] is 100% completed
+[I4] -> [I5]
+[Iter 6: 45-Test Pytest Suite, NFR Benchmarks & UAT (100%)] as [I6] starts 2026-11-25 and ends 2026-11-30
+[I6] is 100% completed
+[I5] -> [I6]
+[M3: Part 3 Implementation & Test Sign-Off] happens at 2026-11-30
+
+-- Sprint 3 / Final Polish, Video & Submission (01–07 Dec 2026) --
+[Final Polish: Model Audit, Executive Slides, Report & Demo Video (100%)] as [F1] starts 2026-12-01 and ends 2026-12-07
+[F1] is 100% completed
+[I6] -> [F1]
+[M4: Final Submission Package Complete] happens at 2026-12-07
+
+legend right
+  |= Color |= Status |
+  |<#00B14F>   | Completed Iteration / Sprint Deliverable (100%) |
+  |<#0F2744>   | Phase Gate Milestone Achieved |
+end legend
+
+@endgantt

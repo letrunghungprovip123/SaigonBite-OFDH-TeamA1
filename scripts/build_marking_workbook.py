@@ -128,12 +128,12 @@ def populate_summary(wb: openpyxl.Workbook) -> None:
             "Reports. Part 2 to Part 3 self-audit refinements (DR-01..DR-06) unified an 11-table SQLite "
             "schema (+5 indexes), 4-layer FastAPI/Python OOP backend (14,990 LOC / 40 files; 26 REST paths / "
             "27 HTTP ops), Fresh Emerald Storefront v3.1 web app, 3-page Figma kit, 16 .puml + 16 .png UML "
-            "models across Parts 1-3 (34 zip entries, activation bars), 21 GitHub commits (v1.0 & v2.0), and "
+            "models across Parts 1-3 (38 zip entries, activation bars), 23 GitHub commits (v1.0 & v2.0), and "
             "34/34 automated pytest passes (20 post-condition T-01..T-20, 1 E2E 0.103s, 2 Gate 1, 5 NFR "
             "benchmarks [NFR-01 p95=7.27 ms, NFR-02=161.83 ms, VND 0.00 delta], and 6 audit edge-case "
             "regressions). Key lessons: freezing docs/CONTRACTS.md eliminated model-to-code drift; transparent "
             "limitations (solo self-review, unconfirmed Team Baseline Q1-Q5 assumptions, and final student MP4 "
-            "recording using the 16-slide deck & 13:30 transcript) are explicitly documented in the Conclusions, "
+            "recording using the 16-slide deck & 08:20 transcript) are explicitly documented in the Conclusions, "
             "Feedback Log, and Checklist."
         ),
     )
@@ -215,11 +215,11 @@ def populate_team_marking(wb: openpyxl.Workbook) -> None:
             9.8,
             (
                 "Report Section IV (4.1-4.3.6), Figma kit (gkbqR6zUI61bO64CfhfAnH), & GitHub tag v2.0 "
-                "(21 commits): Integrated DCD Fig 4.1, Package Diagram Fig 4.2, 11-table (+5 indexes) "
+                "(23 commits): Integrated DCD Fig 4.1, Package Diagram Fig 4.2, 11-table (+5 indexes) "
                 "SQLite ERD Fig 4.3 & sql/01..03, Modified Sequence Diagrams Figs 4.4-4.7 with UML "
                 "activation bars & exact SQL, 4-stage UI progression Figs 4.8-4.12 + Fresh Emerald "
                 "Storefront v3.1 web app, 4-layer FastAPI codebase (14,990 LOC / 40 files; 26 REST paths / "
-                "27 HTTP ops), and TeamA1_Model_Source_Files.zip (16 .puml + 16 .png = 34 entries across Parts 1-3)."
+                "27 HTTP ops), and TeamA1_Model_Source_Files.zip (16 .puml + 16 .png = 38 entries across Parts 1-3)."
             ),
         ),
         (
@@ -317,7 +317,7 @@ def populate_part3_individual(wb: openpyxl.Workbook) -> None:
             10,
             5.9,
             (
-                "UC1 Programming Model (Report Sec 4.3.4-4.3.6, GitHub v2.0, 21 commits): Direct 1-to-1 "
+                "UC1 Programming Model (Report Sec 4.3.4-4.3.6, GitHub v2.0, 23 commits): Direct 1-to-1 "
                 "derivation from design to sql/02_create_tables.sql (11 SQL tables + 5 indexes incl. orders, "
                 "order_lines, payment_transactions, vouchers, hubs, kitchen_capacity), src/domain/entities.py "
                 "(Order, Hub.calculate_distance_km Haversine, Decimal/xu pricing), src/dao/order_dao.py & "
@@ -329,11 +329,10 @@ def populate_part3_individual(wb: openpyxl.Workbook) -> None:
             11,
             2.8,
             (
-                "Final Video & Transcript package: synchronized 13:30 script & transcript "
-                "(submission/TeamA1_Project_Transcript.txt) and 16-slide UC1 3-Model deck "
-                "(submission/TeamA1_Presentation_for_SaigonBite.pptx) finalized for solo presenter "
-                "Le Trung Hung (522H0032); author records TeamA1_Project_for_SaigonBite.mp4 & inserts URL "
-                "in Readme.txt prior to eLearning upload. Deducted 0.2 mark pending recorded video review."
+                "Final Video & Transcript package: ~08:20 narrated video published on YouTube (https://www.youtube.com/watch?v=G4IprprODlo), "
+                "synchronized 1:1 with 904-word transcript (submission/TeamA1_Project_Transcript.txt) and "
+                "16-slide UC1 3-Model deck (submission/TeamA1_Presentation_for_SaigonBite.pptx) presented by "
+                "Le Trung Hung (522H0032), safely within the 15-minute limit."
             ),
         ),
     ]
@@ -376,7 +375,7 @@ def populate_checklist(wb: openpyxl.Workbook) -> None:
         (36, "Yes", "Sec 4.1 & Appendix 3 (Landscape): Integrated Subsystem Final Design Class Diagram (Fig 4.1) unifying UC1-UC4."),
         (37, "Yes", "Sec 4.2, 4.3.1, 4.3.4: Package Diagram Fig 4.2, 11-table (+5 indexes) ERD Fig 4.3 & verified SQL DDL/seed (sql/01..03)."),
         (38, "Yes", "Sec 4.3.3, 4.3.5: Figma 4-stage UI progression (gkbqR6zUI61bO64CfhfAnH), Fresh Emerald v3.1 web app & 4-layer FastAPI code (14,990 LOC / 40 files; 26 REST paths / 27 HTTP ops)."),
-        (39, "Yes", "TeamA1_Model_Source_Files.zip (16 .puml + 16 .png = 34 zip entries covering Parts 1, 2 & 3) + GitHub release tags v1.0 & v2.0 (21 commits)."),
+        (39, "Yes", "TeamA1_Model_Source_Files.zip (16 .puml + 16 .png = 38 zip entries covering Parts 1, 2 & 3) + GitHub release tags v1.0 & v2.0 (23 commits)."),
         (40, "Yes", "Sec 5.1 & Team Workbook 'Test Cases': 20 post-condition tests (T-01..T-20: 20/20 Pass) + 1 E2E (0.103s) + 2 Gate 1 + 5 NFR benchmarks (NFR-01 p95=7.27 ms, NFR-02=161.83 ms, VND 0.00 delta) + 6 audit edge-case regressions = 34/34 PASS."),
         (41, "Yes", "Sec 5.2-5.3: Local FastAPI/SQLite deployment steps, live UI screenshots (Figs 5.1-5.4) & walkthrough demo steps."),
         (42, "Yes", "Appendix 4 & submission/TeamA1_Contribution_Statement.pdf signed by solo member Le Trung Hung (522H0032)."),
@@ -391,10 +390,10 @@ def populate_checklist(wb: openpyxl.Workbook) -> None:
         (51, "Yes", "Video recorded (~08:20, <=15m limit) & uploaded (https://www.youtube.com/watch?v=G4IprprODlo), matching TeamA1_Project_Transcript.txt (904 spoken words) & 16-slide deck."),
         (52, "Yes", "TeamA1_Presentation_for_SaigonBite.pptx (16 slides) & video link (https://www.youtube.com/watch?v=G4IprprODlo) included in Readme.txt."),
         # Other (rows 54..57)
-        (54, "Yes", "21 meaningful GitHub commits on main (exceeding >10 requirement) covering SQL, backend, UI, 16 UML models, 34/34 tests & tags v1.0/v2.0 (Summary!F21 left blank for lecturer)."),
-        (55, "Yes", "submission/Readme.txt included with GitHub URL, tags v1.0/v2.0 (21 commits), Figma kit URL, setup steps & file index."),
+        (54, "Yes", "23 meaningful GitHub commits on main (exceeding >10 requirement) covering SQL, backend, UI, 16 UML models, 34/34 tests & tags v1.0/v2.0 (Summary!F21 left blank for lecturer)."),
+        (55, "Yes", "submission/Readme.txt included with GitHub URL, tags v1.0/v2.0 (23 commits), Figma kit URL, setup steps & file index."),
         (56, "Yes", "5 Client Q&A questions (Q1-Q5) raised and Assumption Log updated with A-01..A-06 plus DR-01..DR-06 (12 entries)."),
-        (57, "Yes", "Final package compiled on schedule prior to deadline; author records TeamA1_Project_for_SaigonBite.mp4 & uploads to eLearning/Drive before deadline (0 days late; Summary!B8 left blank for lecturer)."),
+        (57, "Yes", "Final package compiled on schedule prior to deadline; video recorded (~08:20, https://www.youtube.com/watch?v=G4IprprODlo) & package ready for eLearning/Drive upload on schedule (0 days late; Summary!B8 left blank for lecturer)."),
     ]
 
     if [r for r, _, _ in items] != CHECKLIST_ROWS:

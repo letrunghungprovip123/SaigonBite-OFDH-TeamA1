@@ -70,7 +70,7 @@ PYTHONPATH=. python tests/generate_test_report.py
 2. `TeamA1_Part3_Sections_IV_V.docx` — Editable Word source for Sections IV–V, Conclusions, References & Appendices 1–5
 3. `TeamA1_Presentation_for_SaigonBite.pptx` — 16-slide Final Presentation Deck (UC1 across Analysis, Design & Programming Models + UI, Tests, Live Demo, NFRs, Sprints 1–3)
 4. `TeamA1_Project_Transcript.txt` — Matching timestamped narration transcript (`904` spoken words, `~08:20` runtime; Video: https://www.youtube.com/watch?v=G4IprprODlo)
-5. `TeamA1_RAD_Team_Workbook.xlsx` — Complete 19-sheet Team Workbook (Sprints 1–3 closed, Burndown charts, 20 Test Cases, `21` commits)
+5. `TeamA1_RAD_Team_Workbook.xlsx` — Complete 19-sheet Team Workbook (Sprints 1–3 closed, Burndown charts, 20 Test Cases, `23` commits)
 6. `TeamA1_Marking_Workbook.xlsx` — Self-Assessment Marking Workbook (6 sheets, `91/91` cached formulas, all Lecturer-only cells blank)
 7. `TeamA1_Contribution_Statement.pdf` — Standalone 1-page signed Contribution Statement
 8. `TeamA1_Model_Source_Files.zip` — All 16 PlantUML (`.puml`) & 16 PNG model sources across Parts 1–3 (`38` entries)

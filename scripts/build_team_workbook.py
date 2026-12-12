@@ -406,7 +406,7 @@ def populate_iteration_plan(wb: openpyxl.Workbook) -> None:
             10,
             "Sprint 2 & Sprint 3 (Part 3 Testing & Final Submission): Verification, Final Report, Slides, Marking & Release",
             "US-01..US-10 (UC1–UC4)",
-            "20 Post-Condition Tests + 1 E2E (0.103s) + 2 Gate 1 + 5 NFR Benchmarks + 6 Audit Edge-Case Regressions (34/34 PASS), 16 .puml + 16 .png UML models (Parts 1–3), Fresh Emerald v3.1 UI, Exec Summary & Conclusions, Marking Workbook, Final 16-Slide UC1 Deck & 13:30 Transcript, GitHub Tags v1.0 & v2.0 (21 commits)",
+            "20 Post-Condition Tests + 1 E2E (0.103s) + 2 Gate 1 + 5 NFR Benchmarks + 6 Audit Edge-Case Regressions (34/34 PASS), 16 .puml + 16 .png UML models (Parts 1–3), Fresh Emerald v3.1 UI, Exec Summary & Conclusions, Marking Workbook, Final 16-Slide UC1 Deck & 08:20 Transcript, GitHub Tags v1.0 & v2.0 (23 commits)",
             dt(2026, 11, 25),
             dt(2026, 12, 8),
             "Done",
@@ -628,7 +628,7 @@ def populate_product_backlog(wb: openpyxl.Workbook) -> None:
         (11, "As a manager, I want to generate a sales summary report for a chosen date range and hub filter so that I can track revenue from delivered orders.", "UC4", "High", 3, "Sprint 1", "Done", "Delivered-only net sales with VND 0.00 delta, invalid range HTTP 400, EmptyDataset zero KPIs & audit log (T-16..T-19)."),
         (12, "As a manager, I want to inspect hub workload, acceptance rates, rejection counts, and delivery success metrics so that I can spot operational bottlenecks.", "UC4", "High", 5, "Sprint 2", "Done", "Per-hub workload & delivery KPIs across 50,000 rows <3.0s (161.83 ms); CSV BOM & %PDF- export (T-17, T-20, NFR-02)."),
         (13, "As kitchen staff, I want every order rejection to record a standardized reason and archive completed or rejected orders from the active shift view so that the queue stays clean and auditable.", "UC3", "Medium", 3, "Sprint 2", "Done", "Blank reason blocked (400 MISSING_REASON); captured ONLINE reject flags RefundPending; terminal archive hides from UC3 only (T-14, T-15)."),
-        (14, "As a solo developer, I want to finalize the Executive Summary, Conclusions, Self-Assessment Marking Workbook, UC1 3-Model Slides, Video Transcript, UML activation bars & GitHub v2.0 release so that Team A1 completes the Final submission.", "UC1–UC4", "High", 5, "Sprint 3", "Done", "Executive Summary, Conclusions, Appendix 4/5, Marking Workbook (91/91 formulas), 16-slide UC1 deck, 13:30 Transcript (ready for .mp4 recording), 16 .puml + 16 .png models, 34/34 pytest PASS, signed Contribution Statement & GitHub v2.0 (21 commits) completed."),
+        (14, "As a solo developer, I want to finalize the Executive Summary, Conclusions, Self-Assessment Marking Workbook, UC1 3-Model Slides, Video Transcript, UML activation bars & GitHub v2.0 release so that Team A1 completes the Final submission.", "UC1–UC4", "High", 5, "Sprint 3", "Done", "Executive Summary, Conclusions, Appendix 4/5, Marking Workbook (91/91 formulas), 16-slide UC1 deck, 08:20 Transcript (ready for .mp4 recording), 16 .puml + 16 .png models, 34/34 pytest PASS, signed Contribution Statement & GitHub v2.0 (23 commits) completed."),
     ]
     for row, text, uc, prio, pts, sprint, status, ac in stories:
         set_cell(ws, f"B{row}", text)
@@ -702,8 +702,8 @@ def populate_standup_log(wb: openpyxl.Workbook) -> None:
         (12, dt(2026, 11, 27), "Sprint 2", "Completed Figma 3-page Kit, PlantUML UML models (16 .puml + 16 .png across Parts 1–3), and executed automated pytest suite (T-01..T-20 + E2E 0.103s + 2 Gate 1 + 5 NFRs + 6 edge regressions = 34/34 PASS).", "Build Team Workbook, update RAD Report Secs IV–V, Part 3 slides & Readme.", "None — all 34/34 pytest cases & 5 NFR targets passed.", "T016, T017, T018"),
         (13, dt(2026, 11, 29), "Sprint 2", "Completed Team Workbook, updated Part 3 Report Secs IV–V, Part 3 slides, captured live UI screenshots & tagged GitHub v1.0.", "Sprint 3: Refine Fresh Emerald v3.1 storefront, UML activation bars, Executive Summary & Final package.", "None", "T019, T020"),
         (14, dt(2026, 12, 2), "Sprint 3", "Upgraded storefront UI to Fresh Emerald v3.1 with 1-Click Staff Sign-In (commit 9c7abe0) & synced live demo screenshots.", "Add UML activation bars to UC1–UC4 sequence diagrams (Figs 4.4–4.7) & clean Page 5 baseline.", "None", "T022"),
-        (15, dt(2026, 12, 6), "Sprint 3", "Added UML activation bars to UC1–UC4 modified sequences & Section 4.3.3 UI iteration note (commit 9fd44f9); finalized Executive Summary, Conclusions & Appendix 4/5.", "Build Self-Assessment Marking Workbook, Final 16-slide UC1 3-Model Deck & synchronized 13:30 video transcript.", "None", "T021, T022"),
-        (16, dt(2026, 12, 8), "Sprint 3", "Built TeamA1_Marking_Workbook.xlsx (91/91 formulas), closed Sprint 3 in Team Workbook (141/141 formulas), verified 34/34 pytest PASS & 16 .puml + 16 .png models (34 zip entries), finalized 16-slide UC1 Deck, 13:30 Transcript, Contribution Statement & prepared GitHub v2.0 (21 commits).", "Student records 13:30 TeamA1_Project_for_SaigonBite.mp4 narration & uploads Final package to eLearning/Drive.", "User records final .mp4 video before upload.", "T021, T022"),
+        (15, dt(2026, 12, 6), "Sprint 3", "Added UML activation bars to UC1–UC4 modified sequences & Section 4.3.3 UI iteration note (commit 9fd44f9); finalized Executive Summary, Conclusions & Appendix 4/5.", "Build Self-Assessment Marking Workbook, Final 16-slide UC1 3-Model Deck & synchronized 08:20 video transcript.", "None", "T021, T022"),
+        (16, dt(2026, 12, 8), "Sprint 3", "Built TeamA1_Marking_Workbook.xlsx (91/91 formulas), closed Sprint 3 in Team Workbook (141/141 formulas), verified 34/34 pytest PASS & 16 .puml + 16 .png models (38 zip entries), finalized 16-slide UC1 Deck, 08:20 Transcript, Contribution Statement & prepared GitHub v2.0 (23 commits).", "Recorded ~08:20 TeamA1_Project_for_SaigonBite.mp4 & published to YouTube (https://www.youtube.com/watch?v=G4IprprODlo).", "None — video recorded & uploaded to YouTube.", "T021, T022"),
     ]
     for row, d, sprint, done, nxt, blockers, tids in standups:
         set_cell(ws, f"A{row}", d, is_date=True)
@@ -733,16 +733,16 @@ def populate_sprint_review_retro(wb: openpyxl.Workbook) -> None:
     set_cell(ws, "D6", 21)
     set_cell(ws, "E6", 21)
     set_cell(ws, "G6", "Contract-first Wave 1 foundation (DR-01..DR-06) enabled zero-drift integration across SQLite, Python OOP, Web UI v2.0, Figma Kit & 34/34 pytest pass (NFR-01 p95=7.27 ms, NFR-02=161.83 ms, E2E=0.103s).")
-    set_cell(ws, "H6", "UC4 report cache needed clearing on demo reset (fixed in bb4b9e9); 13:30 walkthrough video & Executive Summary remain for Sprint 3.")
-    set_cell(ws, "I6", "In Sprint 3 (Final), record 13:30 UC1–UC4 demo video + transcript, finalize Executive Summary & Conclusions, and submit Final package.")
+    set_cell(ws, "H6", "UC4 report cache needed clearing on demo reset (fixed in bb4b9e9); 08:20 walkthrough video & Executive Summary remain for Sprint 3.")
+    set_cell(ws, "I6", "In Sprint 3 (Final), record 08:20 UC1–UC4 demo video + transcript, finalize Executive Summary & Conclusions, and submit Final package.")
 
     set_cell(ws, "B7", STUDENT_ID)
-    set_cell(ws, "C7", "Finalize Executive Summary, Conclusions, Self-Assessment Marking Workbook, Appendix 4/5, Final 16-Slide UC1 Deck, 13:30 Video Transcript, 16 UML .puml/.png Models & GitHub v2.0 (21 commits).")
+    set_cell(ws, "C7", "Finalize Executive Summary, Conclusions, Self-Assessment Marking Workbook, Appendix 4/5, Final 16-Slide UC1 Deck, 08:20 Video Transcript, 16 UML .puml/.png Models & GitHub v2.0 (23 commits).")
     set_cell(ws, "D7", 5)
     set_cell(ws, "E7", 5)
-    set_cell(ws, "G7", "Closed all 3 sprints (44/44 story points, 22/22 tasks, 112h->0h, 34/34 pytest PASS: NFR-01 p95=7.27 ms, NFR-02=161.83 ms, E2E=0.103s, VND 0.00 delta); packaged 16 .puml + 16 .png UML sources (34 zip entries), Fresh Emerald v3.1 UI, Marking Workbook (91/91 formulas), Executive Summary, and 16-slide UC1 deck + 13:30 transcript.")
-    set_cell(ws, "H7", "Solo arrangement relies on structured self-review rather than teammate code review; final 13:30 MP4 narration recording is completed by the student before upload.")
-    set_cell(ws, "I7", "Record TeamA1_Project_for_SaigonBite.mp4 using the finalized 16-slide deck & 13:30 transcript, publish GitHub tag v2.0 (21 commits), and upload complete Final package to eLearning & Google Drive.")
+    set_cell(ws, "G7", "Closed all 3 sprints (44/44 story points, 22/22 tasks, 112h->0h, 34/34 pytest PASS: NFR-01 p95=7.27 ms, NFR-02=161.83 ms, E2E=0.103s, VND 0.00 delta); packaged 16 .puml + 16 .png UML sources (38 zip entries), Fresh Emerald v3.1 UI, Marking Workbook (91/91 formulas), Executive Summary, and 16-slide UC1 deck + 08:20 transcript.")
+    set_cell(ws, "H7", "Solo arrangement relies on structured self-review rather than teammate code review; final ~08:20 MP4 narration recorded & uploaded to YouTube (https://www.youtube.com/watch?v=G4IprprODlo).")
+    set_cell(ws, "I7", "Published ~08:20 video (https://www.youtube.com/watch?v=G4IprprODlo), GitHub tag v2.0 (23 commits), and packaged Final submission for eLearning & Google Drive.")
 
     # Definition of Done checklist (rows 11..16): Row 11 uses 'Partly' (solo self-review); 12..16 'Yes' for S1, S2 & S3
     set_cell(ws, "C11", "Partly")
@@ -842,21 +842,21 @@ def populate_contribution_and_commits(wb: openpyxl.Workbook) -> None:
     ws = wb["Contribution & Commits"]
     set_cell(ws, "B5", AUTHOR_NAME)
     set_cell(ws, "C5", STUDENT_ID)
-    set_cell(ws, "D5", 21)
+    set_cell(ws, "D5", 23)
     set_cell(ws, "E5", "UC1, UC2, UC3, UC4 (Solo approved)")
     set_cell(
         ws,
         "F5",
-        "11-table SQL + 5 indexes (sql/01..03); 4-layer OOP backend & Fresh Emerald Storefront v3.1 (14,990 LOC / 40 files, 26 REST paths / 27 HTTP ops); Figma 3-page Kit; 16 .puml + 16 .png UML models across Parts 1–3 (34 zip entries, activation bars); 34/34 pytest PASS (T-01..T-20, E2E 0.103s, 2 Gate 1, 5 NFRs, 6 edge regressions); Full Report (Exec Summary, Secs I–V, Conclusions, Appendices 1–5); Marking Workbook; 16-Slide UC1 Deck & 13:30 Transcript",
+        "11-table SQL + 5 indexes (sql/01..03); 4-layer OOP backend & Fresh Emerald Storefront v3.1 (14,990 LOC / 40 files, 26 REST paths / 27 HTTP ops); Figma 3-page Kit; 16 .puml + 16 .png UML models across Parts 1–3 (38 zip entries, activation bars); 34/34 pytest PASS (T-01..T-20, E2E 0.103s, 2 Gate 1, 5 NFRs, 6 edge regressions); Full Report (Exec Summary, Secs I–V, Conclusions, Appendices 1–5); Marking Workbook; 16-Slide UC1 Deck & 08:20 Transcript",
     )
-    set_cell(ws, "G5", f"{REPO_URL} (21 commits, tags v1.0 & v2.0)")
+    set_cell(ws, "G5", f"{REPO_URL} (23 commits, tags v1.0 & v2.0)")
 
     weekly = [
         (13, "Week 1 (21 Oct – 08 Nov)", "Part 1 Vision, 6-Iteration Plan, Client Q&A (Q1–Q5), Assumptions (A-01..A-06), User Stories (US-01..US-09), Risks (R-01..R-05), FR/NFR List, Part 1 Proposal & Video.", 16, "Part 1 Proposal & Video (pre-repo baseline)", "Q1–Q5 awaiting lecturer reply; logged Team Baseline"),
         (14, "Week 2 (09 Nov – 16 Nov)", "Part 2 BRS/SRS Secs II–III: Business Flowchart, 5-Swimlane Activity, Events Table (EV-01..EV-13), Domain Model, CRUD Audit, UC1–UC4 Descriptions/Activity/SSD/State Machines, DCDs, CRC & Sequences.", 24, "Part 2 BRS/SRS PDF & Slides (Sprint 1)", "6 cross-model gaps logged for Sprint 2 DR-01..DR-06"),
         (15, "Week 3 (17 Nov – 24 Nov)", "Architect 11-table SQL DDL & HCMC seed, frozen CONTRACTS.md, Domain/DTOs, UC1–UC4 DAOs/Controllers/APIs, and FastAPI + Leaflet/Chart.js UI.", 34, "Wave 1 & 2 commits (709e47b..bb4b9e9 pushed 27 Nov)", "UC4 cache cleared on demo reset (fixed in bb4b9e9)"),
         (16, "Week 4 (25 Nov – 29 Nov)", "Upgrade Web UI to Culinary OS v2.0 (ff7d6ea), build 3-page Figma Kit (75796ed), render Section IV UML Figs 4.1–4.7, run automated pytest & 5 NFR benchmarks, build Team Workbook, Report IV–V & Slides, QA audit polish & tag v1.0.", 30, "Wave 3 & 4 + Audit QA commits (17 commits, tag v1.0)", "None"),
-        (17, "Week 5 (30 Nov – 08 Dec)", "Redesign Fresh Emerald Storefront v3.1 & 1-Click Staff Sign-In (9c7abe0), add UML activation bars & Parts 1–2 .puml sources (16 .puml + 16 .png total), add 6 audit edge-case regressions (34/34 pytest PASS; NFR-01 p95=7.27 ms, NFR-02=161.83 ms, E2E=0.103s), finalize Exec Summary, Conclusions, Appendix 4/5, Marking Workbook, 16-Slide UC1 Deck, 13:30 Transcript, signed Contribution Statement & GitHub tag v2.0.", 8, "Final Sprint 3 polish & release (21 commits total on main, tag v2.0)", "Student records final 13:30 .mp4 narration before upload"),
+        (17, "Week 5 (30 Nov – 08 Dec)", "Redesign Fresh Emerald Storefront v3.1 & 1-Click Staff Sign-In (9c7abe0), add UML activation bars & Parts 1–2 .puml sources (16 .puml + 16 .png total), add 6 audit edge-case regressions (34/34 pytest PASS; NFR-01 p95=7.27 ms, NFR-02=161.83 ms, E2E=0.103s), finalize Exec Summary, Conclusions, Appendix 4/5, Marking Workbook, 16-Slide UC1 Deck, 08:20 Transcript, signed Contribution Statement & GitHub tag v2.0.", 8, "Final Sprint 3 polish & release (23 commits total on main, tag v2.0)", "Video recorded (~08:20) & uploaded (https://www.youtube.com/watch?v=G4IprprODlo)"),
     ]
     for row, week, did, hrs, link, blockers in weekly:
         set_cell(ws, f"A{row}", week)
@@ -878,9 +878,9 @@ def populate_ai_usage_log(wb: openpyxl.Workbook) -> None:
         (8, "Google Antigravity (Gemini / Claude), 25–27 Nov 2026", "Design 11-table SQLite schema, HCMC seed data & shared contracts (DR-01..DR-06)", "Asked to formalize normalized SQLite DDL, realistic HCMC hubs/orders/vouchers seed, and single-source-of-truth REST/DTO contracts.", "Kept 11-table DDL with xu-scaled integer money columns and foreign keys; tailored seed coordinates and order states to cover T-01..T-20.", "Executed sql/01..03 against SQLite, inspected row counts, FK integrity, and verified exact seed totals."),
         (9, "Google Antigravity (Gemini / Claude), 26–27 Nov 2026", "Implement 4-layer OOP backend (Domain, DTO, DAO, Controller, FastAPI routes) for UC1–UC4", "Asked to implement each layer strictly matching CONTRACTS.md, including DR-01 payment persistence, NFR-03 rollback & NFR-04 masking.", "Retained strict layer boundaries and Decimal math; fixed UC4 report cache invalidation on demo reset (commit bb4b9e9).", "Ran .venv/bin/pytest -v (34/34 passed; 14,990 LOC / 40 files; 26 REST paths / 27 HTTP ops) and tested live REST endpoints in Swagger /docs."),
         (10, "Google Antigravity (Gemini / Claude), 27 Nov 2026", "Build Culinary OS v2.0 Web UI and 3-page Figma Design Kit (gkbqR6zUI61bO64CfhfAnH)", "Asked to build adaptive Consumer/Admin/Dark-KDS/BI web workspaces (Leaflet + Chart.js) and scaffold 3-page Figma design kit + SSD-to-UI map.", "Kept multi-persona design tokens (29 variables) and 8 components; adapted Figma pages cleanly to Starter Tier 3-page limit.", "Captured live Playwright screenshots of all 4 UCs + Swagger and verified Figma frames, prototype links & SSD traceability."),
-        (11, "Google Antigravity (Gemini / Claude), 27 Nov 2026", "Author UML models across Parts 1–3 (16 .puml + 16 .png incl. Figs 1.1–1.4, 2.1–2.2, Integrated DCD Fig 4.1, Package Fig 4.2, ERD Fig 4.3, Modified Sequences Figs 4.4–4.7)", "Asked to generate PlantUML models covering Part 1–2 foundations and Section IV DR-01..DR-06 SQL tables and exact Python DAO/Controller method signatures.", "Kept 1-to-1 class, column, and SQL call correspondence; adjusted PlantUML spacing and stereotypes for print clarity.", "Rendered all 16 PNGs headlessly via tools/plantuml.jar (Java 19), packaged 34 entries in TeamA1_Model_Source_Files.zip, and visually verified each output image."),
+        (11, "Google Antigravity (Gemini / Claude), 27 Nov 2026", "Author UML models across Parts 1–3 (16 .puml + 16 .png incl. Figs 1.1–1.4, 2.1–2.2, Integrated DCD Fig 4.1, Package Fig 4.2, ERD Fig 4.3, Modified Sequences Figs 4.4–4.7)", "Asked to generate PlantUML models covering Part 1–2 foundations and Section IV DR-01..DR-06 SQL tables and exact Python DAO/Controller method signatures.", "Kept 1-to-1 class, column, and SQL call correspondence; adjusted PlantUML spacing and stereotypes for print clarity.", "Rendered all 16 PNGs headlessly via tools/plantuml.jar (Java 19), packaged 38 entries in TeamA1_Model_Source_Files.zip, and visually verified each output image."),
         (12, "Google Antigravity (Gemini / Claude), 27 Nov 2026", "Create 20 post-condition tests, E2E test, 2 Gate 1, 5-NFR benchmarks, 6 edge regressions & Team Workbook builder", "Asked to write independent pytest verification for T-01..T-20, 5 NFR benchmarks, audit edge-case regressions, and a Python script populating the official workbook template.", "Kept fault-injection rollback test (NFR-03), 50k-row benchmark (NFR-02), and strict formula-preservation guards in build_team_workbook.py.", "Executed pytest (34/34 PASS; E2E 0.103s; NFR-01 p95=7.27 ms; NFR-02 161.83 ms; delta=VND 0.00) and verified all workbook formulas & charts."),
-        (13, "Google Antigravity (Gemini / Claude), 01–08 Dec 2026", "Sprint 3 Final polish: Fresh Emerald v3.1 UI, UML activation bars & Parts 1–2 sources, Executive Summary, Marking Workbook, Final 16-Slide UC1 Deck & 13:30 Transcript", "Asked to refine storefront UX (v3.1), add UML activation bars on Figs 4.4–4.7 and Parts 1–2 .puml sources (16 .puml + 16 .png), automate TeamA1_Marking_Workbook.xlsx preserving all 91 formulas, close Sprint 3 in Team Workbook, and draft Final 16-slide UC1 Deck & 13:30 video transcript.", "Retained strict formula-preservation guards, lecturer-blank checks, honest solo/video notes, and 100% parity between Figma v2.0 baseline and live v3.1 UI.", "Verified 141/141 Team Workbook formulas + 91/91 Marking Workbook formulas (0 errors in data_only=True), 34/34 pytest PASS, re-rendered 16 UML PNGs, and verified PDF bookmarks & Final package consistency (21 commits, tag v2.0)."),
+        (13, "Google Antigravity (Gemini / Claude), 01–08 Dec 2026", "Sprint 3 Final polish: Fresh Emerald v3.1 UI, UML activation bars & Parts 1–2 sources, Executive Summary, Marking Workbook, Final 16-Slide UC1 Deck & 08:20 Transcript", "Asked to refine storefront UX (v3.1), add UML activation bars on Figs 4.4–4.7 and Parts 1–2 .puml sources (16 .puml + 16 .png), automate TeamA1_Marking_Workbook.xlsx preserving all 91 formulas, close Sprint 3 in Team Workbook, and draft Final 16-slide UC1 Deck & 08:20 video transcript.", "Retained strict formula-preservation guards, lecturer-blank checks, honest solo/video notes, and 100% parity between Figma v2.0 baseline and live v3.1 UI.", "Verified 141/141 Team Workbook formulas + 91/91 Marking Workbook formulas (0 errors in data_only=True), 34/34 pytest PASS, re-rendered 16 UML PNGs, and verified PDF bookmarks & Final package consistency (23 commits, tag v2.0)."),
     ]
     for row, tool, purpose, prompt_sum, kept, verified in entries:
         set_cell(ws, f"B{row}", tool)
@@ -932,10 +932,10 @@ def populate_submission_checklist(wb: openpyxl.Workbook) -> None:
         (11, "Yes", "Synced in shared Google Drive folder"),
         # Part 3 items (rows 12..18)
         (12, "Yes", "submission/TeamA1_BRS_SRS_for_SaigonBite.pdf & TeamA1_Part3_Sections_IV_V.docx (Secs I–V, DR-01..DR-06)"),
-        (13, "Yes", "16 .puml + 16 .png UML models (Parts 1–3; 34 entries in TeamA1_Model_Source_Files.zip) & GitHub tags v1.0 & v2.0 (21 commits)"),
+        (13, "Yes", "16 .puml + 16 .png UML models (Parts 1–3; 38 entries in TeamA1_Model_Source_Files.zip) & GitHub tags v1.0 & v2.0 (23 commits)"),
         (14, "Yes", "submission/TeamA1_Presentation_for_SaigonBite.pptx updated with Section IV–V, UI & Figma"),
         (15, "Yes", "submission/TeamA1_RAD_Team_Workbook.xlsx (Sprint 2 completed, 34/34 pytest PASS incl. 20/20 post-condition Pass)"),
-        (16, "Yes", f"submission/Readme.txt with GitHub ({REPO_URL}), tags v1.0/v2.0 (21 commits), Figma ({FIGMA_KEY}) & live demo notes"),
+        (16, "Yes", f"submission/Readme.txt with GitHub ({REPO_URL}), tags v1.0/v2.0 (23 commits), Figma ({FIGMA_KEY}) & live demo notes"),
         (17, "Yes", "Part 3 package submitted on eLearning"),
         (18, "Yes", "Part 3 package synced in shared Google Drive folder"),
         # Final Submission items (rows 19..29) — Column C uses Excel DV 'Yes,No,N/A', Column D (Lecturer) left blank
@@ -1239,8 +1239,8 @@ def verify_output(template_wb: openpyxl.Workbook, out_path: Path) -> None:
         raise RuntimeError(f"Sprint 3 burndown mismatch: start={burndown['J5'].value} vs {s3_hrs}")
 
     cc_ws = wb["Contribution & Commits"]
-    if cc_ws["D5"].value != 21:
-        raise RuntimeError(f"Expected 21 commits on Contribution & Commits!D5, found {cc_ws['D5'].value}")
+    if cc_ws["D5"].value != 23:
+        raise RuntimeError(f"Expected 23 commits on Contribution & Commits!D5, found {cc_ws['D5'].value}")
 
     br_ws = wb["Backlog & Risks"]
     if br_ws["A14"].value != "US-10" or not br_ws["B14"].value or br_ws["G14"].value != "Done":

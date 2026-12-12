@@ -424,7 +424,7 @@ SPRINT_SUMMARY_ROWS: list[list[str]] = [
     ["Sprint 1 (21 Oct – 16 Nov)", "US-01,04,06,07 (18/18 pts)", "T001–T008 (40h → 0h)", "Part 1 Vision + Part 2 BRS/SRS Secs I–III & 9 Part 1–2 UML Models", "100% Done"],
     ["Sprint 2 (17 Nov – 30 Nov)", "US-02,03,05,08,09 (21/21 pts)", "T009–T020 (64h → 0h)", "11-table SQL, 4-layer FastAPI v2.0.0, Storefront v3.1, Figma, 7 Sec IV UMLs, Core Tests, Tag v1.0", "100% Done"],
     ["Sprint 3 (01 Dec – 07 Dec)", "US-10 (5/5 pts)", "T021–T022 (8h → 0h)", "Final Executive Summary, 16 Synced UMLs, 34/34 Pytest (6 Edge Regressions), Marking Workbook, Slides/Transcript & GitHub v2.0", "100% Done"],
-    ["Total (Sprints 1–3)", "44/44 pts (100%)", "T001–T022 (112h → 0h)", "Complete SaigonBite OFDH Final Submission Package (21 commits, Tag v2.0)", "100% Done"],
+    ["Total (Sprints 1–3)", "44/44 pts (100%)", "T001–T022 (112h → 0h)", "Complete SaigonBite OFDH Final Submission Package (23 commits, Tag v2.0)", "100% Done"],
 ]
 
 REFERENCES_LIST: list[str] = [
@@ -905,7 +905,7 @@ def build_docx(
         "Final Submission (Sprint 3 — Dec 2026) Identification & Scope Note",
         [
             f"• Team Identifier: {TEAM_LABEL}. (Part 2 Sections I–III used the earlier label 'Team F12'; all Part 3 / Final Submission artifacts, code headers, tests, UI, and appendices standardize on Team A1.)",
-            f"• Solo Contributor: {AUTHOR_LABEL} — owns UC1 (Ordering), UC2 (Admin Hubs), UC3 (Kitchen Decision), and UC4 (Management Reports) end-to-end (44/44 story points, 21 commits).",
+            f"• Solo Contributor: {AUTHOR_LABEL} — owns UC1 (Ordering), UC2 (Admin Hubs), UC3 (Kitchen Decision), and UC4 (Management Reports) end-to-end (44/44 story points, 23 commits).",
             f"• GitHub Repository & Release: {REPO_URL} (Release Tag v2.0) | Figma Design Kit: {FIGMA_DESIGN_URL}",
         ],
     )
@@ -1254,7 +1254,7 @@ def build_docx(
         doc,
         "Release Packaging & Live Verification Endpoints",
         [
-            f"• GitHub Source Repository & Release Tag v2.0: {REPO_URL} ({RELEASE_TAG_URL}) — 21 meaningful commits",
+            f"• GitHub Source Repository & Release Tag v2.0: {REPO_URL} ({RELEASE_TAG_URL}) — 23 meaningful commits",
             "• Interactive Web Application (Fresh Saigon Emerald Storefront v3.1 & Partner/Staff Portal): http://127.0.0.1:8000/",
             "• OpenAPI / Swagger Interactive Docs: http://127.0.0.1:8000/docs (26 REST paths / 27 HTTP operations across Reference Catalogue & UC1–UC4)",
             "• System Health Probe: GET http://127.0.0.1:8000/api/health -> {status: 'ok', team: 'Team A1', author: 'Le Trung Hung (522H0032)'}",
@@ -1268,7 +1268,7 @@ def build_docx(
         doc,
         "The live application walkthrough demonstrates all four use cases, error guards, atomic state synchronization, and Swagger API contracts in a five-step sequence using Fresh Saigon Emerald Storefront v3.1, the 1-Click Partner & Staff Portal, and the hidden Demo Tools Drawer (Ctrl+Shift+D / Cmd+Shift+D). "
         "High-resolution 2880x1800 (@2x) captures from the live running server are presented in Figures 5.1–5.5 below. "
-        "The complete 15-minute narrated Final Demonstration Video (UC1 3-Model Walkthrough & Live System Demo across UC1–UC4) is delivered as TeamA1_Project_for_SaigonBite.mp4 with full narration transcript in TeamA1_Project_Transcript.txt (see Readme.txt in the submission archive for the uploaded cloud video link).",
+        "The narrated Final Demonstration Video (~08:20, <= 15-minute limit; UC1 3-Model Walkthrough & Live System Demo across UC1–UC4) is published on YouTube at https://www.youtube.com/watch?v=G4IprprODlo (TeamA1_Project_for_SaigonBite.mp4) with its verbatim 904-word narration transcript in TeamA1_Project_Transcript.txt.",
     )
     _add_styled_table(
         doc,
@@ -1293,7 +1293,7 @@ def build_docx(
     doc.add_heading("Conclusions / Recommendations (0.25 point)", level=1)
     _add_body(
         doc,
-        f"Across Sprints 1–3 (44/44 story points, 112h -> 0h burndown, 22/22 tasks Done, 21 meaningful Git commits, Release Tag v2.0), Team A1 (sole contributor Le Trung Hung, 522H0032) "
+        f"Across Sprints 1–3 (44/44 story points, 112h -> 0h burndown, 22/22 tasks Done, 23 meaningful Git commits, Release Tag v2.0), Team A1 (sole contributor Le Trung Hung, 522H0032) "
         f"delivered a complete, end-to-end verified SaigonBite OFDH subsystem from business requirements through production-structured deployment. "
         f"Key completed achievements include: (1) formal resolution of all six Part 2 design refinements (DR-01 through DR-06) synchronized across 16 UML 2.5.1 models (16 PlantUML .puml + 16 PNG sources in TeamA1_Model_Source_Files.zip); "
         f"(2) an 11-table SQLite WAL schema with 5 composite indexes and exact NUMERIC(12,2) / Decimal(0.01) arithmetic; "
@@ -1405,7 +1405,7 @@ def build_docx(
     _add_body(
         doc,
         f"This statement confirms the lecturer-approved single-student arrangement for {TEAM_LABEL}. "
-        f"Across Sprints 1–3 (44/44 story points, 112h -> 0h, 22/22 tasks Done, 21 meaningful Git commits, Release Tag v2.0), the sole contributor listed below designed, implemented, tested, and documented 100% of all four selected use cases and Final Submission deliverables.",
+        f"Across Sprints 1–3 (44/44 story points, 112h -> 0h, 22/22 tasks Done, 23 meaningful Git commits, Release Tag v2.0), the sole contributor listed below designed, implemented, tested, and documented 100% of all four selected use cases and Final Submission deliverables.",
     )
     _add_styled_table(
         doc,
@@ -1426,7 +1426,7 @@ def build_docx(
         doc,
         "Final Submission Verification & Electronic Declaration (Team A1 — v2.0)",
         [
-            f"• GitHub Repository & Release Tag: {REPO_URL} ({RELEASE_TAG_URL}) — 21 meaningful commits authored solely by 522H0032.",
+            f"• GitHub Repository & Release Tag: {REPO_URL} ({RELEASE_TAG_URL}) — 23 meaningful commits authored solely by 522H0032.",
             f"• Verified Delivery Scope: 4/4 Use Cases (UC1–UC4), 44/44 Story Points (Sprints 1–3, 112h -> 0h, 22/22 tasks Done), 16 UML models, {total_loc:,} LOC across {total_files} files, 34/34 Pytest PASS (5/5 NFR Benchmarks PASS: NFR-01 p95=7.27 ms, NFR-02=161.83 ms, VND 0.00 delta).",
             "• Electronic Sign-Off: Le Trung Hung (522H0032) — Signed Electronically for Final Submission (Dec 2026).",
         ],
@@ -1892,7 +1892,7 @@ def build_part_c_html(
   <ul>
     <li><strong>Team:</strong> {html_lib.escape(TEAM_LABEL)}</li>
     <li><strong>Author:</strong> {html_lib.escape(AUTHOR_LABEL)} — Solo contributor owning UC1, UC2, UC3, and UC4 end-to-end.</li>
-    <li><strong>Repository &amp; Release:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (Tag <code>v2.0</code> — 21 meaningful commits)</li>
+    <li><strong>Repository &amp; Release:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (Tag <code>v2.0</code> — 23 meaningful commits)</li>
   </ul>
 </div>
 
@@ -1995,7 +1995,7 @@ def build_part_c_html(
 <div class="callout">
   <div class="callout-title">Release Repository, Live UI &amp; Health Verification</div>
   <ul>
-    <li><strong>GitHub Repository &amp; Release v2.0:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (<a href="{RELEASE_TAG_URL}">Tag v2.0</a> — 21 meaningful commits)</li>
+    <li><strong>GitHub Repository &amp; Release v2.0:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (<a href="{RELEASE_TAG_URL}">Tag v2.0</a> — 23 meaningful commits)</li>
     <li><strong>Web UI (Fresh Saigon Emerald Storefront v3.1 &amp; Staff Portal):</strong> <code>http://127.0.0.1:8000/</code> &nbsp;|&nbsp; <strong>OpenAPI Swagger Docs:</strong> <code>http://127.0.0.1:8000/docs</code> (26 REST paths / 27 HTTP operations)</li>
     <li><strong>Health Probe:</strong> <code>GET /api/health</code> &rarr; <code>{{"status": "ok", "team": "Team A1", "author": "Le Trung Hung (522H0032)"}}</code></li>
     <li><strong>1-Click Reset:</strong> <code>POST /api/demo/reset</code> (also in <code>Ctrl+Shift+D</code> / <code>Cmd+Shift+D</code> Demo Drawer) cleanly restores the seeded HCMC dataset and live-shift timestamps for repeatable demonstrations.</li>
@@ -2003,7 +2003,7 @@ def build_part_c_html(
 </div>
 
 <h2>5.3 Demonstration</h2>
-<p>The live system walkthrough exercises UC1–UC4 and OpenAPI documentation across Fresh Saigon Emerald Storefront v3.1, the 1-Click Partner &amp; Staff Portal, and the hidden Demo Tools Drawer (<code>Ctrl+Shift+D</code> / <code>Cmd+Shift+D</code>). High-resolution captures (2880&times;1800 @2x) from the live FastAPI + Playwright server are shown in Figures 5.1–5.5. The complete <strong>15-minute narrated Final Demonstration Video</strong> (UC1 3-Model Walkthrough &amp; Live System Demo across UC1–UC4) is delivered as <code>TeamA1_Project_for_SaigonBite.mp4</code> paired with the verbatim narration script in <code>TeamA1_Project_Transcript.txt</code> (see <code>Readme.txt</code> for the uploaded video link).</p>
+<p>The live system walkthrough exercises UC1–UC4 and OpenAPI documentation across Fresh Saigon Emerald Storefront v3.1, the 1-Click Partner &amp; Staff Portal, and the hidden Demo Tools Drawer (<code>Ctrl+Shift+D</code> / <code>Cmd+Shift+D</code>). High-resolution captures (2880&times;1800 @2x) from the live FastAPI + Playwright server are shown in Figures 5.1–5.5. The narrated <strong>Final Demonstration Video (~08:20, &le; 15-minute limit)</strong> (UC1 3-Model Walkthrough &amp; Live System Demo across UC1–UC4) is published on YouTube at <a href="https://www.youtube.com/watch?v=G4IprprODlo">https://www.youtube.com/watch?v=G4IprprODlo</a> (<code>TeamA1_Project_for_SaigonBite.mp4</code>) paired with its verbatim 904-word narration script in <code>TeamA1_Project_Transcript.txt</code>.</p>
 {demo_tbl}
 {render_figure_html("fig5_1", "Figure 5.1 — Live UC1 Fresh Saigon Emerald Storefront v3.1: Delivery Location Pill, Bilingual Food-First DishCards, Sticky Bag with Automatic Quiet-Kitchen (-5%) & SAIGON10 Quotation (1440x900 @2x).", max_height_mm=100)}
 {render_figure_html("fig5_2", "Figure 5.2 — Live UC2 Partner & Staff Portal → Administrator (Hub Operations): 20-Slot Segmented Load Meter & Admin Audit Log (1440x900 @2x).", max_height_mm=100)}
@@ -2013,7 +2013,7 @@ def build_part_c_html(
 
 <div class="page-break"></div>
 <h1>Conclusions / Recommendations (0.25 point)</h1>
-<p>Across <strong>Sprints 1–3</strong> (<strong>44/44 story points</strong>, <code>112h &rarr; 0h</code> burndown, <strong>22/22 tasks Done</strong>, <strong>21 meaningful Git commits</strong>, Release Tag <a href="{RELEASE_TAG_URL}"><code>v2.0</code></a>), <strong>{html_lib.escape(TEAM_LABEL)}</strong> — authored solely by <strong>{html_lib.escape(AUTHOR_LABEL)}</strong> — delivered a complete, end-to-end verified SaigonBite OFDH subsystem spanning <strong>{total_loc:,} lines across {total_files} files</strong>. All six architectural refinements (<code>DR-01</code>–<code>DR-06</code>), <strong>16 synchronized UML 2.5.1 models</strong> (16 PlantUML + 16 PNG in <code>TeamA1_Model_Source_Files.zip</code>), the 11-table SQLite WAL schema (+ 5 composite indexes), Fresh Saigon Emerald Storefront v3.1 with 1-Click Staff Sign-In, the Figma 3-page kit, and the four-layer FastAPI <code>v2.0.0</code> backend (26 REST paths / 27 HTTP operations) passed <strong>34/34 automated pytest cases</strong> (20/20 post-conditions, Cross-UC E2E in <code>0.103s</code> at <code>132,750.00 VND</code> / <code>VND 0.00</code> delta, 2 Gate 1 checks, 5 NFR benchmarks [NFR-01 <code>{html_lib.escape(nfr_rows[0][3])}</code>, NFR-02 <code>{html_lib.escape(nfr_rows[1][3])}</code>, atomic NFR-03 rollback, 0-leak NFR-04 PII masking, VND 0.00 delta across VND 4,505,785,000.00 NFR-05], and 6 Audit Edge-Case Regressions).</p>
+<p>Across <strong>Sprints 1–3</strong> (<strong>44/44 story points</strong>, <code>112h &rarr; 0h</code> burndown, <strong>22/22 tasks Done</strong>, <strong>23 meaningful Git commits</strong>, Release Tag <a href="{RELEASE_TAG_URL}"><code>v2.0</code></a>), <strong>{html_lib.escape(TEAM_LABEL)}</strong> — authored solely by <strong>{html_lib.escape(AUTHOR_LABEL)}</strong> — delivered a complete, end-to-end verified SaigonBite OFDH subsystem spanning <strong>{total_loc:,} lines across {total_files} files</strong>. All six architectural refinements (<code>DR-01</code>–<code>DR-06</code>), <strong>16 synchronized UML 2.5.1 models</strong> (16 PlantUML + 16 PNG in <code>TeamA1_Model_Source_Files.zip</code>), the 11-table SQLite WAL schema (+ 5 composite indexes), Fresh Saigon Emerald Storefront v3.1 with 1-Click Staff Sign-In, the Figma 3-page kit, and the four-layer FastAPI <code>v2.0.0</code> backend (26 REST paths / 27 HTTP operations) passed <strong>34/34 automated pytest cases</strong> (20/20 post-conditions, Cross-UC E2E in <code>0.103s</code> at <code>132,750.00 VND</code> / <code>VND 0.00</code> delta, 2 Gate 1 checks, 5 NFR benchmarks [NFR-01 <code>{html_lib.escape(nfr_rows[0][3])}</code>, NFR-02 <code>{html_lib.escape(nfr_rows[1][3])}</code>, atomic NFR-03 rollback, 0-leak NFR-04 PII masking, VND 0.00 delta across VND 4,505,785,000.00 NFR-05], and 6 Audit Edge-Case Regressions).</p>
 <p class="lead-in"><strong>Sprint Execution &amp; Velocity Summary (Synced with TeamA1_RAD_Team_Workbook.xlsx):</strong></p>
 {sprint_tbl}
 <p><strong>Known Limitations:</strong> (1) <em>Simulated Payment &amp; Fulfilment</em> — online payment authorization (VNPay/MoMo/Visa) and post-kitchen courier completion (<code>Delivered</code>/<code>DeliveryFailed</code>) run via deterministic local simulators rather than live third-party banking webhooks or rider mobile apps; (2) <em>Figma Starter Cloud Rate Limit vs. Live Palette</em> — Figma Starter API rate limits kept the clickable Figma prototype on the initial v2.0 coral palette (<code>#E54826</code>), while the live web application was refined to Fresh Saigon Emerald v3.1 (<code>#00B14F</code> / <code>#F7FAF8</code>) preserving 100% parity across all 15 SSD operations; and (3) <em>Single-Node Persistence</em> — SQLite WAL exceeds course scale targets by 18.5&times; (50,012 rows in <code>161.83 ms</code> vs. &lt; 3,000 ms SLA) but targets single-host deployment rather than multi-node write clustering.</p>
@@ -2040,13 +2040,13 @@ def build_part_c_html(
 
 <div class="portrait-resume">
   <h2>Appendix 4: Contribution Statement</h2>
-  <p>This formal statement confirms the lecturer-approved single-student arrangement for <strong>{html_lib.escape(TEAM_LABEL)}</strong>. Across <strong>Sprints 1–3</strong> (<code>44/44 story points</code>, <code>112h &rarr; 0h</code>, <strong>22/22 tasks Done</strong>, <strong>21 meaningful Git commits</strong>, Release Tag <a href="{RELEASE_TAG_URL}"><code>v2.0</code></a>), the sole contributor listed below designed, implemented, verified, and documented 100% of the SaigonBite OFDH subsystem and Final Submission deliverables.</p>
+  <p>This formal statement confirms the lecturer-approved single-student arrangement for <strong>{html_lib.escape(TEAM_LABEL)}</strong>. Across <strong>Sprints 1–3</strong> (<code>44/44 story points</code>, <code>112h &rarr; 0h</code>, <strong>22/22 tasks Done</strong>, <strong>23 meaningful Git commits</strong>, Release Tag <a href="{RELEASE_TAG_URL}"><code>v2.0</code></a>), the sole contributor listed below designed, implemented, verified, and documented 100% of the SaigonBite OFDH subsystem and Final Submission deliverables.</p>
   {contrib_tbl}
   <div class="callout" style="margin-top:10px;">
     <div class="callout-title">Final Submission Audit &amp; Electronic Sign-Off (Team A1 — Release v2.0)</div>
     <ul>
       <li><strong>Author &amp; Student ID:</strong> Le Trung Hung (<code>522H0032</code>) — 100% ownership of UC1, UC2, UC3, and UC4.</li>
-      <li><strong>Source Repository &amp; History:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (<a href="{RELEASE_TAG_URL}">Tag v2.0</a>, 21 meaningful commits).</li>
+      <li><strong>Source Repository &amp; History:</strong> <a href="{REPO_URL}">{REPO_URL}</a> (<a href="{RELEASE_TAG_URL}">Tag v2.0</a>, 23 meaningful commits).</li>
       <li><strong>Verified Engineering Evidence:</strong> 4/4 Use Cases, 16 synchronized UML 2.5.1 models (16 PlantUML + 16 PNG), 11-table SQLite WAL schema (+ 5 composite indexes), {total_loc:,} LOC across {total_files} files, 26 REST paths / 27 HTTP operations, 34/34 automated pytest PASS (NFR-01 p95 = 7.27 ms, NFR-02 = 161.83 ms @ 50,012 orders, VND 0.00 delta), Team &amp; Self-Assessment Marking Workbooks, Final Slides, Video (<code>TeamA1_Project_for_SaigonBite.mp4</code>), and Transcript.</li>
       <li><strong>Declaration &amp; Signature:</strong> I certify that all submitted models, source code, test evidence, and reports accurately represent my own work with transparent Generative AI disclosure in Appendix 5.<br/><strong>Le Trung Hung (522H0032) — Signed Electronically for Final Submission (Dec 2026)</strong></li>
     </ul>
@@ -2233,7 +2233,7 @@ h1 {{
   <table class="abstract-box">
     <thead><tr><th>Abstract</th></tr></thead>
     <tbody><tr><td>
-      This report documents the business requirements, system analysis, object-oriented design, full-stack implementation, and verification of the four-use-case SaigonBite Online Food Delivery Hub Platform (OFDH) subsystem developed by <strong>Team A1</strong> (formerly Team F12 in Part 2; sole contributor <strong>Le Trung Hung — 522H0032</strong>). The selected use cases span customer quotation, voucher validation, and order submission (UC1), cloud-kitchen hub and capacity administration (UC2), kitchen order confirmation/rejection with atomic load updates and PII masking (UC3), and executive management reporting with CSV/PDF export (UC4). The Final Submission (Sprint 3, Release Tag <code>v2.0</code>, 21 commits) integrates the Executive Summary, 16 synchronized UML 2.5.1 models (16 PlantUML + 16 PNG), an 11-table SQLite WAL database &amp; ERD (+ 5 composite indexes), the Figma 3-page UI/UX kit, Fresh Saigon Emerald Storefront v3.1 with 1-Click Staff Sign-In, {total_loc:,} lines across {total_files} files of FastAPI v2.0.0/Python/SQL/Test code (26 REST paths / 27 operations), and 34/34 automated pytest verification including 5 quantitative NFR benchmarks and 6 audit edge-case regressions.
+      This report documents the business requirements, system analysis, object-oriented design, full-stack implementation, and verification of the four-use-case SaigonBite Online Food Delivery Hub Platform (OFDH) subsystem developed by <strong>Team A1</strong> (formerly Team F12 in Part 2; sole contributor <strong>Le Trung Hung — 522H0032</strong>). The selected use cases span customer quotation, voucher validation, and order submission (UC1), cloud-kitchen hub and capacity administration (UC2), kitchen order confirmation/rejection with atomic load updates and PII masking (UC3), and executive management reporting with CSV/PDF export (UC4). The Final Submission (Sprint 3, Release Tag <code>v2.0</code>, 23 commits) integrates the Executive Summary, 16 synchronized UML 2.5.1 models (16 PlantUML + 16 PNG), an 11-table SQLite WAL database &amp; ERD (+ 5 composite indexes), the Figma 3-page UI/UX kit, Fresh Saigon Emerald Storefront v3.1 with 1-Click Staff Sign-In, {total_loc:,} lines across {total_files} files of FastAPI v2.0.0/Python/SQL/Test code (26 REST paths / 27 operations), and 34/34 automated pytest verification including 5 quantitative NFR benchmarks and 6 audit edge-case regressions.
     </td></tr></tbody>
   </table>
 
@@ -2345,7 +2345,7 @@ def build_exec_summary_page(
         "<b>Final Submission (Sprint 3 — Dec 2026)</b> &nbsp;|&nbsp; "
         "<b>Team A1</b> (SaigonBite-OFDH-TeamA1) &nbsp;|&nbsp; "
         "<b>Sole Contributor:</b> Le Trung Hung (522H0032)<br/>"
-        "<b>Release:</b> Tag v2.0 (21 commits) &nbsp;|&nbsp; "
+        "<b>Release:</b> Tag v2.0 (23 commits) &nbsp;|&nbsp; "
         "<b>Delivery:</b> Sprints 1–3 (44/44 pts, 112h &rarr; 0h) &nbsp;|&nbsp; "
         "<b>Verification:</b> 34/34 Pytest &amp; 5/5 NFR PASS",
         banner_style,
@@ -2484,7 +2484,7 @@ def build_exec_summary_page(
     _draw_p(
         "<b>Sprint Delivery (Sprints 1–3 Complete):</b> Under lecturer-approved single-student Team A1 scope, "
         "<b>Le Trung Hung (522H0032)</b> completed <b>44/44 story points</b> (<b>112h &rarr; 0h</b> burndown across 22/22 Done tasks T001–T022, "
-        "<b>21 meaningful Git commits</b>, tagged <b>v2.0</b>), delivering the full BRS/SRS/Implementation report, 19-sheet Team Workbook, "
+        "<b>23 meaningful Git commits</b>, tagged <b>v2.0</b>), delivering the full BRS/SRS/Implementation report, 19-sheet Team Workbook, "
         "Self-Assessment Marking Workbook, 16 UML 2.5.1 models, Figma kit, live web platform, Final Slides, 15-minute Demo Video, and Transcript.",
         body_style,
         gap_after=4.0,

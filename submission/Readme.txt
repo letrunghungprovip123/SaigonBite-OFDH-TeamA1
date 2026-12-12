@@ -89,7 +89,7 @@ Measured Results (verified for Final Release v2.0 — 14,990 LOC across 40 files
                                              (904 spoken words, ~08:20 runtime)
 5. TeamA1_RAD_Team_Workbook.xlsx           — Complete 19-sheet Team Workbook (Sprints 1–3
                                              closed 44/44 pts, 112h->0h, 141/141 cached
-                                             formulas, 3 Burndown charts, 21 commits)
+                                             formulas, 3 Burndown charts, 23 commits)
 6. TeamA1_Marking_Workbook.xlsx            — Self-Assessment Marking Workbook (6 sheets,
                                              91/91 cached formulas, 40 Yes / 2 Partial,
                                              all Lecturer-only green cells strictly blank)

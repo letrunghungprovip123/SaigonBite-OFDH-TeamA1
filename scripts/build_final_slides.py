@@ -203,7 +203,7 @@ SLIDE_NOTES = {
     ),
     15: (
         "[07:50 – 08:05] Slide 15 — Sprint 1–3 Delivery & AI Transparency\n"
-        "Across Sprints 1 to 3, I completed all 44 story points and 112 planned hours across 14,990 lines of code, 16 UML models, and 21 Git commits under ID 522H0032. "
+        "Across Sprints 1 to 3, I completed all 44 story points and 112 planned hours across 14,990 lines of code, 16 UML models, and 23 Git commits under ID 522H0032. "
         "All Generative AI support is transparently logged in our AI Usage Log and manually verified."
     ),
     16: (
@@ -1558,7 +1558,7 @@ def build_slide_15_sprints_integrity(prs: Presentation) -> None:
     stats = [
         ("44 / 44", "Story Points", EMERALD_PRI, 8.02, 1.38),
         ("112h → 0h", "22 Tasks Done", TEAL, 10.48, 1.38),
-        ("21", "Git Commits", COBALT, 8.02, 2.52),
+        ("23", "Git Commits", COBALT, 8.02, 2.52),
         ("14,990", "LOC / 40 Files", AMBER, 10.48, 2.52),
     ]
     for val, lbl, col, sx, sy in stats:

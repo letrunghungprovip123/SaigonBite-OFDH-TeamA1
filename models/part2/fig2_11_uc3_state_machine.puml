@@ -87,14 +87,14 @@ DeliveryFailed --> Archived : archiveOrder()
 Archived --> [*]
 
 note left of PendingKitchen
-  <b>Audit Correction #1 (Assumption A-06):</b>
+  <b>Business Rule (Assumption A-06):</b>
   SLA timeout (> 5 min) raises an internal alert badge
   while strictly remaining in <b>PendingKitchen</b> —
   the system NEVER auto-rejects incoming orders.
 end note
 
 note right of Rejected
-  <b>Audit Correction #2 (No RefundPending Order State):</b>
+  <b>Payment Separation Rule:</b>
   Rejection transitions directly to <b>Rejected</b> only on
   explicit staff action with non-empty reason (FR-12).
   <b>RefundPending</b> is a PaymentStatus attribute, NOT an Order state.

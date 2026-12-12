@@ -593,7 +593,7 @@ Hub "1" *-- "1" KitchenCapacity : owns
 VirtualBrand "1" *-- "1..*" MenuItem : offers
 Order "1" *-- "1..*" OrderLine : contains
 OrderLine "0..*" --> "1" MenuItem : references
-Order "1" *-- "0..*" PaymentTransaction : "tracks (DR-01)"
+Order "1" *-- "0..*" PaymentTransaction : "tracks"
 Order "0..*" --> "0..1" Voucher : applies
 Order "0..*" --> "1" Hub : "assigned to"
 ManagementReport ..> Order : aggregates

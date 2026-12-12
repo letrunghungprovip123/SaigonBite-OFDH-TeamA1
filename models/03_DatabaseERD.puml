@@ -199,7 +199,7 @@ hubs ||--o{ orders : "fulfills"
 vouchers |o--o{ orders : "discounts (0..1)"
 orders ||--|{ order_lines : "contains"
 menu_items ||--o{ order_lines : "ordered in"
-orders ||--o{ payment_transactions : "tracks (DR-01)"
+orders ||--o{ payment_transactions : "tracks"
 
 hubs |o--o{ report_audit_logs : "filters (nullable)"
 hubs ||--o{ admin_audit_logs : "audits"

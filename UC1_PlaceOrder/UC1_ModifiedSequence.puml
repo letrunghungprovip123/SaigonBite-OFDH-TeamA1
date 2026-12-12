@@ -165,7 +165,7 @@ opt Customer applies voucher code
     deactivate View
 end
 
-== Step 3: Submit Order (COD vs. DR-01 Persist-Before-Gateway ONLINE) ==
+== Step 3: Submit Order (COD vs. Two-Phase ONLINE Persistence) ==
 Customer -> View : submitUC1Order(payment_method, payment_channel)
 activate View
 View -> API : POST /api/uc1/orders/{order_id}/submit (SubmitOrderRequestDTO)
@@ -180,7 +180,7 @@ DB --> ODAO : Order + OrderLines
 deactivate DB
 ODAO --> Ctrl : Order
 deactivate ODAO
-Ctrl -> Order : validate_payment_channel(method, channel) [DR-02]
+Ctrl -> Order : validate_payment_channel(method, channel)
 activate Order
 Order --> Ctrl : True
 deactivate Order
@@ -213,8 +213,8 @@ alt payment_method == COD
     deactivate DB
     Ctrl --> API : OrderConfirmationDTO(order_status='PendingKitchen', collect_cash_on_delivery=True)
     API --> View : 200 OrderConfirmationDTO
-else payment_method == ONLINE — DR-01 Two-Phase Persistence
-    note over Ctrl, DB : DR-01 Phase 1: Persist PendingPayment + PaymentTransaction BEFORE gateway call
+else payment_method == ONLINE — Two-Phase Persistence
+    note over Ctrl, DB : Phase 1: Persist PendingPayment + PaymentTransaction BEFORE gateway call
     Ctrl -> Order : change_status(PendingPayment)
     activate Order
     Order --> Ctrl : status updated
@@ -237,7 +237,7 @@ else payment_method == ONLINE — DR-01 Two-Phase Persistence
     DB --> Ctrl : committed
     deactivate DB
 
-    note over Ctrl, Gateway : DR-01 Phase 2: Authorize via PaymentGateway
+    note over Ctrl, Gateway : Phase 2: Authorize via PaymentGateway
     Ctrl -> Gateway : authorize(order_id, payment_channel, final_total)
     activate Gateway
     Gateway --> Ctrl : gateway_result (APPROVED | DECLINED, gateway_ref)

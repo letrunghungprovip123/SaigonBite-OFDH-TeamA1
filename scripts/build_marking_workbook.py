@@ -388,8 +388,8 @@ def populate_checklist(wb: openpyxl.Workbook) -> None:
         (48, "Yes", "UC1 UI shown from Figma Sketch -> Wireframe -> High-Fi -> Prototype -> Fresh Emerald v3.1 with 15-row SSD-to-UI map."),
         (49, "Yes", "UC1 post-condition tests (T-01..T-05 + NFR-01 p95=7.27 ms & NFR-05 VND 0.00 delta; 34/34 overall PASS) derived from UC1 post-conditions shown with Pass evidence."),
         (50, "Yes", "UC1 SQL tables (11 tables + 5 indexes), Domain entities, DAOs, OrderController & /api/uc1 FastAPI endpoints (14,990 LOC / 40 files; 26 REST paths / 27 HTTP ops) demonstrated running live."),
-        (51, "Partial", "Transcript (13:30, TeamA1_Project_Transcript.txt) & 16-slide deck finalized; author records TeamA1_Project_for_SaigonBite.mp4 & inserts URL in Readme.txt before eLearning upload."),
-        (52, "Partial", "TeamA1_Presentation_for_SaigonBite.pptx (16 slides) finalized with exact filename; author records TeamA1_Project_for_SaigonBite.mp4 & inserts URL in Readme.txt before eLearning upload."),
+        (51, "Yes", "Video recorded (~08:20, <=15m limit) & uploaded (https://www.youtube.com/watch?v=G4IprprODlo), matching TeamA1_Project_Transcript.txt (904 spoken words) & 16-slide deck."),
+        (52, "Yes", "TeamA1_Presentation_for_SaigonBite.pptx (16 slides) & video link (https://www.youtube.com/watch?v=G4IprprODlo) included in Readme.txt."),
         # Other (rows 54..57)
         (54, "Yes", "21 meaningful GitHub commits on main (exceeding >10 requirement) covering SQL, backend, UI, 16 UML models, 34/34 tests & tags v1.0/v2.0 (Summary!F21 left blank for lecturer)."),
         (55, "Yes", "submission/Readme.txt included with GitHub URL, tags v1.0/v2.0 (21 commits), Figma kit URL, setup steps & file index."),
@@ -721,10 +721,10 @@ def verify_output(template_wb: openpyxl.Workbook, out_path: Path) -> None:
     assert sm["B16"].value == 68.5, f"Team total expected 68.5, got {sm['B16'].value}"
     assert p3["D12"].value == 29.1, f"Part 3 total expected 29.1, got {p3['D12'].value}"
     assert sm["D28"].value == 97.6, f"Total self expected 97.6, got {sm['D28'].value}"
-    assert cl["D5"].value == 40, f"Checklist Yes expected 40, got {cl['D5'].value}"
-    assert cl["D6"].value == 2, f"Checklist Partial expected 2, got {cl['D6'].value}"
+    assert cl["D5"].value == 42, f"Checklist Yes expected 42, got {cl['D5'].value}"
+    assert cl["D6"].value == 0, f"Checklist Partial expected 0, got {cl['D6'].value}"
     assert cl["D7"].value == 0, f"Checklist No expected 0, got {cl['D7'].value}"
-    assert abs(float(cl["D9"].value) - (41.0 / 42.0)) < 1e-9, f"Checklist completion expected 41/42, got {cl['D9'].value}"
+    assert abs(float(cl["D9"].value) - 1.0) < 1e-9, f"Checklist completion expected 1.0, got {cl['D9'].value}"
 
     print(
         f"[OK] Verified {out_path.name}: "

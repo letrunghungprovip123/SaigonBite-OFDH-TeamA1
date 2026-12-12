@@ -47,7 +47,7 @@ package "src.dao (Persistence & Transaction Layer)" as P_Dao #F1F5F9 {
     [db.py\n(DatabaseManager: WAL,\nFK=ON, BEGIN IMMEDIATE)] as Dao_DB
     [order_dao.py\n(OrderDAO)] as Dao_Order
     [voucher_dao.py\n(VoucherDAO)] as Dao_Voucher
-    [payment_dao.py\n(PaymentDAO — DR-01)] as Dao_Payment
+    [payment_dao.py\n(PaymentDAO)] as Dao_Payment
     [hub_dao.py\n(HubDAO)] as Dao_Hub
     [kitchen_dao.py\n(KitchenDAO)] as Dao_Kitchen
     [report_dao.py\n(ReportDAO — NFR-02/05)] as Dao_Report
@@ -81,7 +81,7 @@ P_Dao ..> P_Sql : "parameterized SQLite"
 note bottom of P_Domain
   Zero outward dependencies on API, View, or DAO.
   Enforces Decimal(0.01) arithmetic (NFR-05),
-  Haversine distance (DR-03), and state guards.
+  Haversine distance, and state guards.
 end note
 
 @enduml

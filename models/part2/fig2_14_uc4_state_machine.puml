@@ -69,14 +69,14 @@ Exported -up-> FilterSelection : generateNewReport()
 Exported -down-> [*]
 
 note right of ValidatingCriteria
-  <b>Audit Correction #1 (Date Range Guard):</b>
+  <b>Date Validation Rule:</b>
   Guard explicitly checks BOTH bounds:
   • Valid: [startDate <= endDate AND endDate <= currentDate]
   • Invalid: [startDate > endDate OR endDate > currentDate]
 end note
 
 note right of EmptyDataset
-  <b>Audit Correction #2 (Audit Persistence):</b>
+  <b>Audit Trail Persistence:</b>
   EmptyDataset explicitly persists a ReportAuditLog
   record (report_state = 'EmptyDataset') and displays
   a zeroed-metrics notice — never divides by zero.

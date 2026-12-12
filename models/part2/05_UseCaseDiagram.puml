@@ -47,7 +47,7 @@ rectangle "SaigonBite OFDH Platform" {
   usecase "<b>UC1: Place an Order</b>\n(Group a — Order Entry)" as UC1 #E6F9EE
   usecase "Calculate Quotation &\nHaversine Fee" as UC1_Quote
   usecase "Apply Voucher\n(Max 1 — FR-05)" as UC1_Voucher
-  usecase "Authorize Online Payment\n(DR-01 / 10-Min Retry)" as UC1_Pay
+  usecase "Authorize Online Payment\n(Online / 10-Min Retry)" as UC1_Pay
 
   usecase "<b>UC2: Manage Hubs &</b>\n<b>Kitchen Capacity</b>\n(Group c — CRUD)" as UC2 #EFF6FF
 

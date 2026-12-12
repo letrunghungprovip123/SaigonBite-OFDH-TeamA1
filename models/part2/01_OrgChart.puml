@@ -37,7 +37,7 @@ package "Field Logistics & External Partners" #F1F5F9 {
 package "Target Customer Segments (UC1 Primary Users)" #ECFDF5 {
   rectangle "<b>Local HCMC Customers</b>\nResidents & Office Workers\n• Vietnamese Phone & Street Address\n• COD Cash, VNPay, or MoMo\n• Quiet-Kitchen 5% Incentive & Vouchers" as LocalCust #FFFFFF
 
-  rectangle "<b>Foreign Tourists</b>\nHCMC Hotels & Visitors\n• Passport, Email & Hotel Room Info\n• Mandatory Online Payment (DR-02)\n• Visa / MasterCard Bilingual UI (VI/EN)" as TouristCust #FFFFFF
+  rectangle "<b>Foreign Tourists</b>\nHCMC Hotels & Visitors\n• Passport, Email & Hotel Room Info\n• Online Payment Channels\n• Visa / MasterCard Bilingual UI (VI/EN)" as TouristCust #FFFFFF
 }
 
 note right of Exec

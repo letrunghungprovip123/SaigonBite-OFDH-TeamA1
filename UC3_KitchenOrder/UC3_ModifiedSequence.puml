@@ -202,7 +202,7 @@ API --> View : 200 OrderDecisionDTO
 deactivate API
 deactivate View
 
-== 5. Archive Terminal Order & Demo Fulfilment Simulator (DR-05) ==
+== 5. Archive Terminal Order & Fulfilment Transition ==
 alt Archive Rejected / Terminal Order
     Staff -> View : archiveUC3Order(order_id)
     activate View

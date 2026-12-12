@@ -163,7 +163,7 @@ API --> View : 200 HubResponseDTO
 deactivate API
 deactivate View
 
-== 4. Suspend or Activate Hub (DR-04 Lifecycle & Audit) ==
+== 4. Suspend or Activate Hub (Lifecycle & Audit) ==
 alt Suspend Hub: Active/Busy -> Inactive
     Admin -> View : promptSuspendHub(hub_id, reason)
     activate View

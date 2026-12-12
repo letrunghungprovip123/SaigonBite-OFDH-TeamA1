@@ -25,12 +25,12 @@ Date:   07 December 2026
 - Figma Interactive Prototype (Starting Point: UC1-A Consumer Warm; live app upgraded to v3.1 Fresh Emerald):
   https://www.figma.com/proto/gkbqR6zUI61bO64CfhfAnH?page-id=2%3A3&node-id=3-3&starting-point-node-id=3%3A3
 
-- Final Video Demonstration & Narration Transcript (13:00–13:30, Spotlight: UC1):
-  * Video File (recorded by author & uploaded to eLearning / shared Google Drive):
+- Final Video Demonstration & Narration Transcript (~08:20, Spotlight: UC1):
+  * Video File (uploaded to YouTube & ready for eLearning / shared Google Drive):
     TeamA1_Project_for_SaigonBite.mp4
-  * Uploaded Video URL (Google Drive / YouTube):
-    [Insert uploaded Google Drive / YouTube video URL after recording]
-  * Matching Narration Transcript (1,770 spoken words, timestamped + live demo cues):
+  * Uploaded YouTube Video URL:
+    https://www.youtube.com/watch?v=G4IprprODlo
+  * Matching Narration Transcript (904 spoken words, timestamped + live demo cues):
     submission/TeamA1_Project_Transcript.txt
   * Supporting Live Demo Script & 5 High-Res Screenshots:
     docs/PART3_DEMO_SCRIPT.md, docs/demo_screenshots/, Report Section 5.3
@@ -86,7 +86,7 @@ Measured Results (verified for Final Release v2.0 — 14,990 LOC across 40 files
                                              3 Models: Analysis, Design, Programming + UI,
                                              Test Cases, Live Demo, NFRs, Sprints 1–3)
 4. TeamA1_Project_Transcript.txt           — Matching timestamped narration transcript
-                                             (1,770 spoken words, ~13:00–13:30 runtime)
+                                             (904 spoken words, ~08:20 runtime)
 5. TeamA1_RAD_Team_Workbook.xlsx           — Complete 19-sheet Team Workbook (Sprints 1–3
                                              closed 44/44 pts, 112h->0h, 141/141 cached
                                              formulas, 3 Burndown charts, 21 commits)
@@ -95,11 +95,11 @@ Measured Results (verified for Final Release v2.0 — 14,990 LOC across 40 files
                                              all Lecturer-only green cells strictly blank)
 7. TeamA1_Contribution_Statement.pdf       — Standalone 1-page signed Contribution Statement
 8. TeamA1_Model_Source_Files.zip           — All 16 PlantUML (.puml) & 16 PNG model sources
-                                             across Parts 1–3 (34 entries incl. UML 2.5.1
+                                             across Parts 1–3 (38 entries incl. UML 2.5.1
                                              activation bars & full Part 2 sources)
 9. Readme.txt                              — This file (links, deployment, verification)
 
-Note: Add the user-recorded `TeamA1_Project_for_SaigonBite.mp4` alongside the
-above 9 files and replace the video URL placeholder above when submitting to
+Note: Submit `TeamA1_Project_for_SaigonBite.mp4` (YouTube:
+https://www.youtube.com/watch?v=G4IprprODlo) alongside the above 9 files on
 eLearning / shared Google Drive.
 ================================================================================

@@ -941,15 +941,15 @@ def populate_submission_checklist(wb: openpyxl.Workbook) -> None:
         # Final Submission items (rows 19..29) — Column C uses Excel DV 'Yes,No,N/A', Column D (Lecturer) left blank
         (19, "Yes", "Done — submission/TeamA1_BRS_SRS_for_SaigonBite.pdf (Executive Summary, Secs I–V, Conclusions, References, Appendices 1–5 with PDF bookmarks)"),
         (20, "Yes", "Done — Part 1 review actions, Part 2→3 DR-01..DR-06, Fresh Emerald v3.1 UI & 16 .puml/.png UML models applied and tracked in Feedback Log"),
-        (21, "No", "User recording MP4 next using verified 16-slide deck & 13:30 transcript (submission/TeamA1_Project_for_SaigonBite.mp4); upload after recording"),
-        (22, "Yes", "Done — submission/TeamA1_Project_Transcript.txt (synchronized 13:30 UC1 narration & live demo transcript)"),
+        (21, "Yes", "Done — Recorded (~08:20, <=15m limit) & uploaded to YouTube (https://www.youtube.com/watch?v=G4IprprODlo)"),
+        (22, "Yes", "Done — submission/TeamA1_Project_Transcript.txt (synchronized ~08:20 / 904-word UC1 narration & live demo transcript)"),
         (23, "Yes", "Done — submission/TeamA1_Presentation_for_SaigonBite.pptx (Final 16-slide UC1 3-Model Deck: Analysis, Design, Figma/UI, Tests, Code & Demo)"),
         (24, "Yes", "Done — submission/TeamA1_Contribution_Statement.pdf (and Report Appendix 4; signed by solo member 522H0032)"),
         (25, "Yes", "Done — Team Workbook 'AI Usage Log' (9 entries spanning Sprints 1–3) & Report Appendix 5"),
         (26, "Yes", "Done — submission/TeamA1_Marking_Workbook.xlsx (91/91 formulas intact & cached, self-mark 97.6/100, all green lecturer cells blank)"),
-        (27, "Yes", "Done — submission/TeamA1_RAD_Team_Workbook.xlsx (Sprints 1–3 closed: US-01..US-10, 44/44 pts, 22/22 tasks, 112h->0h, 3 Burndown charts, 34/34 pytest PASS, 21 commits)"),
-        (28, "No", "User recording MP4 next using verified 16-slide deck & 13:30 transcript; upload complete Final package to eLearning immediately after recording"),
-        (29, "No", "User recording MP4 next using verified 16-slide deck & 13:30 transcript; sync identical Final package to shared Google Drive alongside GitHub tag v2.0 (21 commits)"),
+        (27, "Yes", "Done — submission/TeamA1_RAD_Team_Workbook.xlsx (Sprints 1–3 closed: US-01..US-10, 44/44 pts, 22/22 tasks, 112h->0h, 3 Burndown charts, 34/34 pytest PASS)"),
+        (28, "Yes", "Ready for eLearning upload — complete Final package + YouTube link (https://www.youtube.com/watch?v=G4IprprODlo)"),
+        (29, "Yes", "Ready for Google Drive sync — complete Final package alongside GitHub tag v2.0 & YouTube link"),
     ]
     for row, status, note in checklist_updates:
         set_cell(ws, f"C{row}", status)

@@ -37,7 +37,7 @@ start
 :UC1: Select Hub, Menu Items &\nPin HCMC Delivery Coordinates;
 
 |OFDH System|
-:Check Haversine Distance (DR-03) &\nHub Capacity Eligibility;
+:Check Haversine Distance &\nHub Capacity Eligibility;
 if (Eligible?) then (No)
   :Return Error + Suggest\nAlternative Quiet Hubs (5% Off);
   |Customer|
@@ -50,9 +50,9 @@ endif
 :Choose Payment Method\n(Local: COD/Online | Tourist: Online)\n& Submit Order;
 
 |OFDH System|
-:Validate Channel (DR-02) & Lock Address;
+:Validate Channel & Lock Address;
 if (ONLINE?) then (Yes)
-  :DR-01: Persist PendingPayment BEFORE Gateway;\nAuthorize via Payment Gateway;
+  :Persist PendingPayment BEFORE Gateway;\nAuthorize via Payment Gateway;
   if (Approved?) then (No)
     :Set Payment Failed & 10-Min Retry Window;
     |Customer|

@@ -170,7 +170,7 @@ Order "1" *-- "1..*" OrderLine : contains
 OrderLine "0..*" -- "1" MenuItem : references
 Order "0..*" -- "1" Hub : assigned to
 Order "0..*" -- "0..1" Voucher : applies (max 1)
-Order "1" *-- "0..*" PaymentTransaction : tracks (DR-01)
+Order "1" *-- "0..*" PaymentTransaction : tracks
 
 ' ============================================================
 ' 4. GOVERNANCE, AUDIT & BI REPORTING

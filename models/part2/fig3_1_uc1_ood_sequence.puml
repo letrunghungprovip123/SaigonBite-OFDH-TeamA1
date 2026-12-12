@@ -133,12 +133,12 @@ opt customer applies voucher code
     deactivate View
 end
 
-== 3. Submit Order (COD vs. DR-01 Persist-Before-Gateway ONLINE) ==
+== 3. Submit Order (COD vs. Two-Phase ONLINE Persistence) ==
 Customer -> View : submitOrder(orderId, paymentMethod, paymentChannel)
 activate View
 View -> Ctrl : submitOrder(orderId, submitReqDTO)
 activate Ctrl
-Ctrl -> Order : validatePaymentChannel(method, channel) [DR-02]
+Ctrl -> Order : validatePaymentChannel(method, channel)
 activate Order
 Order --> Ctrl : valid = true
 deactivate Order
@@ -166,8 +166,8 @@ alt paymentMethod == 'COD' (LocalCustomer only)
     deactivate PDAO
     Ctrl --> View : orderConfirmationDTO(orderId, status='PendingKitchen', COD)
     View --> Customer : display order receipt (Pay Cash on Delivery)
-else paymentMethod == 'ONLINE' (DR-01 Two-Phase Persistence)
-    note over Ctrl, PDAO : **Audit Correction (DR-01 Phase 1):** Persist Order (PendingPayment) + OrderLines +\nPaymentTransaction (Pending) BEFORE calling External PaymentGateway
+else paymentMethod == 'ONLINE' (Two-Phase Persistence)
+    note over Ctrl, PDAO : **Phase 1:** Persist Order (PendingPayment) + OrderLines +\nPaymentTransaction (Pending) BEFORE calling External PaymentGateway
     Ctrl -> Order : changeStatus(PendingPayment)
     activate Order
     Order --> Ctrl : statusUpdated
@@ -185,7 +185,7 @@ else paymentMethod == 'ONLINE' (DR-01 Two-Phase Persistence)
     PDAO --> Ctrl : transactionId
     deactivate PDAO
 
-    note over Ctrl, Gateway : **Audit Correction (DR-01 Phase 2):** Explicit PaymentGateway Authorization
+    note over Ctrl, Gateway : **Phase 2:** External PaymentGateway Authorization
     Ctrl -> Gateway : authorize(orderId, paymentChannel, finalTotal)
     activate Gateway
     Gateway --> Ctrl : gatewayResult (APPROVED | DECLINED, gatewayRef)
